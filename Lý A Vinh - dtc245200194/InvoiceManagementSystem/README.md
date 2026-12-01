@@ -11,37 +11,31 @@ Project gồm frontend HTML/CSS/JavaScript, backend ASP.NET Core API (.NET 10) v
 | API readiness (kiểm tra cả PostgreSQL) | `http://localhost:5000/health` |
 | PostgreSQL | `localhost:5432` |
 
-Mở frontend bằng `localhost` hoặc `127.0.0.1`; frontend tự gọi API trên cùng hostname để cookie đăng nhập khớp. Không dùng `0.0.0.0` làm địa chỉ trên trình duyệt; đó chỉ là địa chỉ bind của server.
+Luôn mở frontend bằng `localhost` để cookie đăng nhập quản trị hoạt động với API cùng hostname. Không dùng `0.0.0.0` làm địa chỉ trên trình duyệt; đó chỉ là địa chỉ bind của server.
 
 ## Chạy từ PowerShell
 
-Đảm bảo dịch vụ PostgreSQL cài trên máy đang chạy và thông tin kết nối trong `backend/InvoiceManagementSystem.Api/appsettings.json` đúng với PostgreSQL local. Cấu hình mặc định dùng `localhost:5432`, database `invoicemanagementsystem`, user `postgres`.
-
-Mở ba cửa sổ PowerShell riêng. Nếu chưa biết tên dịch vụ PostgreSQL:
+Trước tiên bật Docker Desktop, sau đó tại thư mục gốc khởi động PostgreSQL:
 
 ```powershell
-Get-Service *postgres*
+docker compose up -d postgres
 ```
 
-Nếu dịch vụ đang dừng, khởi động bằng tên dịch vụ tìm được (cài đặt PostgreSQL 16 thường dùng `postgresql-x64-16`):
+Mở hai cửa sổ PowerShell riêng. Chạy backend từ thư mục `backend`; lệnh trỏ rõ tới project `.csproj` nằm bên trong:
 
 ```powershell
-Start-Service postgresql-x64-16
+cd E:\InvoiceManagementSystem\backend
+dotnet run --project .\InvoiceManagementSystem.Api\InvoiceManagementSystem.Api.csproj --launch-profile InvoiceManagementSystem.Api
 ```
 
-Sau đó chạy backend và frontend:
+Ở cửa sổ còn lại, chạy frontend:
 
 ```powershell
-cd E:\InvoiceManagementSystem\backend\InvoiceManagementSystem.Api
-dotnet run
-```
-
-```powershell
-cd E:\InvoiceManagementSystem\frontend
 python -m http.server 5500 --bind 127.0.0.1
 ```
 
-Truy cập `http://localhost:5500/` hoặc `http://127.0.0.1:5500/` (trang quản trị thêm `/admin/`). Giữ hai cửa sổ terminal mở trong khi sử dụng.
+
+Truy cập `http://localhost:5500/` hoặc `http://localhost:5500/admin/`. Giữ hai cửa sổ terminal mở trong khi sử dụng.
 
 ## Chạy từ VS Code
 

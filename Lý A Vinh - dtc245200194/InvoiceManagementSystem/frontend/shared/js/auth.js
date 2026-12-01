@@ -42,23 +42,42 @@ async function signInAdmin(form) {
 
   try {
     const apiBaseUrl = window.APP_CONFIG?.apiBaseUrl ?? `http://${window.location.hostname}:5000`;
-    const response = await fetch(`${apiBaseUrl}/api/v1/auth/admin/login`, {
+    let response = await fetch(`${apiBaseUrl}/api/v1/auth/admin/login`, {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username, password })
     });
 
+    let destination = "admin/index.html";
     if (response.status === 401) {
-      showMessage(message, "Tên đăng nhập hoặc mật khẩu không đúng.");
-      return;
+      response = await fetch(`${apiBaseUrl}/api/v1/auth/staff/login`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password })
+      });
+      destination = "staff/index.html";
+      if (response.status === 401) {
+        response = await fetch(`${apiBaseUrl}/api/v1/auth/customer/login`, {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+        destination = "customer/index.html";
+        if (response.status === 401) {
+          showMessage(message, "Tên đăng nhập hoặc mật khẩu không đúng, hoặc tài khoản đã bị khóa.");
+          return;
+        }
+      }
     }
     if (!response.ok) {
       showMessage(message, "Không thể đăng nhập. Kiểm tra backend rồi thử lại.");
       return;
     }
 
-    window.location.assign("admin/index.html");
+    window.location.assign(destination);
   } catch {
     showMessage(message, "Không kết nối được backend tại địa chỉ API đã cấu hình.");
   } finally {
@@ -189,7 +208,7 @@ recoveryConfirmForm?.addEventListener("submit", async (event) => {
 
 const registerForm = document.getElementById("register-form");
 if (registerForm) {
-  registerForm.addEventListener("submit", (event) => {
+  registerForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const name = registerForm.elements.fullName.value.trim();
     const email = registerForm.elements.email.value.trim();
@@ -230,7 +249,29 @@ if (registerForm) {
       return;
     }
 
-    showMessage(message, "Biểu mẫu hợp lệ. Chức năng tạo tài khoản sẽ hoạt động khi API tài khoản được triển khai.", true);
+    const button = registerForm.querySelector("button[type='submit']");
+    button.disabled = true; button.setAttribute("aria-busy", "true");
+    showMessage(message, "Đang tạo tài khoản…");
+    try {
+      const apiBaseUrl = window.APP_CONFIG?.apiBaseUrl ?? `http://${window.location.hostname}:5000`;
+      const response = await fetch(`${apiBaseUrl}/api/v1/auth/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fullName: name, email, password, phone: registerForm.elements.phone.value.trim() })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        showMessage(message, result.message || "Không thể tạo tài khoản. Vui lòng thử lại.");
+        return;
+      }
+      try { localStorage.setItem("invoiceflow.accounts.updated", String(Date.now())); } catch { /* The account is saved even when browser storage is unavailable. */ }
+      showMessage(message, `Tạo tài khoản thành công. Tài khoản ${result.username} đã được lưu và sẽ xuất hiện trong danh sách quản lý của Admin.`, true);
+      registerForm.reset();
+    } catch {
+      showMessage(message, "Không kết nối được backend. Hãy kiểm tra API rồi thử lại.");
+    } finally {
+      button.disabled = false; button.removeAttribute("aria-busy");
+    }
   });
 }
 

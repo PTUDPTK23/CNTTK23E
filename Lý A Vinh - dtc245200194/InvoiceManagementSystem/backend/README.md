@@ -2,6 +2,17 @@
 
 Backend API dùng ASP.NET Core (.NET 10) theo hướng modular monolith: một API triển khai độc lập, chia module theo nghiệp vụ để có thể tách dịch vụ khi cần.
 
+## Chạy API từ thư mục `backend`
+
+Thư mục `backend` chứa project trong `InvoiceManagementSystem.Api`; vì vậy khi chạy từ `backend`, cần chỉ định file project:
+
+```powershell
+cd E:\InvoiceManagementSystem\backend
+dotnet run --project .\InvoiceManagementSystem.Api\InvoiceManagementSystem.Api.csproj --launch-profile InvoiceManagementSystem.Api
+```
+
+Chạy `dotnet run` trực tiếp không kèm `--project` chỉ dùng được khi terminal đang ở `backend/InvoiceManagementSystem.Api`, nơi có file `.csproj`. Task VS Code cũng đã đặt working directory là `backend` và trỏ tới project con.
+
 ## Khung thư mục
 
 - `InvoiceManagementSystem.Api/` — HTTP API, cấu hình ứng dụng và điểm khởi chạy `Program.cs`.
@@ -14,6 +25,17 @@ Backend API dùng ASP.NET Core (.NET 10) theo hướng modular monolith: một A
 - `InvoiceManagementSystem.Api/Contracts/` — hợp đồng API dùng chung khi được thiết kế.
 
 API quản trị hiện có các endpoint tài khoản, vai trò/quyền, hóa đơn, báo cáo và tồn kho dưới `/api/v1/admin`. Các endpoint này yêu cầu phiên cookie quản trị. Frontend quản trị gọi trực tiếp các API này.
+
+Khu vực nhân viên dùng phiên cookie theo vai trò Staff. Quản trị viên tạo tài khoản có vai trò Staff tại trang quản lý tài khoản; tài khoản Staff đăng nhập từ trang chính và được chuyển đến `/staff/`. Nhân viên có thể tra cứu khách hàng, tạo/cập nhật hóa đơn và xác nhận thanh toán. API nhân viên nằm dưới `/api/v1/staff`:
+
+- `POST /api/v1/auth/staff/login`, `GET /api/v1/auth/staff/session`, `POST /api/v1/auth/staff/logout`
+- `GET /api/v1/staff/overview`, `GET /api/v1/staff/customers?search=...`
+- `GET/POST /api/v1/staff/invoices`, `PATCH /api/v1/staff/invoices/{id}`
+- `POST /api/v1/staff/invoices/{id}/confirm-payment`
+
+Các endpoint nghiệp vụ Staff yêu cầu phiên đăng nhập Staff; xác nhận thanh toán đổi trạng thái hóa đơn sang `Paid`.
+
+Khu vực khách hàng đăng nhập bằng tài khoản `Customer` đã đăng ký và dùng các endpoint dưới `/api/v1/customer` để sửa hồ sơ, xem hóa đơn theo tên tài khoản, tra cứu trạng thái và xem thông báo trạng thái hiện tại. Endpoint `POST /api/v1/customer/invoices/{id}/pay` là luồng thanh toán demo: đổi trạng thái hóa đơn sang `Paid`, chưa kết nối cổng thanh toán thật.
 
 ## PostgreSQL
 
@@ -43,6 +65,8 @@ Các endpoint chính (đều cần cookie quản trị ngoại trừ auth/health
 - `GET/POST /api/v1/admin/invoices`, `PATCH/DELETE /api/v1/admin/invoices/{id}`
 - `GET /api/v1/admin/reports`, `GET /api/v1/admin/overview`
 - `GET/POST /api/v1/admin/inventory`, `PUT/DELETE /api/v1/admin/inventory/{id}`
+
+Đăng ký công khai chỉ tạo tài khoản `Customer` qua `POST /api/v1/auth/register`; vai trò gửi từ trình duyệt không được chấp nhận. Tài khoản mới được lưu vào cùng bảng `UserAccounts` mà `GET /api/v1/admin/accounts` sử dụng, kèm họ tên, email và số điện thoại. Khi nâng cấp từ schema cũ, startup bổ sung cột `Phone` nếu chưa có.
 
 Tài khoản mới lưu mật khẩu dạng PBKDF2-SHA256; API không trả hash/salt về frontend.
 

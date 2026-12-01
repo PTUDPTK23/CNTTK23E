@@ -8,12 +8,12 @@
       "args": [
         "run",
         "--project",
-        "${workspaceFolder}/backend/InvoiceManagementSystem.Api/InvoiceManagementSystem.Api.csproj",
+        "InvoiceManagementSystem.Api/InvoiceManagementSystem.Api.csproj",
         "--launch-profile",
         "InvoiceManagementSystem.Api"
       ],
       "options": {
-        "cwd": "${workspaceFolder}"
+        "cwd": "${workspaceFolder}/backend"
       },
       "presentation": {
         "reveal": "always",

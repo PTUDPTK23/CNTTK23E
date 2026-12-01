@@ -16,6 +16,7 @@ public sealed class InvoiceDbContext(DbContextOptions<InvoiceDbContext> options)
     {
         modelBuilder.Entity<UserAccount>().HasIndex(x => x.Username).IsUnique();
         modelBuilder.Entity<UserAccount>().HasIndex(x => x.Email).IsUnique();
+        modelBuilder.Entity<UserAccount>().Property(x => x.Phone).HasMaxLength(30).HasDefaultValue("");
         modelBuilder.Entity<RoleDefinition>().HasKey(x => x.Name);
         modelBuilder.Entity<Invoice>().HasIndex(x => x.Code).IsUnique();
         modelBuilder.Entity<InventoryItem>().HasIndex(x => x.Sku).IsUnique();

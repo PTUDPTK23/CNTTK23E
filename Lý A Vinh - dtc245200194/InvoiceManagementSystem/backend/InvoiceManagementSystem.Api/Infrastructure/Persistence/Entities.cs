@@ -5,6 +5,7 @@ public sealed class UserAccount
     public Guid Id { get; set; } = Guid.NewGuid();
     public required string Username { get; set; }
     public required string Email { get; set; }
+    public string Phone { get; set; } = "";
     public required string PasswordHash { get; set; }
     public required string PasswordSalt { get; set; }
     public int PasswordIterations { get; set; } = 600_000;
@@ -24,6 +25,7 @@ public sealed class Invoice
     public Guid Id { get; set; } = Guid.NewGuid();
     public required string Code { get; set; }
     public required string CustomerName { get; set; }
+    public string ItemName { get; set; } = "";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public decimal Amount { get; set; }
     public string Status { get; set; } = "Pending";

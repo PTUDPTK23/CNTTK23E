@@ -1,0 +1,21 @@
+﻿# .NET
+**/bin/
+**/obj/
+**/.vs/
+*.user
+*.suo
+
+# Node.js
+**/node_modules/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db

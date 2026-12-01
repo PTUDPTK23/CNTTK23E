@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="shared/css/base.css">
-  <link rel="stylesheet" href="shared/css/auth.css">
+  <link rel="stylesheet" href="shared/css/auth.css?v=2">
 </head>
 <body class="auth-page">
   <main class="auth-layout register-layout">
@@ -50,14 +50,13 @@
             <input id="register-email" name="email" type="email" placeholder="ten@congty.com" autocomplete="email" required>
           </div>
 
-          <label class="field-label" for="register-role">Vai trò</label>
+          <label class="field-label" for="register-role">Loại tài khoản</label>
           <div class="input-wrap role-select-wrap">
             <select id="register-role" name="role" aria-label="Chọn vai trò">
               <option value="customer">Khách hàng</option>
-              <option value="staff">Nhân viên</option>
-              <option value="admin">Quản trị viên</option>
             </select>
           </div>
+          <p class="register-role-note">Tài khoản nhân viên và quản trị viên được tạo bởi Admin.</p>
 
           <label class="field-label" for="register-phone">Số điện thoại <span class="optional">(không bắt buộc)</span></label>
           <div class="input-wrap">
@@ -89,6 +88,6 @@
       <footer class="page-footer"><span>© 2026 InvoiceFlow</span><a href="mailto:support@example.com">Cần hỗ trợ?</a></footer>
     </section>
   </main>
-  <script src="shared/js/auth.js" defer></script>
+  <script src="shared/js/auth.js?v=4" defer></script>
 </body>
 </html>

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../shared/css/base.css">
-  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="dashboard.css?v=9">
 </head>
 <body class="dashboard-page">
   <p id="admin-loading" class="session-loading" role="status">Đang xác thực phiên quản trị…</p>
@@ -28,17 +28,13 @@
         <a class="nav-item" href="#reports"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/></svg></span>Báo cáo, thống kê</a>
         <a class="nav-item" href="#inventory"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5M12 13v8"/></svg></span>Xem tồn kho</a>
       </nav>
-      <div class="sidebar-bottom">
-        <a class="nav-item settings-link" href="#settings"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 0 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V2a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9Z"/></svg></span>Cài đặt</a>
-        <div class="profile-card"><div class="avatar" id="admin-avatar">V</div><div class="profile-meta"><strong id="admin-username">Quản trị viên</strong><span>Quản trị viên</span></div><button id="admin-logout" class="logout-button" type="button" aria-label="Đăng xuất" title="Đăng xuất"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg></button></div>
-      </div>
     </aside>
 
     <main class="main-content" id="overview">
       <header class="topbar">
         <button class="mobile-menu" id="mobile-menu" type="button" aria-label="Mở điều hướng"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
         <div class="breadcrumb">Trang quản trị <span>/</span> <strong>Tổng quan</strong></div>
-        <div class="topbar-actions"><span class="today-label" id="today-label"></span><button class="icon-button notification-button" aria-label="Thông báo" type="button"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><i></i></button></div>
+        <div class="topbar-actions"><span class="today-label" id="today-label"></span><div class="notification-menu-wrap"><button class="icon-button notification-button" id="notification-toggle" aria-label="Thông báo" aria-haspopup="true" aria-expanded="false" aria-controls="notification-menu" type="button"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><i id="notification-dot"></i><span class="notification-count" id="notification-count" hidden></span></button><section class="notification-menu" id="notification-menu" aria-labelledby="notification-title" hidden><div class="notification-menu-heading"><div><h2 id="notification-title">Thông báo</h2><p id="notification-summary">Đang tải thông báo…</p></div><button id="notifications-mark-read" type="button">Đánh dấu đã xem</button></div><div class="notification-list" id="notification-list" aria-live="polite"><p class="notification-empty">Đang tải…</p></div><button class="notification-view-all" id="view-notifications-invoices" type="button">Xem danh sách hóa đơn <span>→</span></button></section></div><div class="profile-menu-wrap"><button class="profile-trigger" id="profile-menu-toggle" type="button" aria-label="Mở menu quản trị" aria-haspopup="true" aria-expanded="false" aria-controls="profile-menu"><span class="avatar" id="admin-avatar">V</span></button><div class="profile-menu" id="profile-menu" role="menu" hidden><a class="profile-menu-item settings-link" href="#settings" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 0 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V2a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9Z"/></svg>Cài đặt</a><button id="admin-logout" class="profile-menu-item logout-menu-item" type="button" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>Đăng xuất</button></div></div></div>
       </header>
 
       <section class="page-heading">
@@ -72,6 +68,6 @@
     </main>
   </div>
   <script src="../shared/js/config.js" defer></script>
-  <script src="../shared/js/admin.js" defer></script>
+  <script src="../shared/js/admin.js?v=11" defer></script>
 </body>
 </html>
