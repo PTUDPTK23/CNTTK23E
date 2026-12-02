@@ -11,13 +11,21 @@ var books = new List<Book>
     new(5, "ASP.NET Core in Action", "Andrew Lock", 2023, "Web")
 };
 
+// Bước 3: Endpoint giới thiệu dịch vụ
 app.MapGet("/", () => Results.Ok(new
 {
     service = "BookGraphqlApi",
-    totalBooks = books.Count
+    graphqlEndpoint = "/graphql"
 }));
+
+// Bước 3: Một điểm cuối duy nhất POST /graphql nhận mọi truy vấn
+app.MapPost("/graphql", (GraphqlRequest request) =>
+{
+    return Results.Ok(request);
+});
 
 app.Run();
 
-// Bước 2: Lược đồ SDL Book khớp với record Book
+// Bước 2 & 3: Record dữ liệu và thân yêu cầu GraphQL
 record Book(int Id, string Title, string Author, int Year, string Genre);
+record GraphqlRequest(string? Query);
