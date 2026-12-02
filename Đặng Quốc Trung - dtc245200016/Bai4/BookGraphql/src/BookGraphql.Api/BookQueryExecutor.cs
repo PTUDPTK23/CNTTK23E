@@ -29,11 +29,35 @@ internal static partial class BookQueryExecutor
         var data = new Dictionary<string, object?>
         {
             ["books"] = BookData.Books
+                .Select(book => ShapeBook(book, requestedFields))
+                .ToArray()
         };
 
         return new GraphqlExecutionResult(
             StatusCodes.Status200OK,
             new GraphqlResponse(data, null));
+    }
+
+    internal static Dictionary<string, object?> ShapeBook(
+        Book book,
+        IReadOnlyList<string> requestedFields)
+    {
+        var shapedBook = new Dictionary<string, object?>();
+
+        foreach (var field in requestedFields)
+        {
+            shapedBook[field] = field switch
+            {
+                "id" => book.Id,
+                "title" => book.Title,
+                "author" => book.Author,
+                "year" => book.Year,
+                "genre" => book.Genre,
+                _ => null
+            };
+        }
+
+        return shapedBook;
     }
 
     internal static IReadOnlyList<string>? ParseBookFields(string query)
