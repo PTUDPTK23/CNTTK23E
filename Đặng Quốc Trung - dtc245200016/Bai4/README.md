@@ -69,7 +69,7 @@ dự đoán.
 |---|---|
 | BookGraphql.Api | PASS, 0 warning, 0 error |
 | BookGraphql.Client | PASS, hai query 200 và query `price` 400 có kiểm soát |
-| Book HTTP | 9/9 ca đạt mã dự đoán 200/400/405/415 |
+| Book HTTP | 10/10 ca đạt mã dự đoán 200/400/405/415 |
 | Submission.GraphqlApi | PASS, 0 warning, 0 error |
 | Submission.GraphqlClient | PASS, hai query 200 và query `score` 400 có kiểm soát |
 | Edu HTTP | 15/15 ca đạt, gồm đủ 8 ca phá thử |

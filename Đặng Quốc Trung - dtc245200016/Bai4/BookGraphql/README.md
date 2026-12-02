@@ -62,6 +62,7 @@ nhật sau khi chạy API thật tại cổng 5200.
 | `GET /graphql` | 405 | 405 | Endpoint chỉ ánh xạ POST. |
 | POST thiếu Content-Type | 415 | 415 | Minimal API từ chối bind JSON khi media type sai. |
 | `book(id: 3)` | 400 | 400, sai dạng `books { ... }` | Bản tối giản chưa hỗ trợ argument/root `book`. |
+| `id id title` | 200, một khóa `id` | 200, mỗi object có một `id` | `Distinct` loại field trùng trước resolver. |
 | Chạy client khi API tắt | Báo lỗi, không crash | Báo connection refused, exit code 1 | `HttpRequestException` được bắt ở client. |
 
 ## PI 4.2 – ba truy vấn cho lược đồ mở rộng
