@@ -17,7 +17,7 @@ public sealed class SimpleGraphqlExecutor(List<Book> items)
         var unsupported = fields.Except(SupportedFields, StringComparer.Ordinal).ToArray();
         if (unsupported.Length > 0)
             return GraphqlResponse.FromError($"Truong khong ho tro: {string.Join(", ", unsupported)}.");
-        return GraphqlResponse.FromData(new() { ["books"] = items.Select(_ => new Dictionary<string, object?>()).ToArray() });
+        return GraphqlResponse.FromData(new() { ["books"] = items.Select(item => Shape(item, fields)).ToArray() });
     }
 
     private static List<string> ParseFields(string query)
@@ -28,5 +28,21 @@ public sealed class SimpleGraphqlExecutor(List<Book> items)
         return !match.Success ? [] : match.Groups["fields"].Value
             .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Distinct(StringComparer.Ordinal).ToList();
+    }
+
+    private static Dictionary<string, object?> Shape(Book item, IReadOnlyList<string> fields)
+    {
+        var shaped = new Dictionary<string, object?>();
+        foreach (var field in fields)
+            shaped[field] = field switch
+            {
+                "id" => item.Id,
+                "title" => item.Title,
+                "author" => item.Author,
+                "year" => item.Year,
+                "genre" => item.Genre,
+                _ => null
+            };
+        return shaped;
     }
 }
