@@ -83,7 +83,7 @@ Ca offline có [log riêng](../evidence/offline-book.txt). Kiểm thử tự đ�
 
 ## PI 4.2 · ba truy vấn A, B, C
 
-Đây là bài **viết tay** theo lược đồ BookGraphql **mở rộng trên trang 47**, không thuộc endpoint cơ bản đang chạy. Bản văn bản ở [exercises/queries.graphql](../exercises/queries.graphql). Cần sinh viên tự viết lên giấy và chụp; hiện **chưa có ảnh viết tay**.
+Đây là bài **viết tay** theo lược đồ BookGraphql **mở rộng trên trang 47**, không thuộc endpoint cơ bản đang chạy. Bản văn bản ở [exercises/queries.graphql](../exercises/queries.graphql). Đã nhận ảnh trang giấy có họ tên/MSSV và đủ A/B/C trong chat; chưa có tệp ảnh trong workspace để chèn vào báo cáo. Khi soát bản viết tay, khóa JSON gửi biến ở B phải là `id`, không có `$`; chuỗi thể loại ở A là `"Web"` với W hoa.
 
 ```graphql
 # A: kệ sách Web, chỉ tên
@@ -117,6 +117,6 @@ Regex chỉ tìm đoạn books, không kiểm tra toàn bộ tài liệu; có th
 | 3 truy vấn, 3 kết quả | Đạt, có log |
 | requests.http ≥6 ca | 13 ca, đã đối chiếu HTTP và JSON |
 | Phá thử ≥4 dòng | 6 dòng, có dự đoán/kết quả/giải thích |
-| PI 4.2 viết tay A/B/C | Có đáp án văn bản; **chờ ảnh viết tay** |
+| PI 4.2 viết tay A/B/C | Đã nhận ảnh trong chat; cần soát khóa JSON id và lưu tệp ảnh vào workspace |
 | Ảnh kết quả chạy | Đã xem đủ 3 ảnh trong chat; **chờ lưu tệp vào workspace** |
 | Nộp trước 12h, cùng PR EduSubmit | **Chưa có PR; không xác nhận đã nộp** |

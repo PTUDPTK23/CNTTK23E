@@ -29,6 +29,8 @@ Chụp rõ lệnh, khối gọn, khối đủ trường và lỗi price. Các �
 
 ## 2. PI 4.2: tự viết tay A, B, C
 
+**Cập nhật:** đã nhận ảnh trang giấy có đủ A/B/C trong chat. Trước khi lưu bản cuối, kiểm tra dòng JSON câu B phải là `{"variables":{"id":"3"}}` (khóa `id` không có `$`) và câu A dùng `"Web"` với W hoa. Chưa có tệp ảnh trong thư mục exercises/anh.
+
 Quy định mới yêu cầu **viết tay**, nên file code hoặc ảnh chụp màn hình đáp án không thay thế được. Viết họ tên **Đàm Văn Việt**, MSSV **dtc245200682**, tiêu đề “Bài 4 – PI 4.2”, rồi viết:
 
 ```graphql

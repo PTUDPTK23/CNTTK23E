@@ -10,7 +10,7 @@
 - Cùng một PR cho cả hai phần, head Viet0810:bai4-dtc245200682, base PTUDPTK23/CNTTK23E:main. Không dùng PR #109/nhánh Bài 3.
 - Repo cục bộ `D:\ptudpt\bai4` ghi **≥8 commit thật** trong lúc triển khai, trước/sau từng nhóm bước; không phải một commit tổng hợp rồi tự tuyên bố có lịch sử.
 - `.gitignore` loại bin, obj, .artifacts, PDF đề, bản trích xuất, cache và bản xuất submission.
-- **Chưa push, chưa tạo PR, chưa có link nộp.** Cần lưu 3 ảnh Book đã gửi trong chat vào workspace và thêm ảnh viết tay PI 4.2 trước khi hoàn thiện phần minh chứng. Chưa xác nhận nộp đúng hạn.
+- **Chưa push, chưa tạo PR, chưa có link nộp.** Đã nhận 3 ảnh Book và ảnh viết tay PI 4.2 trong chat; cần soát bản viết tay và lưu các tệp ảnh vào workspace trước khi hoàn thiện phần minh chứng. Chưa xác nhận nộp đúng hạn.
 - Repo cục bộ này có root là nội dung Bai4, **không push trực tiếp root này lên fork lớp**: sẽ sai cấu trúc. Phải áp nội dung dưới đúng tiền tố sinh viên trên một nhánh dựa từ main repo lớp, bảo toàn các thư mục khác.
 
 ## Kiểm tra cục bộ
