@@ -53,8 +53,28 @@ static GraphqlResponse ExecuteQuery(string? query, List<Book> books)
         return GraphqlResponse.FromError(
             $"Truong khong ho tro: {string.Join(", ", unsupported)}. Cac truong ho tro: id, title, author, year, genre");
 
-    // Nấc 4: Trả dữ liệu (sẽ thay bằng ShapeBook ở Bước 6)
-    return GraphqlResponse.FromData(new() { ["books"] = books });
+    // Nấc 4: Định hình từng cuốn sách theo đúng trường được hỏi
+    var shaped = books.Select(b => ShapeBook(b, requestedFields)).ToArray();
+    return GraphqlResponse.FromData(new() { ["books"] = shaped });
+}
+
+// Bước 6: Bộ phân giải mức đối tượng, chỉ giữ lại các khóa được hỏi
+static Dictionary<string, object?> ShapeBook(Book book, List<string> fields)
+{
+    var shaped = new Dictionary<string, object?>();
+    foreach (var field in fields)
+    {
+        shaped[field] = field switch
+        {
+            "id"     => book.Id,
+            "title"  => book.Title,
+            "author" => book.Author,
+            "year"   => book.Year,
+            "genre"  => book.Genre,
+            _        => null
+        };
+    }
+    return shaped;
 }
 
 // Bước 4: Đọc danh sách tên trường từ truy vấn dạng "books { ... }"
