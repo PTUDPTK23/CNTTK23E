@@ -20,10 +20,42 @@ app.MapGet("/", () => Results.Ok(new
 
 app.MapPost("/graphql", (GraphqlRequest request) =>
 {
-    return Results.Ok(request);
+    var response = ExecuteQuery(request.Query, books);
+    return response.HasErrors
+        ? Results.BadRequest(response)
+        : Results.Ok(response);
 });
 
 app.Run();
+
+static GraphqlResponse ExecuteQuery(string? query, List<Book> books)
+{
+    // Nấc 1: Kiểm tra truy vấn rỗng
+    if (string.IsNullOrWhiteSpace(query))
+        return GraphqlResponse.FromError("Truy van GraphQL khong duoc rong.");
+
+    // Nấc 2: Kiểm tra dạng truy vấn books { ... }
+    var requestedFields = ParseBookFields(query);
+    if (requestedFields.Count == 0)
+        return GraphqlResponse.FromError("Truy van can co dang: query { books { id title } }.");
+
+    // Nấc 3: Kiểm tra tên trường có trong lược đồ hỗ trợ không
+    var supportedFields = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "id", "title", "author", "year", "genre"
+    };
+
+    var unsupported = requestedFields
+        .Where(f => !supportedFields.Contains(f))
+        .ToArray();
+
+    if (unsupported.Length > 0)
+        return GraphqlResponse.FromError($"Truong khong ho tro: {string.Join(", ", unsupported)}.");
+
+    // Nấc 4: Định hình từng cuốn sách
+    var shaped = books.Select(b => ShapeBook(b, requestedFields)).ToArray();
+    return GraphqlResponse.FromData(new() { ["books"] = shaped });
+}
 
 static List<string> ParseBookFields(string query)
 {
@@ -40,6 +72,16 @@ static List<string> ParseBookFields(string query)
         .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
         .Distinct(StringComparer.Ordinal)
         .ToList();
+}
+
+// Tạm ở Bước 5 (sẽ hoàn thiện đầy đủ ở Bước 6 và Bước 7)
+static Dictionary<string, object?> ShapeBook(Book book, List<string> fields) => [];
+
+sealed record GraphqlResponse(Dictionary<string, object?>? Data, string[]? Errors)
+{
+    public bool HasErrors => Errors is { Length: > 0 };
+    public static GraphqlResponse FromData(Dictionary<string, object?> data) => new(data, null);
+    public static GraphqlResponse FromError(string message) => new(null, [message]);
 }
 
 record Book(int Id, string Title, string Author, int Year, string Genre);
