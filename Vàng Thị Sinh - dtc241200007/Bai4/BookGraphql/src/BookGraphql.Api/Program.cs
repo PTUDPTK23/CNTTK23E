@@ -74,8 +74,23 @@ static List<string> ParseBookFields(string query)
         .ToList();
 }
 
-// Tạm ở Bước 5 (sẽ hoàn thiện đầy đủ ở Bước 6 và Bước 7)
-static Dictionary<string, object?> ShapeBook(Book book, List<string> fields) => [];
+static Dictionary<string, object?> ShapeBook(Book book, List<string> fields)
+{
+    var shaped = new Dictionary<string, object?>();
+    foreach (var field in fields)
+    {
+        shaped[field] = field switch
+        {
+            "id" => book.Id,
+            "title" => book.Title,
+            "author" => book.Author,
+            "year" => book.Year,
+            "genre" => book.Genre,
+            _ => null
+        };
+    }
+    return shaped;
+}
 
 sealed record GraphqlResponse(Dictionary<string, object?>? Data, string[]? Errors)
 {
