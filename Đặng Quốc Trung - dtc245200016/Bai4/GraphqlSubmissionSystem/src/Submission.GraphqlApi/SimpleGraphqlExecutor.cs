@@ -4,7 +4,7 @@ internal sealed class SimpleGraphqlExecutor(IReadOnlyList<Assignment> assignment
 {
     private static readonly HashSet<string> SupportedFields =
     [
-        "id", "title", "description", "dueDate", "isOpen", "submissionCount"
+        "id", "title", "description", "dueDate", "isOpen", "submissionCount", "maxPoints"
     ];
 
     private static readonly Regex WhitespaceRegex = new(@"\s+", RegexOptions.Compiled);
@@ -59,6 +59,7 @@ internal sealed class SimpleGraphqlExecutor(IReadOnlyList<Assignment> assignment
                 "dueDate" => assignment.DueDate.ToString("yyyy-MM-dd"),
                 "isOpen" => assignment.IsOpen,
                 "submissionCount" => assignment.Submissions.Count,
+                "maxPoints" => assignment.MaxPoints,
                 _ => null
             };
         }
