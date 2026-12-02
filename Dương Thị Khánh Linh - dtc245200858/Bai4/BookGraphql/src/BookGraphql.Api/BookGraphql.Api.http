@@ -1,0 +1,6 @@
+@BookGraphql.Api_HostAddress = http://localhost:5210
+
+GET {{BookGraphql.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
