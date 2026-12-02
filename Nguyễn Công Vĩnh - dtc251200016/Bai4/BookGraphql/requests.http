@@ -1,10 +1,11 @@
-### 1. Thông tin dịch vụ
+
 GET http://localhost:5200/
 
-### 2. Truy vấn gọn
+
 POST http://localhost:5200/graphql
 Content-Type: application/json
 
+###
 {
     "query": "query { books { id title } }"
 }
