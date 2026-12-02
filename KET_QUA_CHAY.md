@@ -1,7 +1,15 @@
 # Kết quả chạy
 
-Ảnh ghi lại output thực tế của `Submission.GraphqlClient`: query gọn cho sinh viên, query bảng điều khiển, lỗi field `score`, query `maxPoints` và phép đo kích thước phản hồi.
+## BookGraphql
 
-![Output client và phép đo REST/GraphQL](docs/images/ket-qua-client.png)
+Output thực tế của client với query rút gọn, query đầy đủ và query sai field `price`:
 
-Phép đo trong lần chạy này: REST **627 byte**, GraphQL **175 byte** (body JSON).
+![Kết quả chạy BookGraphql](docs/images/ket-qua-bookgraphql.png)
+
+## EduSubmit GraphQL
+
+Output thực tế của client với hai màn hình, lỗi field `score`, field BT1 `maxPoints` và phép đo byte:
+
+![Kết quả chạy EduSubmit GraphQL](docs/images/ket-qua-client.png)
+
+Phép đo body JSON EduSubmit: REST **627 byte**, GraphQL **175 byte** (giảm **72,1%** trên dữ liệu mẫu).

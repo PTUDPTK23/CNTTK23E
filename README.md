@@ -1,102 +1,111 @@
-# Bài 4 — REST và GraphQL với EduSubmit
+# Bài 4 — BookGraphql và EduSubmit
 
-Dự án .NET 10 minh họa GraphQL cho hai màn hình EduSubmit: danh sách bài tập cho sinh viên và bảng điều khiển cho giảng viên. Dữ liệu mẫu được giữ trong bộ nhớ; không cần gói NuGet bên ngoài.
+Hai máy chủ ASP.NET Core tối giản và hai client console minh họa cùng cơ chế GraphQL trên hai miền dữ liệu. Dự án dùng .NET 10, không cần gói NuGet GraphQL.
 
 ## Cấu trúc
 
 ```text
-bai4/
+Bai4/
+├── BookGraphql/
+│   ├── BookGraphql.slnx
+│   ├── requests.http
+│   └── src/BookGraphql.Api, BookGraphql.Client
 ├── GraphqlSubmissionSystem.slnx
-├── schema.graphql
+├── src/Submission.GraphqlApi, Submission.GraphqlClient
 ├── requests.http
-└── src/
-    ├── Submission.GraphqlApi/
-    │   ├── Program.cs
-    │   └── SimpleGraphqlExecutor.cs
-    └── Submission.GraphqlClient/
-        └── Program.cs
+├── schema.graphql
+├── KET_QUA_CHAY.md
+└── docs/images/
 ```
 
-## Chạy
+## Chạy BookGraphql
 
-Build solution:
+Terminal 1:
+
+```powershell
+dotnet build BookGraphql/BookGraphql.slnx
+dotnet run --project BookGraphql/src/BookGraphql.Api --launch-profile http
+```
+
+Terminal 2 — gửi truy vấn gọn, đầy đủ và sai:
+
+```powershell
+dotnet run --project BookGraphql/src/BookGraphql.Client -- http://localhost:5200/
+```
+
+API có `POST http://localhost:5200/graphql`; hợp đồng gồm `Book { id, title, author, year, genre }` và `Query.books`.
+
+## Chạy EduSubmit GraphQL
+
+Terminal 1:
 
 ```powershell
 dotnet build GraphqlSubmissionSystem.slnx
-```
-
-Terminal 1 — chạy API tại cổng 5000:
-
-```powershell
 dotnet run --project src/Submission.GraphqlApi --launch-profile http
 ```
 
-Terminal 2 — gửi hai truy vấn màn hình, một truy vấn lỗi, truy vấn `maxPoints` và đo kích thước body:
+Terminal 2 — gửi truy vấn danh sách sinh viên, bảng điều khiển giảng viên, truy vấn sai và BT1 `maxPoints`:
 
 ```powershell
 dotnet run --project src/Submission.GraphqlClient -- http://localhost:5000/
 ```
 
-Các địa chỉ chính:
+API có `POST http://localhost:5000/graphql`. Schema thu gọn nằm tại [`schema.graphql`](schema.graphql).
 
-- `GET /` — thông tin dịch vụ.
-- `GET /api/assignments` — REST đầy đủ, dùng để so sánh kích thước.
-- `POST /graphql` — nhận JSON dạng `{"query":"..."}`.
+## Cơ chế và thiết kế
 
-Mở `requests.http` trong VS Code để chạy các request mẫu.
+Hai API dùng một URL `/graphql` cho mọi query. Executor đọc selection, kiểm tra field theo danh sách hỗ trợ rồi tạo `data`; query rỗng, sai dạng hoặc có field lạ trả HTTP 400 cùng `errors`. Client kiểm tra mã HTTP và `errors` trước khi dùng `data`.
 
-## Thiết kế GraphQL
+EduSubmit áp dụng 5 câu hỏi thiết kế:
 
-1. **Trường theo màn hình:** sinh viên cần `id`, `title`, `isOpen`; giảng viên cần `id`, `title`, `dueDate`, `submissionCount`. Bài tập BT1 bổ sung `maxPoints`.
-2. **Kiểu và quan hệ:** hợp đồng các trường có thể truy vấn nằm trong [`schema.graphql`](schema.graphql). Mỗi `Assignment` có danh sách `Submission` trong dữ liệu; executor tính `submissionCount` từ danh sách đó.
-3. **Điểm vào:** `Query.assignments`, gửi qua `POST /graphql`.
-4. **Resolver:** `ShapeAssignment` ánh xạ từng trường. `dueDate` được định dạng `yyyy-MM-dd`; `submissionCount` được tính từ `Submissions.Count`; `maxPoints` đọc từ record.
-5. **Lỗi:** query rỗng, dạng query không hỗ trợ hoặc trường không nằm trong hợp đồng trả HTTP 400 cùng `errors`. Query hợp lệ trả HTTP 200 cùng `data`.
+1. **Trường theo màn hình:** sinh viên cần `id`, `title`, `isOpen`; giảng viên cần `id`, `title`, `dueDate`, `submissionCount`; BT1 bổ sung `maxPoints`.
+2. **Kiểu và quan hệ:** Assignment có thông tin bài tập và danh sách Submission trong bộ nhớ; `submissionCount` được resolver tính từ danh sách.
+3. **Điểm vào:** `Query.assignments`, gọi qua `POST /graphql`.
+4. **Resolver:** `ShapeAssignment` chỉ ánh xạ field được hỏi; `dueDate` định dạng `yyyy-MM-dd`.
+5. **Lỗi:** field không hỗ trợ, query rỗng hoặc sai dạng trả 400 và `errors`.
 
 ### Vì sao dùng `Dictionary` và `JsonElement`?
 
-API tạo mỗi Assignment thành `Dictionary<string, object?>` chỉ với những khóa client đã hỏi. Nhờ vậy JSON gọn không chứa các trường dư như DTO REST cố định. Client đọc phần `data` bằng `JsonElement?`, vì hình dạng phản hồi đổi theo query; một DTO cứng sẽ cần thêm kiểu cho từng hình dạng màn hình.
+API định hình mỗi Assignment bằng `Dictionary<string, object?>`, nên JSON chỉ chứa các khóa client yêu cầu thay vì một DTO cố định có mọi trường. Client dùng `JsonElement?` cho `data` vì hình dạng phản hồi thay đổi theo query.
 
 ### Chọn REST hay GraphQL?
 
-Trong EduSubmit, REST vẫn phù hợp cho thao tác tài nguyên cố định, nhận tệp và các API cần tận dụng cache HTTP. GraphQL phù hợp cho màn hình ghép nhiều dữ liệu hoặc cần các tập trường khác nhau, như danh sách gọn trên điện thoại và bảng điều khiển giảng viên. Hai cách có thể cùng tồn tại; GraphQL không thay REST.
+REST phù hợp cho thao tác tài nguyên cố định, nhận tệp và tận dụng cache HTTP. GraphQL hữu ích khi nhiều màn hình cần các tập trường khác nhau hoặc cần ghép dữ liệu; hai cách có thể cùng tồn tại.
 
-## Kết quả chạy
+## Phá thử BookGraphql
 
-Ảnh kết quả chạy được đặt riêng tại [KET_QUA_CHAY.md](KET_QUA_CHAY.md).
+Các dự đoán được ghi trước khi gửi request. Request đầy đủ nằm trong [`BookGraphql/requests.http`](BookGraphql/requests.http).
+
+| Thao tác | Dự đoán | Kết quả chạy | Giải thích |
+|---|---|---|---|
+| `{ books { price } }` | 400 | 400 | `price` không thuộc schema. |
+| `{ books { Title } }` | 400 | 400 | Field phân biệt hoa thường. |
+| `{ book(id: 3) { title } }` | 400 | 400 | Bản học tập chưa hỗ trợ argument/field `book`. |
+| `{"query":""}` | 400 | 400 | Query rỗng bị từ chối. |
+| `GET /graphql` | 405 | 405 | Chỉ ánh xạ POST. |
+| POST thiếu `Content-Type` | 415 | 415 | ASP.NET Core không bind body JSON khi thiếu media type. |
+
+## Phá thử EduSubmit
+
+Các dự đoán được ghi trước khi gửi request. `requests.http` có thêm kiểm tra GET `/`, hai query thành công, `maxPoints` và REST đối chiếu.
+
+| Thao tác | Dự đoán | Kết quả chạy | Giải thích |
+|---|---|---|---|
+| `{ assignments { Title } }` | 400 | 400 | Field phân biệt hoa thường. |
+| `{ assignments { id score } }` | 400 | 400 | `score` không có trong hợp đồng. |
+| `{ assignments { title submissions { studentCode status } } }` | 400 | 400 | Bản học tập chỉ hỗ trợ field Assignment một cấp. |
+| `{ assignments { id id title } }` | 200, id một lần | 200, id một lần | `Distinct` loại field trùng. |
+| `{ banana { id } assignments { id } }` | 200 | 200 | Regex chỉ tìm `assignments`, bỏ qua root lạ; giới hạn của parser minh họa. |
+| `GET /graphql` | 405 | 405 | Chỉ ánh xạ POST. |
+| POST thiếu `Content-Type` | 415 | 415 | Model binding cần JSON media type. |
+| `{"q":"query { assignments { id } }"}` | 400 | 400 | Body không có khóa `query`. |
 
 ## Đo kích thước phản hồi
 
-Client đo số byte của body JSON nhận được cho REST `GET /api/assignments` và GraphQL query `id`, `title`, `isOpen`. Lần chạy cục bộ ngày 02/12/2026:
+Client EduSubmit đo body JSON cho REST đầy đủ và GraphQL `id`, `title`, `isOpen`. Lần chạy ngày 02/12/2026: REST **627 byte**, GraphQL **175 byte**, giảm **72,1%** trên bộ dữ liệu mẫu. Không tính header HTTP hay độ trễ mạng.
 
-| Kiểu | Body phản hồi |
-|---|---:|
-| REST — đủ trường và danh sách lượt nộp | 627 byte |
-| GraphQL — `id`, `title`, `isOpen` | 175 byte |
+Ảnh output hai client được đặt riêng trong [KET_QUA_CHAY.md](KET_QUA_CHAY.md).
 
-Với bộ dữ liệu mẫu này, GraphQL giảm 72,1% số byte body. Đây là phép đo cục bộ, không tính header HTTP hay độ trễ mạng; kết quả thay đổi khi sửa dữ liệu.
+## Giới hạn
 
-## Phá thử — kết quả chạy thật
-
-Các request được gửi tới API đang chạy tại `http://localhost:5000`.
-
-| Thao tác | Dự đoán | Kết quả | Giải thích |
-|---|---|---|---|
-| `{ assignments { Title } }` | 400 | 400, `Truong khong ho tro: Title` | Tên field phân biệt hoa thường. |
-| `{ assignments { id score } }` | 400 | 400, báo `score` không hỗ trợ | Executor chỉ cho phép field trong hợp đồng. |
-| `{ assignments { title submissions { studentCode status } } }` | 400 | 400, báo dạng truy vấn không hỗ trợ | Bản học tập hiện chỉ đọc field Assignment ở một cấp. |
-| `{ assignments { id id title } }` | 200, `id` chỉ xuất hiện một lần | 200, `id` xuất hiện một lần | Parser loại field trùng bằng `Distinct`. |
-| `{ banana { id } assignments { id } }` | 200 trong parser Regex minh họa | 200 | Parser tìm selection `assignments` và bỏ qua root khác; đây là giới hạn, khác parser GraphQL chuẩn. |
-| `GET /graphql` | 405 | 405 | Chỉ ánh xạ `POST /graphql`. |
-| POST JSON không có `Content-Type` | 415 | 415 | ASP.NET Core không bind body JSON khi thiếu media type. |
-| `{"q":"query { assignments { id } }"}` | 400 | 400, query rỗng | Tên khóa đầu vào phải là `query`. |
-
-Ngoài bảng trên, `requests.http` có GET `/`, hai query hợp lệ, query sai, query rỗng, sai chữ hoa/thường, `maxPoints`, kiểm tra thiếu `Content-Type`, và REST để đối chiếu.
-
-## Phạm vi bản học tập
-
-`SimpleGraphqlExecutor` dùng Regex để minh họa luồng đọc field → kiểm tra → phân giải → tạo JSON. Đây không phải parser GraphQL đầy đủ: chưa hỗ trợ field lồng, argument, variable, alias, mutation, subscription hay giới hạn độ sâu/độ phức tạp. Bài toán thực tế nên dùng thư viện như Hot Chocolate hoặc GraphQL.NET và thêm kiểm soát truy vấn.
-
-## Nộp bài
-
-Tài liệu bài tập yêu cầu ít nhất 8 commit theo các bước và PR có tiêu đề `Bai4 - MSSV - Họ tên`. Thư mục làm việc ban đầu không có Git remote; PR cần được tạo trên fork/repo lớp của sinh viên.
+Hai executor dùng Regex để minh họa các bước nhận query, kiểm tra field, phân giải và tạo JSON; đây không phải parser GraphQL đầy đủ. Chúng chưa hỗ trợ field lồng, argument, variable, alias, mutation, subscription hoặc giới hạn độ sâu. Dự án thực tế nên dùng Hot Chocolate/GraphQL.NET và thêm giới hạn độ phức tạp.
