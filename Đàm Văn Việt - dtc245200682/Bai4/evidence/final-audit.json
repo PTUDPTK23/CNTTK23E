@@ -70,10 +70,8 @@
   "gitBranch": "bai4-dtc245200682",
   "commitEmail": "dtc245200682@ictu.edu.vn",
   "trackedBuildArtifacts": false,
-  "remaining": [
-    "Push submission branch under the student folder to the fork",
-    "Create one pull request for both parts"
-  ],
-  "pushed": false,
-  "pullRequest": null
+  "remaining": [],
+  "pushed": true,
+  "pullRequest": "https://github.com/PTUDPTK23/CNTTK23E/pull/193",
+  "submissionVerifiedAt": "2026-12-02T11:10:58.020296+07:00"
 }

@@ -80,4 +80,4 @@ Nội dung nên thấy: danh sách SV, dashboard GV có count 2/1/0, lỗi score
 
 ## 4. Khi xong
 
-Việc lưu và chèn ảnh đã xong. Còn nộp GitHub bằng một PR chung theo [GIT-STATUS](GIT-STATUS.md); không tạo PR thứ hai riêng cho EduSubmit. Mốc giờ: Book trước 12h, Edu trước 21h theo ảnh quy định; ảnh quy định không ghi ngày.
+Việc lưu, chèn ảnh và nộp GitHub đã xong. Cả hai phần nằm trong [PR #193](https://github.com/PTUDPTK23/CNTTK23E/pull/193), mở lúc 11:09 ngày 02/12/2026, trước hai hạn 12h và 21h. Xem [GIT-STATUS](GIT-STATUS.md); mọi cập nhật tiếp theo dùng cùng nhánh và PR này.

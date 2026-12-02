@@ -108,4 +108,4 @@ BT4 quy ước gradedRate bằng số lượt graded chia tổng lượt, trả 
 
 ## Nộp bài
 
-Thư mục EduSubmit nộp trước 21h theo quy định, cập nhật **cùng PR BookGraphql**. Đã có mã nguồn, requests.http, kết quả đo và đủ 8 ca phá thử. **Chưa push/tạo PR**; xem [trạng thái Git](../GIT-STATUS.md).
+Đã nộp **cùng PR BookGraphql** tại [PR #193](https://github.com/PTUDPTK23/CNTTK23E/pull/193), tạo lúc **11:09 ngày 02/12/2026 (UTC+7)**, trước hạn 21h. PR đang mở, chờ giảng viên duyệt; xem [trạng thái Git](../GIT-STATUS.md).

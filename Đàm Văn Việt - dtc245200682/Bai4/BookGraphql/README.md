@@ -90,4 +90,4 @@ Bản truy vấn văn bản: [queries.graphql](../exercises/queries.graphql). Đ
 
 ## Nộp bài
 
-Thư mục BookGraphql nộp trước 12h theo quy định, cùng PR với EduSubmit. Đã có mã nguồn, requests.http, bảng phá thử và ảnh. **Chưa push/tạo PR**; xem [trạng thái Git](../GIT-STATUS.md).
+Đã nộp cùng EduSubmit trong [PR #193](https://github.com/PTUDPTK23/CNTTK23E/pull/193), tạo lúc **11:09 ngày 02/12/2026 (UTC+7)**, trước hạn 12h. PR đang mở, chờ giảng viên duyệt; xem [trạng thái Git](../GIT-STATUS.md).

@@ -92,7 +92,7 @@ Theo [thông báo Bài 4 trong README repo lớp](https://github.com/PTUDPTK23/C
 - Nhánh: `bai4-dtc245200682`.
 - Tiêu đề PR: `Bai4 - dtc245200682 - Đàm Văn Việt`.
 - Đã có lịch sử commit theo bước và .gitignore loại bin/obj.
-- **Chưa push hoặc tạo PR.** Chi tiết tại [GIT-STATUS.md](GIT-STATUS.md).
+- **Đã push và mở [PR #193](https://github.com/PTUDPTK23/CNTTK23E/pull/193)** lúc 11:09 ngày 02/12/2026 (UTC+7), chung cho cả hai phần. PR đang mở, chờ giảng viên duyệt. Chi tiết tại [GIT-STATUS.md](GIT-STATUS.md).
 
 ## Đối chiếu tiêu chí thực hành hiện hành
 
@@ -102,6 +102,6 @@ Theo [thông báo Bài 4 trong README repo lớp](https://github.com/PTUDPTK23/C
 | Đúng cơ chế GraphQL | 3 | POST /graphql, kiểm tra query, phản hồi data/errors; submissionCount tính 2/1/0 bằng resolver. |
 | Xử lý lỗi | 2 | price/score trả errors; client kiểm tra HTTP và errors trước khi dùng data; có log lỗi mạng/JSON/timeout. |
 | Thí nghiệm | 1 | Book có 6 dòng phá thử, Edu có 8 ca; có dự đoán và kết quả thật. |
-| Nộp đúng quy cách | 1 | Đúng thư mục Bai4 và nhánh riêng; đang hoàn tất một PR chung. Chỉ xác nhận nộp sau khi có PR. |
+| Nộp đúng quy cách | 1 | Đúng thư mục Bai4; một PR #193 cho cả hai phần, tạo lúc 11:09 ngày 02/12/2026, trước mốc 12h và 21h. |
 
 Mỗi phần BookGraphql và EduSubmit được chấm theo thang 10 điểm, tỷ lệ 50:50 theo thông báo của lớp.
