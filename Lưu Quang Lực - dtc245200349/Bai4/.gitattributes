@@ -4,3 +4,6 @@
 *.json text eol=lf
 *.ps1 text eol=crlf
 *.png binary
+*.jpg binary
+*.cmd text eol=crlf
+*.txt text eol=lf
