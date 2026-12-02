@@ -63,9 +63,7 @@ Trong EduSubmit, REST vẫn phù hợp cho thao tác tài nguyên cố định, 
 
 ## Kết quả chạy
 
-Ảnh dưới đây ghi lại output thực tế của `Submission.GraphqlClient`: hai hình dạng dữ liệu, lỗi trường `score`, truy vấn `maxPoints` và số byte REST/GraphQL.
-
-![Kết quả chạy client GraphQL và phép đo byte](docs/images/ket-qua-client.png)
+Ảnh kết quả chạy được đặt riêng tại [KET_QUA_CHAY.md](KET_QUA_CHAY.md).
 
 ## Đo kích thước phản hồi
 
