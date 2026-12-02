@@ -160,7 +160,7 @@ Tệp `BookGraphql/requests.http` gồm 8 ca kiểm thử: `GET /` (`200`), truy
   REST    10 lan : 6340 byte | 4.5 ms
   GraphQL 10 lan : 1460 byte | 5.8 ms
   ```
-
+![alt text](anh/anh1.png)
 ### 3.4. Kiểm thử `GraphqlSubmissionSystem/requests.http` (14 ca)
 Tệp `GraphqlSubmissionSystem/requests.http` lưu đầy đủ **14 ca kiểm thử** ($\ge 7$ ca theo yêu cầu):
 1. `GET /` $\rightarrow$ `200 OK`
@@ -177,7 +177,8 @@ Tệp `GraphqlSubmissionSystem/requests.http` lưu đầy đủ **14 ca kiểm t
 12. Thiếu header `Content-Type` $\rightarrow$ `415 Unsupported Media Type`
 13. Gọi `GET /graphql?query=...` $\rightarrow$ `405 Method Not Allowed`
 14. Sai tên khóa JSON `{"q": "..."}` $\rightarrow$ `400 Bad Request`
-
+![alt text](anh/thunghiem1.png) 
+![alt text](anh/thunghiem2.png)
 ### 3.5. Bảng Phá thử `EduSubmit GraphQL` (Đủ 8 ca đã chạy thật)
 
 | STT | Thao tác (`requests.http`) | Dự đoán trước khi chạy | Kết quả chạy thật | Giải thích |
