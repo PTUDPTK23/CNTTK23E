@@ -13,6 +13,8 @@ try
     await SendQueryAsync(http, "Danh sach sinh vien", "query { assignments { id title isOpen } }");
     await SendQueryAsync(http, "Bang dieu khien giang vien", "query { assignments { id title dueDate submissionCount } }");
     await SendQueryAsync(http, "Truy van loi", "query { assignments { id score } }");
+    await MeasureAsync(http, 1, "id title isOpen");
+    if (args.Contains("--benchmark")) await MeasureAsync(http, 10, "id title");
     return 0;
 }
 catch (HttpRequestException ex)
@@ -47,5 +49,29 @@ static async Task SendQueryAsync(HttpClient http, string title, string query)
     if (!response.IsSuccessStatusCode) return;
     if (body.Data is { ValueKind: not JsonValueKind.Null } data)
         Console.WriteLine(JsonSerializer.Serialize(data, new JsonSerializerOptions { WriteIndented = true }));
+}
+static async Task MeasureAsync(HttpClient http, int count, string fields)
+{
+    long restBytes = 0, graphqlBytes = 0;
+    var restTime = TimeSpan.Zero;
+    var graphqlTime = TimeSpan.Zero;
+    // Moi phan hoi duoc doc het. Do byte than phan hoi UTF-8, khong tinh header/request.
+    for (var i = 0; i < count; i++)
+    {
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        using var rest = await http.GetAsync("/api/assignments");
+        rest.EnsureSuccessStatusCode();
+        restBytes += (await rest.Content.ReadAsByteArrayAsync()).Length;
+        restTime += timer.Elapsed;
+        timer.Restart();
+        using var graphql = await http.PostAsJsonAsync("/graphql", new { query = "query { assignments { " + fields + " } }" });
+        graphql.EnsureSuccessStatusCode();
+        graphqlBytes += (await graphql.Content.ReadAsByteArrayAsync()).Length;
+        graphqlTime += timer.Elapsed;
+    }
+    Console.WriteLine($"\nSo sanh {count} lan, truong: {fields}");
+    Console.WriteLine($"REST: {restBytes} byte; {restTime.TotalMilliseconds:F2} ms");
+    Console.WriteLine($"GraphQL: {graphqlBytes} byte; {graphqlTime.TotalMilliseconds:F2} ms");
+    Console.WriteLine($"Giam {(1 - (double)graphqlBytes / restBytes) * 100:F2}% byte than phan hoi; so do localhost, khong ket luan GraphQL luon nhanh hon.");
 }
 public sealed record GraphqlResponse(JsonElement? Data, string[]? Errors);

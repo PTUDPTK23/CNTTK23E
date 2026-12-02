@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 // Bo thuc thi thu gon theo bai giang, khong phai parser GraphQL day du.
 public sealed class SimpleGraphqlExecutor(List<Assignment> items)
 {
-    private static readonly string[] SupportedFields = ["id", "title", "description", "dueDate", "isOpen", "submissionCount"];
+    private static readonly string[] SupportedFields = ["id", "title", "description", "dueDate", "isOpen", "submissionCount", "maxPoints"];
 
     public GraphqlResponse Execute(string? query)
     {
@@ -42,6 +42,7 @@ public sealed class SimpleGraphqlExecutor(List<Assignment> items)
                 "dueDate" => item.DueDate.ToString("yyyy-MM-dd"),
                 "isOpen" => item.IsOpen,
                 "submissionCount" => item.Submissions.Count,
+                "maxPoints" => item.MaxPoints,
                 _ => null
             };
         return shaped;
