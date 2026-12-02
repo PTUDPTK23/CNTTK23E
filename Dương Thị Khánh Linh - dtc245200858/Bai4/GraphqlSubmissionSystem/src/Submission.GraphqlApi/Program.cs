@@ -7,14 +7,14 @@ var app = builder.Build();
 List<Assignment> assignments =
 [
     new(1, "REST API", "Build a REST API for assignment management.",
-        new DateOnly(2026, 12, 1), true, 10,
-        [new("dtc245200858", "Submitted"), new("dtc245200287", "Submitted")]),
+        new DateOnly(2026, 12, 1), true,
+        [new("dtc245200858", "Submitted"), new("dtc245200287", "Submitted")], 10),
     new(2, "GraphQL API", "Implement field selection with a lightweight executor.",
-        new DateOnly(2026, 12, 8), true, 15,
-        [new("dtc245200858", "Draft")]),
+        new DateOnly(2026, 12, 8), true,
+        [new("dtc245200858", "Draft")], 15),
     new(3, "API comparison report", "Compare REST and GraphQL response payloads.",
-        new DateOnly(2026, 12, 15), false, 5,
-        [])
+        new DateOnly(2026, 12, 15), false,
+        [], 5)
 ];
 var executor = new SimpleGraphqlExecutor(assignments);
 

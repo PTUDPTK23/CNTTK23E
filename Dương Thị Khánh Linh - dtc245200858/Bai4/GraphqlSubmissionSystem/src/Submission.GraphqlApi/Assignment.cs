@@ -6,7 +6,7 @@ public sealed record Assignment(
     string Description,
     DateOnly DueDate,
     bool IsOpen,
-    int MaxPoints,
-    List<Submission> Submissions);
+    List<Submission> Submissions,
+    int MaxPoints);
 
 public sealed record Submission(string StudentCode, string Status);
