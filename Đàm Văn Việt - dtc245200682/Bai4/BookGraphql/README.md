@@ -1,93 +1,82 @@
-# BookGraphql – Báo cáo thực hành
+# BookGraphql
 
-**Đàm Văn Việt – dtc245200682**  
-GitHub: Viet0810 · Email: dtc245200682@ictu.edu.vn  
+Đàm Văn Việt – dtc245200682  
+Email: dtc245200682@ictu.edu.vn  
 Ngày thực hành: 02/12/2026
 
-## Build và chạy
+## Chạy chương trình
 
-Cần .NET SDK 10. Mở terminal tại Bai4 và giữ kèm thư mục Shared:
+Cần .NET SDK 10. Các lệnh dưới đây chạy từ thư mục Bai4:
 
 ```powershell
 dotnet build BookGraphql/BookGraphql.slnx
-# Terminal 1: máy chủ
+```
+
+Mở hai terminal, chạy máy chủ trước rồi chạy máy khách:
+
+```powershell
+# Terminal 1
 dotnet run --project BookGraphql/src/BookGraphql.Api --no-launch-profile --urls http://localhost:5200
-# Terminal 2: máy khách
+# Terminal 2
 dotnet run --project BookGraphql/src/BookGraphql.Client -- http://localhost:5200
 ```
 
-## Nội dung triển khai
+## Các bước thực hiện
 
-| Hạng mục | Cài đặt trong bài |
-|---|---|
-| Truy vấn của client | Rút gọn id/title; đầy đủ id/title/author/year/genre; lỗi id/price. |
-| Dữ liệu | Record Book và 5 cuốn sách trong BookStore; [schema.graphql](schema.graphql). |
-| Điểm cuối | GET / giới thiệu dịch vụ; POST /graphql nhận JSON có khóa query. |
-| Xử lý | Regex đọc trường, kiểm tra tên trường rồi ShapeBook lấy dữ liệu từ bộ nhớ. |
-| Phản hồi và lỗi | 200 có data; query rỗng, sai dạng hoặc trường lạ trả 400 có errors. |
+1. Tạo solution BookGraphql và hai project API, Client.
+2. Tạo record Book gồm id, title, author, year, genre và danh sách 5 sách mẫu.
+3. Thêm GET / để xem thông tin dịch vụ, POST /graphql để nhận truy vấn.
+4. Viết ParseBookFields dùng Regex lấy danh sách trường trong query.
+5. Kiểm tra query rỗng, query sai dạng và tên trường không hỗ trợ.
+6. Viết ShapeBook lấy các trường được chọn từ từng cuốn sách.
+7. Trả phản hồi data khi thành công, errors khi truy vấn sai.
+8. Viết client gửi ba truy vấn, chạy requests.http và ghi kết quả phá thử.
 
-ShapeBook dùng Dictionary để chỉ xuất các khóa được hỏi. Client dùng JsonElement để đọc hai hình dạng data; kiểm tra HTTP và errors trước khi dùng dữ liệu, có xử lý lỗi mạng, JSON và timeout 5 giây. API cơ bản chỉ hỗ trợ chọn trường phẳng.
+Danh sách rút gọn chỉ cần id và title; danh sách đầy đủ lấy thêm author, year, genre. Dữ liệu lưu trong bộ nhớ, lược đồ nằm ở [schema.graphql](schema.graphql).
 
-## Nhật ký 8 bước
-
-| Bước | Việc đã làm |
-|---|---|
-| 1 | Tạo solution và hai project API/client; thêm .gitignore. |
-| 2 | Tạo record Book, lược đồ và 5 sách mẫu. |
-| 3 | Ánh xạ GET / và POST /graphql tại cổng 5200. |
-| 4 | Viết ParseBookFields bằng Regex, tách và loại trường trùng. |
-| 5 | Viết ExecuteQuery kiểm tra rỗng, dạng truy vấn và trường hỗ trợ. |
-| 6 | Viết ShapeBook trả đúng các trường được chọn. |
-| 7 | Tạo phản hồi data/errors; không xuất HasErrors ra JSON. |
-| 8 | Chạy client, 13 request, phá thử; lưu log và ảnh minh chứng. |
+ShapeBook dùng Dictionary để trường không được hỏi sẽ không xuất hiện trong JSON. Client đọc data bằng JsonElement vì hai truy vấn trả về hai hình dạng khác nhau. Khi có lỗi, client đọc mã HTTP và errors trước khi dùng data.
 
 ## Kết quả chạy
 
-Build: **0 cảnh báo, 0 lỗi**. Client hoàn thành ba truy vấn và trả exit 0:
+Build không có lỗi hoặc cảnh báo. Ba truy vấn của client cho kết quả:
 
-| Truy vấn | Kết quả thật |
+| Truy vấn | Kết quả |
 |---|---|
-| `{ books { id title } }` | HTTP 200, 5 sách, mỗi sách đúng 2 khóa; 240 byte. |
-| `{ books { id title author year genre } }` | HTTP 200, 5 sách, mỗi sách đúng 5 khóa; 533 byte. |
-| `{ books { id price } }` | HTTP 400, errors chứa price; 105 byte; client in lỗi và tiếp tục thoát bình thường. |
+| `{ books { id title } }` | 200, trả 5 sách, mỗi sách có id và title; 240 byte. |
+| `{ books { id title author year genre } }` | 200, mỗi sách có đủ 5 trường; 533 byte. |
+| `{ books { id price } }` | 400, thông báo trường price không được hỗ trợ; 105 byte. |
 
-[Log build](../evidence/build-book.txt) · [Log client](../evidence/client-book.txt) · [13 ca requests.http](requests.http)
+Máy chủ chạy ở cổng 5200. Truy vấn đầu tiên chỉ trả id và title:
 
-### Ảnh minh chứng
+![Truy vấn rút gọn](anh/Screenshot%202026-12-02%20101449.png)
 
-Máy chủ cổng 5200 và kết quả truy vấn rút gọn:
+Truy vấn thứ hai trả đủ các trường của sách:
 
-![Máy chủ và truy vấn id/title trả 200](anh/Screenshot%202026-12-02%20101449.png)
+![Truy vấn đầy đủ](anh/Screenshot%202026-12-02%20101501.png)
 
-Truy vấn đầy đủ trả 200 và có 5 trường của mỗi sách:
+Truy vấn cuối báo lỗi price. Client in thông báo rồi kết thúc, không bị dừng bởi exception:
 
-![Kết quả truy vấn đầy đủ](anh/Screenshot%202026-12-02%20101501.png)
+![Truy vấn lỗi price](anh/Screenshot%202026-12-02%20101513.png)
 
-Phần cuối truy vấn đầy đủ, lỗi price 400 và client trở về dấu nhắc:
+Các request nằm trong [requests.http](requests.http). Log chạy: [build](../evidence/build-book.txt), [client](../evidence/client-book.txt).
 
-![Lỗi price và client kết thúc bình thường](anh/Screenshot%202026-12-02%20101513.png)
+## Phá thử
 
-## Bảng phá thử
-
-Dự đoán ban đầu lưu trong [THIET-KE.md](../THIET-KE.md). Kết quả HTTP gốc có trong [results.json](../evidence/results.json).
-
-| Thao tác | Dự đoán | Kết quả thật | Giải thích |
+| Thao tác | Dự đoán | Kết quả chạy | Giải thích |
 |---|---|---|---|
-| B06: `{ books { Title } }` | 400 | 400, errors chứa Title | Tên trường phân biệt hoa thường. |
-| B09: `{ book(id: 3) { title } }` | 400 | 400, báo sai dạng truy vấn | Bản cơ bản chưa hỗ trợ argument. |
-| B05: query rỗng | 400 | 400, khong duoc rong | Bị từ chối ở bước kiểm tra đầu vào. |
-| B08: GET /graphql | 405 | 405, Allow: POST | Chỉ ánh xạ POST. |
-| B07: POST thiếu Content-Type | 415 | 415, body rỗng | ASP.NET từ chối trước executor. |
-| Tắt API rồi chạy client | Báo lỗi mạng, exit 1 | Báo kết nối bị từ chối, exit 1 | Client bắt HttpRequestException; [log offline](../evidence/offline-book.txt). |
+| Hỏi trường Title | 400 | 400, lỗi Title | Tên trường phân biệt chữ hoa, chữ thường. |
+| `{ book(id: 3) { title } }` | 400 | 400, báo sai dạng | Parser Regex chưa hỗ trợ argument. |
+| Gửi query rỗng | 400 | 400, khong duoc rong | Query bị từ chối trước khi lấy dữ liệu. |
+| GET /graphql | 405 | 405, Allow: POST | Chương trình chỉ khai báo POST cho đường dẫn này. |
+| POST không có Content-Type | 415 | 415, body rỗng | ASP.NET không đọc body thành GraphqlRequest. |
+| Tắt máy chủ rồi chạy client | Báo lỗi kết nối | Báo kết nối bị từ chối, exit 1 | Client bắt lỗi HttpRequestException. |
+
+[Dự đoán ban đầu](../THIET-KE.md) · [Kết quả HTTP](../evidence/results.json) · [Log khi máy chủ tắt](../evidence/offline-book.txt)
 
 ## Bài viết tay PI 4.2
 
-Ảnh giấy có họ tên, MSSV và ba truy vấn: A lấy tên sách thể loại Web; B lấy chi tiết sách theo biến id; C thêm sách và nhận id/title.
+Ba câu A, B, C lần lượt lấy tên sách thể loại Web, lấy chi tiết sách theo biến id và thêm sách mới:
 
-![Bài viết tay A, B, C](../exercises/anh/viettay.jpg)
+![Bài viết tay PI 4.2](../exercises/anh/viettay.jpg)
 
-Bản truy vấn văn bản: [queries.graphql](../exercises/queries.graphql). Đây là bài theo lược đồ mở rộng trang 47, không chạy trên API BookGraphql cơ bản.
-
-## Nộp bài
-
-Đã nộp cùng EduSubmit trong [PR #193](https://github.com/PTUDPTK23/CNTTK23E/pull/193), tạo lúc **11:09 ngày 02/12/2026 (UTC+7)**, trước hạn 12h. PR đang mở, chờ giảng viên duyệt; xem [trạng thái Git](../GIT-STATUS.md).
+Bản truy vấn: [queries.graphql](../exercises/queries.graphql). Phần này dùng lược đồ mở rộng trong đề; API BookGraphql ở trên chỉ hỗ trợ chọn trường của danh sách books.
