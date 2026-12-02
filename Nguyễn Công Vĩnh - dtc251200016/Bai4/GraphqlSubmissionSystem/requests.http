@@ -11,3 +11,19 @@ Content-Type: application/json
 {
     "query": "{ assignments { id title } }"
 }
+
+###
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+    "query": "{ assignments { id score } }"
+}
+
+###
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+    "query": ""
+}
