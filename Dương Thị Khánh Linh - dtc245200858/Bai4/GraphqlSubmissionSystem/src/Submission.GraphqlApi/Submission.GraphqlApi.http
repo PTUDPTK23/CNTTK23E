@@ -1,6 +1,0 @@
-@Submission.GraphqlApi_HostAddress = http://localhost:5290
-
-GET {{Submission.GraphqlApi_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
