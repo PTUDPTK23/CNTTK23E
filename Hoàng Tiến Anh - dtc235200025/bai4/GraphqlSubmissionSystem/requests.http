@@ -1,0 +1,90 @@
+@baseUrl = http://localhost:5000
+
+### Ca 1: GET / - Kiem tra thong tin dich vu (ky vong 200 OK)
+GET {{baseUrl}}/
+
+### Ca 2: GET /api/assignments - REST tra day du moi truong de do byte (ky vong 200 OK)
+GET {{baseUrl}}/api/assignments
+
+### Ca 3: Truy van hop le 1 - Danh sach gon cho sinh vien (ky vong 200 OK)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title isOpen } }"
+}
+
+### Ca 4: Truy van hop le 2 - Bang dieu khien giang vien (ky vong 200 OK)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title dueDate submissionCount } }"
+}
+
+### Ca 5: Truy van hop le BT1 - Them truong maxPoints (ky vong 200 OK)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title maxPoints } }"
+}
+
+### Ca 6: Truong la khong ho tro - score (ky vong 400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id score } }"
+}
+
+### Ca 7: Truy van rong (ky vong 400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### Ca 8: Sai hoa thuong ten truong - Title (ky vong 400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { Title } }"
+}
+
+### Ca 9: Thieu header Content-Type (ky vong 415 Unsupported Media Type)
+POST {{baseUrl}}/graphql
+
+{
+  "query": "query { assignments { id title } }"
+}
+
+### Ca 10: Goi sai phuong thuc GET /graphql (ky vong 405 Method Not Allowed)
+GET {{baseUrl}}/graphql?query={assignments{id}}
+
+### Ca 11: Truy van long nhau chua ho tro (ky vong 400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { title submissions { status } } }"
+}
+
+### Ca 12: Sai ten khoa JSON trong than yeu cau (ky vong 400 Bad Request)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "q": "query { assignments { id title } }"
+}
+
+### Ca 13: Trung ten truong - Distinct bo trung lap (ky vong 200 OK, id chi 1 lan)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id id title } }"
+}
+
