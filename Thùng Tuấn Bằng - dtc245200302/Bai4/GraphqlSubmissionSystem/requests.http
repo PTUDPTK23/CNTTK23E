@@ -1,4 +1,4 @@
-### 1. Lay danh sach bai nop (chi lay id, studentName, score)
+
 POST http://localhost:5000/graphql
 Content-Type: application/json
 
@@ -6,7 +6,6 @@ Content-Type: application/json
   "query": "query { submissions { id studentName score } }"
 }
 
-### 2. Lay chi tiet 1 bai nop theo ID
 POST http://localhost:5000/graphql
 Content-Type: application/json
 
@@ -14,7 +13,6 @@ Content-Type: application/json
   "query": "query { submission(id: 1) { id studentName assignmentTitle score status } }"
 }
 
-### 3. Truong la khong ton tai (scoreDetail -> bao loi 400)
 POST http://localhost:5000/graphql
 Content-Type: application/json
 
@@ -22,7 +20,6 @@ Content-Type: application/json
   "query": "query { submissions { id scoreDetail } }"
 }
 
-### 4. Sai hoa thuong ten truong (Title -> bao loi 400)
 POST http://localhost:5000/graphql
 Content-Type: application/json
 
@@ -30,7 +27,7 @@ Content-Type: application/json
   "query": "query { submissions { id Title } }"
 }
 
-### 5. Truy van rong (bao loi 400)
+
 POST http://localhost:5000/graphql
 Content-Type: application/json
 
