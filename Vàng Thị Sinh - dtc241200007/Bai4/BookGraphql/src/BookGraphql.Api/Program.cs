@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -94,6 +95,7 @@ static Dictionary<string, object?> ShapeBook(Book book, List<string> fields)
 
 sealed record GraphqlResponse(Dictionary<string, object?>? Data, string[]? Errors)
 {
+    [JsonIgnore]
     public bool HasErrors => Errors is { Length: > 0 };
     public static GraphqlResponse FromData(Dictionary<string, object?> data) => new(data, null);
     public static GraphqlResponse FromError(string message) => new(null, [message]);
