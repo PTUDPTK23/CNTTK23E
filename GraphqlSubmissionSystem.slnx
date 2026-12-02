@@ -1,0 +1,10 @@
+﻿<Solution>
+  <Folder Name="/BookGraphql/">
+    <Project Path="BookGraphql/BookGraphql.Api/BookGraphql.Api.csproj" />
+    <Project Path="BookGraphql/BookGraphql.Client/BookGraphql.Client.csproj" />
+  </Folder>
+  <Folder Name="/EduSubmit/">
+    <Project Path="EduSubmit/Submission.GraphqlApi/Submission.GraphqlApi.csproj" />
+    <Project Path="EduSubmit/Submission.GraphqlClient/Submission.GraphqlClient.csproj" />
+  </Folder>
+</Solution>

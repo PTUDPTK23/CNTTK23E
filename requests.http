@@ -1,0 +1,80 @@
+@host = http://localhost:5000
+@bookHost = http://localhost:5100
+
+### BookGraphql - REST response
+GET {{bookHost}}/api/books
+
+### BookGraphql - query A
+POST {{bookHost}}/graphql
+Content-Type: application/json
+
+{"query":"query { books { id title } }"}
+
+### BookGraphql - query B
+POST {{bookHost}}/graphql
+Content-Type: application/json
+
+{"query":"query { books { title author } }"}
+
+### BookGraphql - query C
+POST {{bookHost}}/graphql
+Content-Type: application/json
+
+{"query":"query { books { id title author publishedYear price } }"}
+
+### BookGraphql - unsupported field
+POST {{bookHost}}/graphql
+Content-Type: application/json
+
+{"query":"query { books { id rating } }"}
+
+### GET service information
+GET {{host}}/
+
+### REST response for byte comparison
+GET {{host}}/api/assignments
+
+### GraphQL - compact student screen
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title isOpen } }"
+}
+
+### GraphQL - teacher dashboard
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title dueDate submissionCount maxPoints } }"
+}
+
+### GraphQL - unsupported field
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id score } }"
+}
+
+### GraphQL - empty query
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### GraphQL - uppercase field (case-sensitive)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { Title } }"
+}
+
+### GraphQL - missing Content-Type
+POST {{host}}/graphql
+
+{"query":"query { assignments { id } }"}
