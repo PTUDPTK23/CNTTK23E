@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.SignalR;
+﻿using Microsoft.AspNetCore.SignalR;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -44,7 +44,7 @@ app.MapPost("/api/assignments/{assignmentId:int}/submissions",
     (int assignmentId, CreateSubmissionRequest request, IHubContext<SubmissionHub> hubContext) =>
     {
         // Cổng kiểm tra 1: Bài tập có tồn tại không? -> 404
-        var assignment = assignments.FirstOrDefault(item => item.Id == assignmentId);
+        var assignment = assignments.FirstOrDefault(i => i.Id == assignmentId);
         if (assignment is null)
             return Results.NotFound(new ApiError("ASSIGNMENT_NOT_FOUND", "Khong tim thay bai tap."));
 
@@ -111,7 +111,16 @@ static async Task SimulateGradingAsync(
     await UpdateStatusAsync(id, "processing", list, gate, hub);
 
     await Task.Delay(TimeSpan.FromSeconds(2));
-    await UpdateStatusAsync(id, "graded", list, gate, hub);
+    string finalStatus = "graded";
+    lock (gate)
+    {
+        var item = list.FirstOrDefault(s => s.Id == id);
+        if (item != null && !item.RepositoryUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+        {
+            finalStatus = "failed";
+        }
+    }
+    await UpdateStatusAsync(id, finalStatus, list, gate, hub);
 }
 
 static async Task UpdateStatusAsync(
@@ -122,8 +131,6 @@ static async Task UpdateStatusAsync(
     IHubContext<SubmissionHub> hub)
 {
     SubmissionDto? updated = null;
-
-    // Lưu trạng thái mới trước rồi mới đẩy thông báo (đảm bảo tính nhất quán khi client gọi GET)
     lock (gate)
     {
         var index = list.FindIndex(s => s.Id == id);
@@ -141,10 +148,10 @@ static async Task UpdateStatusAsync(
     if (updated is null) return;
 
     var groupName = SubmissionGroups.ForSubmission(id);
-    var msg = new SubmissionStatusMessage(updated.Id, updated.Status, updated.UpdatedAt);
+    var message = new SubmissionStatusMessage(updated.Id, updated.Status, updated.UpdatedAt);
 
     Console.WriteLine($"[Push] {groupName} -> {updated.Status}");
-    await hub.Clients.Group(groupName).SendAsync("SubmissionStatusChanged", msg);
+    await hub.Clients.Group(groupName).SendAsync("SubmissionStatusChanged", message);
 }
 
 sealed class SubmissionHub : Hub

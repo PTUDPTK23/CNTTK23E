@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.SignalR.Client;
 
 var apiBaseUrl = args.Length > 0 ? args[0].TrimEnd('/') : "http://localhost:5000";
 var studentCode = args.Length > 1 ? args[1] : "SV001";
+var repoUrl = args.Length > 2 ? args[2] : $"https://example.com/{studentCode}/signalr";
 
 // Kênh 1: HTTP Client cho REST
 using var http = new HttpClient { BaseAddress = new Uri(apiBaseUrl) };
@@ -20,8 +21,14 @@ var gradedNotification = new TaskCompletionSource();
 connection.On<SubmissionStatusMessage>("SubmissionStatusChanged", m =>
 {
     Console.WriteLine($"Thong bao SignalR: {m.SubmissionId} -> {m.Status} luc {m.UpdatedAt.ToLocalTime():HH:mm:ss}");
-    if (m.Status == "graded")
+    if (m.Status == "graded" || m.Status == "failed")
     {
+        if (m.Status == "failed")
+        {
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine($"!!! CANH BAO: luot nop {m.SubmissionId} cham LOI (failed)");
+            Console.ResetColor();
+        }
         gradedNotification.TrySetResult();
     }
 });
@@ -38,11 +45,11 @@ if (selected is null)
     Console.WriteLine("Khong co bai tap nao dang mo.");
     return;
 }
-Console.WriteLine($"Chon bai tap: {selected.Id} {selected.Title}");
+Console.WriteLine($"Chon bai tap: {selected.Id} - {selected.Title}");
 
 var createResponse = await http.PostAsJsonAsync(
     $"/api/assignments/{selected.Id}/submissions",
-    new CreateSubmissionRequest(studentCode, $"https://example.com/{studentCode}/signalr"));
+    new CreateSubmissionRequest(studentCode, repoUrl));
 
 // Quy tắc vàng từ Bài 2: Kiểm tra mã trạng thái trước khi đọc body
 if (createResponse.StatusCode != HttpStatusCode.Created)
@@ -60,7 +67,7 @@ Console.WriteLine($"Trang thai REST ban dau: {created.Status}");
 await connection.InvokeAsync("WatchSubmission", created.Id.ToString());
 Console.WriteLine("Dang cho thong bao trang thai tu may chu...");
 
-// Chờ thông báo graded tối đa 10 giây
+// Chờ thông báo graded/failed tối đa 10 giây
 var completed = await Task.WhenAny(
     gradedNotification.Task,
     Task.Delay(TimeSpan.FromSeconds(10)));
