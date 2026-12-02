@@ -9,16 +9,8 @@ app.MapGet("/", () => Results.Ok(new
 
 app.MapPost("/graphql", (GraphqlRequest request) =>
 {
-    if (string.IsNullOrWhiteSpace(request.Query))
-    {
-        return Results.Json(
-            new GraphqlResponse(null, ["Truy van khong duoc de trong."]),
-            statusCode: StatusCodes.Status400BadRequest);
-    }
-
-    return Results.Json(new GraphqlResponse(
-        new Dictionary<string, object?> { ["books"] = BookData.Books },
-        null));
+    var result = BookQueryExecutor.ExecuteQuery(request.Query);
+    return Results.Json(result.Response, statusCode: result.StatusCode);
 });
 
 app.Run();
