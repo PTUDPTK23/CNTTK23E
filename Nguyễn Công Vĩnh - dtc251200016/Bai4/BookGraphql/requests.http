@@ -1,11 +1,34 @@
 
 GET http://localhost:5200/
 
-
+###
 POST http://localhost:5200/graphql
 Content-Type: application/json
 
-###
 {
     "query": "query { books { id title } }"
+}
+
+###
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{
+    "query": "{ books { id id title } }"
+}
+
+###
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{
+    "query": "{ books { id price } }"
+}
+
+###
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{
+    "query": ""
 }

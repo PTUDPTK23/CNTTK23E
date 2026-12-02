@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,10 +21,36 @@ app.MapGet("/", () => Results.Ok(new
 
 app.MapPost("/graphql", (GraphqlRequest request) =>
 {
-    return Results.Ok(ParseBookFields(request.Query));   // TẠM THỜI: xem đọc ra trường nào
+    var response = ExecuteQuery(request.Query, books);
+    return response.HasErrors
+        ? Results.BadRequest(response)
+        : Results.Ok(response);
 });
 
 app.Run();
+
+static GraphqlResponse ExecuteQuery(string? query, List<Book> books)
+{
+    // Nấc 1: truy vấn rỗng?
+    if (string.IsNullOrWhiteSpace(query))
+        return GraphqlResponse.FromError("Truy van GraphQL khong duoc rong.");
+
+    // Nấc 2: có đúng dạng books { ... } không?
+    var requestedFields = ParseBookFields(query);
+    if (requestedFields.Count == 0)
+        return GraphqlResponse.FromError("Truy van can co dang: query { books { id title } }.");
+
+    // Nấc 3: các trường được hỏi có trong lược đồ không?
+    var supportedFields = new HashSet<string>(StringComparer.Ordinal)
+        { "id", "title", "author", "year", "genre" };
+    var unsupported = requestedFields.Where(f => !supportedFields.Contains(f)).ToArray();
+    if (unsupported.Length > 0)
+        return GraphqlResponse.FromError(
+            $"Truong khong ho tro: {string.Join(", ", unsupported)}. Cac truong ho tro: id, title, author, year, genre");
+
+    // Nấc 4: TẠM THỜI trả nguyên cuốn sách; bước 6 sẽ chỉ giữ trường được hỏi
+    return GraphqlResponse.FromData(new() { ["books"] = books });
+}
 
 static List<string> ParseBookFields(string query)
 {
@@ -43,3 +70,12 @@ static List<string> ParseBookFields(string query)
 
 record Book(int Id, string Title, string Author, int Year, string Genre);
 record GraphqlRequest(string Query);
+
+sealed record GraphqlResponse(Dictionary<string, object?>? Data, string[]? Errors)
+{
+    [JsonIgnore]
+    public bool HasErrors => Errors is { Length: > 0 };
+
+    public static GraphqlResponse FromData(Dictionary<string, object?> data) => new(data, null);
+    public static GraphqlResponse FromError(string message) => new(null, [message]);
+}
