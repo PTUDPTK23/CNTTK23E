@@ -22,6 +22,14 @@ Content-Type: application/json
   "query": "{ assignments { id title dueDate submissionCount } }"
 }
 
+### Assignment description and max points (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id description maxPoints } }"
+}
+
 ### Unsupported field (400)
 POST {{baseUrl}}/graphql
 Content-Type: application/json
