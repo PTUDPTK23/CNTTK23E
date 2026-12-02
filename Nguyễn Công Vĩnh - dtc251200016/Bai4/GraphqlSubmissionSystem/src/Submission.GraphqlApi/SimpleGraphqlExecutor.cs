@@ -31,8 +31,28 @@ sealed class SimpleGraphqlExecutor
         if (unsupportedFields.Length > 0)
             return GraphqlResponse.FromError($"Truong khong ho tro: {string.Join(", ", unsupportedFields)}.");
 
-        // TẠM THỜI trả nguyên danh sách; bước 5 sẽ chỉ giữ trường được hỏi
-        return GraphqlResponse.FromData(new() { ["assignments"] = _assignments });
+        // Qua đủ 3 nấc: định hình từng bài tập, chỉ giữ trường được hỏi
+        var shaped = _assignments.Select(a => ShapeAssignment(a, requestedFields)).ToArray();
+        return GraphqlResponse.FromData(new() { ["assignments"] = shaped });
+    }
+
+    private static Dictionary<string, object?> ShapeAssignment(Assignment assignment, IReadOnlyList<string> requestedFields)
+    {
+        var shaped = new Dictionary<string, object?>();
+        foreach (var field in requestedFields)
+        {
+            shaped[field] = field switch
+            {
+                "id" => assignment.Id,
+                "title" => assignment.Title,
+                "description" => assignment.Description,
+                "dueDate" => assignment.DueDate.ToString("yyyy-MM-dd"),
+                "isOpen" => assignment.IsOpen,
+                "submissionCount" => assignment.Submissions.Count,
+                _ => null
+            };
+        }
+        return shaped;
     }
 
     private static List<string> ParseAssignmentFields(string query)
