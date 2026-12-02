@@ -101,7 +101,7 @@ Loi 400: Truong khong ho tro: price. Cac truong ho tro: id, title, author, year,
 
 | Thao tác | Dự đoán của em | Kết quả thật | Giải thích |
 |---|---|---|---|
-| Truy vấn `{ books { Title } }` | … | 400 "Truong khong ho tro: Title" | Tên trường phân biệt hoa thường (`StringComparer.Ordinal`), nấc 3 chặn |
+| Truy vấn `{ books { Title } }` | 200, vì em tưởng server không phân biệt hoa thường (Title = title) | 400 "Truong khong ho tro: Title" | Tên trường phân biệt hoa thường (`StringComparer.Ordinal`), nấc 3 chặn |
 | Truy vấn `{ book(id: 3) { title } }` | … | 400 "Truy van can co dang…" | Bản tối giản chưa hỗ trợ argument; Regex không tìm thấy `books {`, nấc 2 chặn |
 | `GET /graphql` | … | 405 Method Not Allowed, `Allow: POST` | Chỉ ánh xạ `MapPost`; yêu cầu không vào tới hàm xử lý |
 | POST thiếu header `Content-Type` | … | 415 Unsupported Media Type | Model binding cần `application/json` mới đọc được thân thành `GraphqlRequest` (giống Bài 2) |
