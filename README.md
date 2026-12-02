@@ -61,6 +61,12 @@ API tạo mỗi Assignment thành `Dictionary<string, object?>` chỉ với nh�
 
 Trong EduSubmit, REST vẫn phù hợp cho thao tác tài nguyên cố định, nhận tệp và các API cần tận dụng cache HTTP. GraphQL phù hợp cho màn hình ghép nhiều dữ liệu hoặc cần các tập trường khác nhau, như danh sách gọn trên điện thoại và bảng điều khiển giảng viên. Hai cách có thể cùng tồn tại; GraphQL không thay REST.
 
+## Kết quả chạy
+
+Ảnh dưới đây ghi lại output thực tế của `Submission.GraphqlClient`: hai hình dạng dữ liệu, lỗi trường `score`, truy vấn `maxPoints` và số byte REST/GraphQL.
+
+![Kết quả chạy client GraphQL và phép đo byte](docs/images/ket-qua-client.png)
+
 ## Đo kích thước phản hồi
 
 Client đo số byte của body JSON nhận được cho REST `GET /api/assignments` và GraphQL query `id`, `title`, `isOpen`. Lần chạy cục bộ ngày 02/12/2026:
