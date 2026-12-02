@@ -84,10 +84,22 @@ Xem [tổng hợp kiểm thử](evidence/verification-results.txt), [request/res
 
 ## Nộp bài
 
-Theo quy định đã cung cấp: BookGraphql trước 12h, EduSubmit trước 21h, cập nhật **cùng một PR**. Ảnh quy định không ghi ngày áp dụng.
+Theo [thông báo Bài 4 trong README repo lớp](https://github.com/PTUDPTK23/CNTTK23E/blob/main/README.md), cập nhật ngày 02/12/2026: BookGraphql trước **12h00 ngày 02/12/2026**, EduSubmit trước **21h00 ngày 02/12/2026**, cập nhật **cùng một PR**. Hạn chót nhận bài là 12h00 ngày 05/12/2026.
 
 - Thư mục đích: `Đàm Văn Việt - dtc245200682/Bai4/`, gồm BookGraphql, EduSubmit và các tệp dùng chung.
 - Nhánh: `bai4-dtc245200682`.
 - Tiêu đề PR: `Bai4 - dtc245200682 - Đàm Văn Việt`.
 - Đã có lịch sử commit theo bước và .gitignore loại bin/obj.
 - **Chưa push hoặc tạo PR.** Chi tiết tại [GIT-STATUS.md](GIT-STATUS.md).
+
+## Đối chiếu tiêu chí thực hành hiện hành
+
+| Tiêu chí | Điểm tối đa | Minh chứng |
+|---|---:|---|
+| Chạy đúng | 3 | Hai solution build 0 lỗi; 3 kết quả BookGraphql và 2 truy vấn hợp lệ EduSubmit có log JSON. |
+| Đúng cơ chế GraphQL | 3 | POST /graphql, kiểm tra query, phản hồi data/errors; submissionCount tính 2/1/0 bằng resolver. |
+| Xử lý lỗi | 2 | price/score trả errors; client kiểm tra HTTP và errors trước khi dùng data; có log lỗi mạng/JSON/timeout. |
+| Thí nghiệm | 1 | Book có 6 dòng phá thử, Edu có 8 ca; có dự đoán và kết quả thật. |
+| Nộp đúng quy cách | 1 | Đúng thư mục Bai4 và nhánh riêng; đang hoàn tất một PR chung. Chỉ xác nhận nộp sau khi có PR. |
+
+Mỗi phần BookGraphql và EduSubmit được chấm theo thang 10 điểm, tỷ lệ 50:50 theo thông báo của lớp.

@@ -2,6 +2,17 @@
 
 Ảnh có tiêu đề “Quy định nộp bài: hai bài thực hành, hai mốc giờ”. Ảnh không ghi ngày áp dụng.
 
+## Cập nhật chính thức từ README repo lớp ngày 02/12/2026
+
+Nguồn: https://github.com/PTUDPTK23/CNTTK23E/blob/main/README.md, đã đọc lại trước khi nộp.
+
+- BookGraphql: trước **12h00 ngày 02/12/2026**.
+- EduSubmit: trước **21h00 ngày 02/12/2026**.
+- Hạn chót nhận bài: **12h00 ngày 05/12/2026**. Nộp sau hạn đúng hạn nhưng trước hạn chót vẫn được chấm, không được điểm tiêu chí nộp đúng quy cách.
+- Dùng **một PR** với tiêu đề `Bai4 - MSSV - Họ tên`, chỉ thay đổi thư mục cá nhân.
+- Thang điểm mới ưu tiên hơn bảng trang 64 PDF: chạy đúng **3**, cơ chế GraphQL **3**, xử lý lỗi **2**, thí nghiệm **1**, nộp đúng quy cách **1**.
+- BookGraphql và EduSubmit mỗi phần chấm thang 10, điểm Bài 4 bằng trung bình hai phần.
+
 ## Trước 12h · BookGraphql
 
 - Đủ 8 bước: máy chủ /graphql và máy khách HttpClient.
