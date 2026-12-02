@@ -1,0 +1,23 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "CourseBoard.Api/1.0.0": {
+        "runtime": {
+          "CourseBoard.Api.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "CourseBoard.Api/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}
