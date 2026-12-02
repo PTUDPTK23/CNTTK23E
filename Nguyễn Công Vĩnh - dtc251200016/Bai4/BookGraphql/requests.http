@@ -32,3 +32,11 @@ Content-Type: application/json
 {
     "query": ""
 }
+
+###
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{
+    "query": "{ books { title } }"
+}

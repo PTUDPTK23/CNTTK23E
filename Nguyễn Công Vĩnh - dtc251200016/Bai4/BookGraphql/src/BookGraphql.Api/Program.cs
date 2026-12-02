@@ -48,8 +48,27 @@ static GraphqlResponse ExecuteQuery(string? query, List<Book> books)
         return GraphqlResponse.FromError(
             $"Truong khong ho tro: {string.Join(", ", unsupported)}. Cac truong ho tro: id, title, author, year, genre");
 
-    // Nấc 4: TẠM THỜI trả nguyên cuốn sách; bước 6 sẽ chỉ giữ trường được hỏi
-    return GraphqlResponse.FromData(new() { ["books"] = books });
+    // Nấc 4: định hình từng cuốn, chỉ giữ trường được hỏi
+    var shaped = books.Select(b => ShapeBook(b, requestedFields)).ToArray();
+    return GraphqlResponse.FromData(new() { ["books"] = shaped });
+}
+
+static Dictionary<string, object?> ShapeBook(Book book, List<string> fields)
+{
+    var shaped = new Dictionary<string, object?>();
+    foreach (var field in fields)
+    {
+        shaped[field] = field switch
+        {
+            "id" => book.Id,
+            "title" => book.Title,
+            "author" => book.Author,
+            "year" => book.Year,
+            "genre" => book.Genre,
+            _ => null
+        };
+    }
+    return shaped;
 }
 
 static List<string> ParseBookFields(string query)
