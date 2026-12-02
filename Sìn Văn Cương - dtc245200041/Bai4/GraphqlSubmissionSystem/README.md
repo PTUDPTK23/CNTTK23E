@@ -31,9 +31,48 @@
 | `{ assignment(id: 1) { title } }` | Lỗi 400 do sai cú pháp | `400 Bad Request`: `"Truy van can co dang..."` | Bản thực thi tối giản chưa hỗ trợ `argument` và trường gốc số ít `assignment`. |
 | `{ assignments { id id title } }` | Trả về 200, trường `id` không bị lặp | `200 OK`, mỗi phần tử chỉ có 1 khóa `id` và `title` | Hàm `ParseAssignmentFields` dùng `.Distinct()` để loại bỏ trường trùng lặp. |
 | Gửi `POST /graphql` thiếu header `Content-Type` | Lỗi 415 từ chối định dạng | `415 Unsupported Media Type` | Minimal API yêu cầu `Content-Type: application/json` để thực hiện model binding vào `GraphqlRequest`. |
-| Gửi `GET /graphql?query=...` | Lỗi 405 sai phương thức | `405 Method Not Allowed` | Máy chủ chỉ ánh xạ duy nhất `app.MapPost("/graphql", ...)`. |
+| Gửi `GET /graphql?query=...` | Lỗi 405 sai phương thức | `405 Method Not Allowed` (`Allow: POST`) | Máy chủ chỉ ánh xạ duy nhất `app.MapPost("/graphql", ...)`. |
+| Tắt máy chủ rồi chạy `Submission.GraphqlClient` | Lỗi kết nối mạng | `Loi ket noi may chu (http://localhost:5000): No connection could be made...` | Hai tiến trình độc lập; Client bắt `HttpRequestException` nên không bị sập. |
+
+![Kết quả phá thử EduSubmit GraphQL](images/05-pha-thu.png)
 
 ## 4. Hướng dẫn chạy & Kết quả thực tế
+
+### 4.1. Biên dịch solution (`dotnet build`)
+```powershell
+dotnet build GraphqlSubmissionSystem.slnx
+```
+Kết quả: `Build succeeded. 0 Warning(s), 0 Error(s)`.
+
+![Build GraphqlSubmissionSystem solution](images/01-build-solution.png)
+
+### 4.2. Khởi động máy chủ API & kiểm tra `GET /`, `GET /api/assignments`
 - **Terminal 1 (Máy chủ):**
-  ```bash
+  ```powershell
   dotnet run --project src/Submission.GraphqlApi --urls http://localhost:5000
+  ```
+- **Kiểm tra `GET /` và điểm cuối REST `GET /api/assignments`:**
+  - `GET /` trả về `200 OK` với thông tin dịch vụ (`SubmissionGraphqlApi`, `/graphql`, `/api/assignments`).
+  - `GET /api/assignments` trả về `200 OK` đầy đủ mọi trường kèm danh sách `submissions` (622 byte).
+
+![Khởi động API, GET / và GET /api/assignments](images/02-api-get-root-rest.png)
+
+### 4.3. Kiểm thử các ca `POST /graphql` qua `requests.http` (Ca 2–5)
+- **Ca 2 (Màn hình sinh viên):** `{ assignments { id title isOpen } }` → `200 OK`, chỉ trả 3 trường được chọn.
+- **Ca 3 (Bảng điều khiển giảng viên + BT1 `maxPoints`):** `{ assignments { id title dueDate maxPoints submissionCount } }` → `200 OK`, trả đủ 5 trường gồm trường tính toán `submissionCount`.
+- **Ca 4 (Trường không hỗ trợ):** `{ assignments { id score } }` → `400 Bad Request` kèm danh sách trường hợp lệ.
+- **Ca 5 (Truy vấn rỗng):** `{ "query": "" }` → `400 Bad Request` (`"Truy van GraphQL khong duoc rong."`).
+
+![Kiểm thử POST /graphql Ca 2-5](images/03-graphql-requests.png)
+
+### 4.4. Chạy máy khách `Submission.GraphqlClient` & đo byte REST vs GraphQL
+- **Terminal 2 (Máy khách):**
+  ```powershell
+  dotnet run --project src/Submission.GraphqlClient -- http://localhost:5000
+  ```
+- **Kết quả đo thực tế cho màn hình danh sách sinh viên:**
+  - `REST GET /api/assignments`: **622 byte** (đủ mọi trường + `submissions`).
+  - `GraphQL POST /graphql`: **189 byte** (`id`, `title`, `isOpen`).
+  - GraphQL nhẹ hơn REST **69.6%** trên cùng tập dữ liệu mẫu.
+
+![Chạy Submission.GraphqlClient và so sánh byte](images/04-client-and-byte-compare.png)
