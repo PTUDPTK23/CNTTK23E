@@ -35,3 +35,11 @@ Content-Type: application/json
 {
     "query": "{ assignments { id title dueDate submissionCount } }"
 }
+
+###
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+    "query": "{ assignments { id title maxPoints } }"
+}

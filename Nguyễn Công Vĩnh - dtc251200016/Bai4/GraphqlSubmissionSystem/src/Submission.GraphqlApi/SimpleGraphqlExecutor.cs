@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 sealed class SimpleGraphqlExecutor
 {
     private static readonly string[] SupportedAssignmentFields =
-        ["id", "title", "description", "dueDate", "isOpen", "submissionCount"];
+                ["id", "title", "description", "dueDate", "isOpen", "submissionCount", "maxPoints"];
 
     private readonly List<Assignment> _assignments;
 
@@ -47,7 +47,7 @@ sealed class SimpleGraphqlExecutor
                 "title" => assignment.Title,
                 "description" => assignment.Description,
                 "dueDate" => assignment.DueDate.ToString("yyyy-MM-dd"),
-                "isOpen" => assignment.IsOpen,
+                "maxPoints" => assignment.MaxPoints,
                 "submissionCount" => assignment.Submissions.Count,
                 _ => null
             };
