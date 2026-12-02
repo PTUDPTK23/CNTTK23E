@@ -16,8 +16,11 @@ app.MapGet("/", () => Results.Ok(new
 {
     service = "GraphqlSubmissionApi",
     status = "running",
-    graphqlEndpoint = "/graphql"
+    graphqlEndpoint = "/graphql",
+    restEndpoint = "/api/assignments"
 }));
+
+app.MapGet("/api/assignments", () => Results.Ok(assignments));
 
 app.MapPost("/graphql", (GraphqlRequest? request) =>
 {
