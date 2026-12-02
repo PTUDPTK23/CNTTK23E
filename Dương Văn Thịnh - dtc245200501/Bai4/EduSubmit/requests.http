@@ -1,0 +1,118 @@
+@baseUrl = http://localhost:5000
+
+### REST: lay toan bo truong cua bai tap va luot nop
+GET {{baseUrl}}/api/assignments
+Accept: application/json
+
+### Danh sach gon cho sinh vien
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title isOpen } }"
+}
+
+### Bang dieu khien giang vien
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title dueDate submissionCount } }"
+}
+
+### Loc bai tap dang mo va xem luot nop da cham
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments(isOpen: true) { id title submissions(status: \"graded\") { studentCode status } } }"
+}
+
+### Chi lay mot so truong, dung alias va loc bai tap dong
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments(isOpen: false) { assignmentTitle: title count: submissionCount } }"
+}
+
+### Truong khong duoc ho tro (tra HTTP 400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id score } }"
+}
+
+### Sai chu hoa ten truong (tra HTTP 400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { Title } }"
+}
+
+### Khong co truong nao duoc chon (tra HTTP 400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { }"
+}
+
+### Phá thử 1 — GET không được hỗ trợ (405)
+GET {{baseUrl}}/graphql
+
+### Phá thử 2 — Content-Type sai (415)
+POST {{baseUrl}}/graphql
+Content-Type: text/plain
+
+query { assignments { id } }
+
+### Phá thử 3 — Query rỗng (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### Phá thử 4 — Thiếu dấu đóng (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title }"
+}
+
+### Phá thử 5 — Root không tồn tại (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { banana { id } }"
+}
+
+### Phá thử 6 — Trường không hỗ trợ (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id score } }"
+}
+
+### Phá thử 7 — Trường con không hỗ trợ (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { submissions { score } } }"
+}
+
+### Phá thử 8 — Đối số không hỗ trợ (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments(limit: 1) { id } }"
+}
