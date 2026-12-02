@@ -73,6 +73,7 @@ static async Task SendQueryAsync(HttpClient client, string label, string query)
             var root = document.RootElement;
             if (!response.IsSuccessStatusCode)
             {
+                Console.WriteLine($"HTTP {(int)response.StatusCode} {response.StatusCode}");
                 PrintErrors(root);
                 return;
             }

@@ -84,6 +84,7 @@ static async Task<int?> SendGraphqlQueryAsync(
         var root = document.RootElement;
         if (!response.IsSuccessStatusCode)
         {
+            Console.WriteLine($"HTTP {(int)response.StatusCode} {response.StatusCode}");
             PrintErrors(root);
             return null;
         }
