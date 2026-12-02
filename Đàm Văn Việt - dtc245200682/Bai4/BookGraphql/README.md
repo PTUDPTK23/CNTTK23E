@@ -46,7 +46,7 @@ Luồng: client gửi văn bản → ASP.NET bind GraphqlRequest → Regex đọ
 | 5 | ExecuteQuery: rỗng → dạng → SupportedFields → thực thi. |
 | 6 | ShapeBook dùng Dictionary + switch 5 trường. |
 | 7 | GraphqlResponse data/errors, HasErrors JsonIgnore, 200/400. |
-| 8 | Client 3 truy vấn, 13 request, chạy phá thử, ghi log; ảnh và PR còn chờ. |
+| 8 | Client 3 truy vấn, 13 request, chạy phá thử, ghi log; đã chèn 3 ảnh kết quả và ảnh viết tay PI 4.2; chưa push/PR. |
 
 Mã được commit thực tế trong quá trình triển khai chung Bài 4; xem `git log --oneline` ở thư mục Bai4. Không dựng lại lịch sử hay dùng commit Bài 3.
 
@@ -64,7 +64,19 @@ Ví dụ dữ liệu của cuốn đầu ở truy vấn gọn: `{"id":1,"title":
 
 Log gốc: [build](../evidence/build-book.txt), [3 kết quả client](../evidence/client-book.txt), [HTTP request/response](../evidence/results.json). Toàn bộ [13 ca trong requests.http](requests.http) đã chạy; đây không phải danh sách kết quả suy đoán.
 
-**Đã xem 3 ảnh terminal sinh viên gửi trong chat:** máy chủ lắng nghe localhost:5200; client rút gọn 200/240 byte, đầy đủ 200/533 byte, lỗi price 400/105 byte rồi về dấu nhắc. **Chưa có tệp ảnh trong workspace** để chèn và commit. Không cần chụp lại; lưu 3 ảnh gốc theo [hướng dẫn](../HUONG-DAN-CHUP-ANH.md). Không dùng ảnh tự tạo, ảnh của bài khác hay ảnh mạng.
+Ba ảnh dưới đây do sinh viên chụp trực tiếp trong VS Code ngày 02/12/2026, đã lưu trong `BookGraphql/anh/`. Giữ nguyên ảnh gốc.
+
+![Máy chủ cổng 5200 và truy vấn rút gọn trả HTTP 200](anh/Screenshot%202026-12-02%20101449.png)
+
+Truy vấn rút gọn trả HTTP **200**, **240 byte**; cả 5 cuốn sách chỉ có id/title. Bên trái là API đang lắng nghe tại localhost:5200; bên phải có lệnh chạy client và kết quả.
+
+![Truy vấn đầy đủ trả HTTP 200 và năm trường của sách](anh/Screenshot%202026-12-02%20101501.png)
+
+Truy vấn đầy đủ trả HTTP **200**, **533 byte**; mỗi sách có id/title/author/year/genre. Phần sách cuối tiếp tục trong ảnh kế tiếp.
+
+![Phần cuối truy vấn đầy đủ và lỗi price HTTP 400](anh/Screenshot%202026-12-02%20101513.png)
+
+Ảnh có sách thứ 5 của truy vấn đầy đủ, sau đó truy vấn trường price trả HTTP **400**, **105 byte**. Client in lỗi và quay lại dấu nhắc PowerShell, không có exception chưa xử lý.
 
 ## Phá thử · dự đoán và thực tế
 
@@ -83,7 +95,11 @@ Ca offline có [log riêng](../evidence/offline-book.txt). Kiểm thử tự đ�
 
 ## PI 4.2 · ba truy vấn A, B, C
 
-Đây là bài **viết tay** theo lược đồ BookGraphql **mở rộng trên trang 47**, không thuộc endpoint cơ bản đang chạy. Bản văn bản ở [exercises/queries.graphql](../exercises/queries.graphql). Đã nhận ảnh trang giấy có họ tên/MSSV và đủ A/B/C trong chat; chưa có tệp ảnh trong workspace để chèn vào báo cáo. Khi soát bản viết tay, khóa JSON gửi biến ở B phải là `id`, không có `$`; chuỗi thể loại ở A là `"Web"` với W hoa.
+Đây là bài **viết tay** theo lược đồ BookGraphql **mở rộng trên trang 47**, không thuộc endpoint cơ bản đang chạy. Bản văn bản ở [exercises/queries.graphql](../exercises/queries.graphql). Ảnh gốc dưới đây có họ tên/MSSV và đủ ba câu A/B/C, được lưu tại `exercises/anh/viettay.jpg`.
+
+![Bài viết tay PI 4.2: ba truy vấn A, B, C](../exercises/anh/viettay.jpg)
+
+Trong cú pháp chuẩn ở bản văn bản bên dưới, thể loại là `"Web"`; tên biến trong query là `$id`, còn khóa trong JSON variables là `"id"`. Các nét gạch sửa trên giấy được giữ nguyên trong ảnh gốc.
 
 ```graphql
 # A: kệ sách Web, chỉ tên
@@ -117,6 +133,6 @@ Regex chỉ tìm đoạn books, không kiểm tra toàn bộ tài liệu; có th
 | 3 truy vấn, 3 kết quả | Đạt, có log |
 | requests.http ≥6 ca | 13 ca, đã đối chiếu HTTP và JSON |
 | Phá thử ≥4 dòng | 6 dòng, có dự đoán/kết quả/giải thích |
-| PI 4.2 viết tay A/B/C | Đã nhận ảnh trong chat; cần soát khóa JSON id và lưu tệp ảnh vào workspace |
-| Ảnh kết quả chạy | Đã xem đủ 3 ảnh trong chat; **chờ lưu tệp vào workspace** |
+| PI 4.2 viết tay A/B/C | Có ảnh trang giấy gốc và bản truy vấn văn bản, đã chèn phía trên |
+| Ảnh kết quả chạy | Đủ 3 ảnh gốc, hiển thị 3 khối kết quả trong README |
 | Nộp trước 12h, cùng PR EduSubmit | **Chưa có PR; không xác nhận đã nộp** |

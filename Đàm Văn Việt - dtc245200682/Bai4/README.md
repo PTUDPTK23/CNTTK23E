@@ -5,7 +5,7 @@ Email: dtc245200682@ictu.edu.vn · Thực hành ngày 02/12/2026.
 
 Bài gồm **BookGraphql** và **EduSubmit**, theo `Bai4_REST-va-GraphQL.pdf` (68 trang) và [quy định bổ sung từ ảnh](QUY-DINH-NOP-BAI.md). Quy định mới yêu cầu thư mục `Bai4/BookGraphql` trước **12h**, `Bai4/EduSubmit` trước **21h**, dùng **cùng một PR**; ảnh không ghi ngày áp dụng. Tên solution phần hai vẫn là `GraphqlSubmissionSystem.slnx`.
 
-**Trạng thái:** mã nguồn, request và kiểm thử đã có kết quả thật; đã nhận 3 ảnh terminal Book và ảnh viết tay PI 4.2 trong chat, **cần lưu tệp vào workspace để chèn README**. Bản viết tay cần soát khóa JSON `id` (không `$`) và chuỗi `"Web"`. Còn thao tác nộp GitHub. Chưa coi bài đã nộp hay hoàn tất toàn bộ tiêu chí. Xem [hướng dẫn phần sinh viên cần làm](HUONG-DAN-CHUP-ANH.md) và [trạng thái Git](GIT-STATUS.md).
+**Trạng thái:** đã chuẩn bị mã nguồn, request, README, kết quả kiểm thử, 3 ảnh terminal Book và ảnh viết tay PI 4.2. Các ảnh gốc đã được lưu và chèn vào [README BookGraphql](BookGraphql/README.md). **Còn push nhánh và tạo một PR chung để nộp GitHub.** Chưa coi bài đã nộp hay hoàn tất tiêu chí Git & PR. Xem [đối chiếu tiêu chí bên dưới](#đối-chiếu-thang-điểm-trang-64-và-quy-định-mới) và [trạng thái Git](GIT-STATUS.md).
 
 ## Điều kiện và cấu trúc
 
@@ -127,10 +127,10 @@ REST thuận lợi ở cache và học nhanh; GraphQL thuận lợi ở chọn t
 | Giải thích | 2 | 5 câu hỏi thiết kế mỗi phần; Dictionary, JsonElement, lựa chọn REST/GraphQL; ôn tập và BT4. |
 | Phá thử | 1 | Book ≥4 dòng; Edu đủ 8 ca theo quy định mới, có dự đoán/kết quả/giải thích và log gốc. |
 | Git & PR | 1 | Có ≥8 commit thật theo bước, đúng tên/email, ignore bin/obj. **Chưa push/chưa PR**, xem GIT-STATUS. |
-| Bổ sung bắt buộc từ quy định | — | Đúng BookGraphql/EduSubmit và cùng PR dự kiến. Đã nhận ảnh viết tay trong chat; cần soát định dạng và lưu tệp vào workspace. |
-| Ảnh kết quả trang 40 | — | Đã xem 3 ảnh trong chat; **chờ tệp ảnh được lưu vào workspace** để đưa vào README/Git. |
+| Bổ sung bắt buộc từ quy định | — | Đúng BookGraphql/EduSubmit và cùng PR dự kiến. Đã có ảnh viết tay A/B/C trong exercises/anh, chèn trong README BookGraphql. |
+| Ảnh kết quả trang 40 | — | Đủ 3 ảnh gốc trong BookGraphql/anh, đã chèn vào README, thể hiện 200/200/400 và client thoát bình thường. |
 
-Chưa xác nhận đã nộp đúng hạn vì chưa có PR. Khi đủ ảnh sẽ cập nhật README và cùng nhánh `bai4-dtc245200682`; không dùng nhánh/commit của Bài 3.
+Đã rà soát lại PDF và quy định bổ sung sau khi nhận các tệp ảnh. Bộ minh chứng hiện đủ nội dung tại máy; chưa xác nhận đã nộp đúng hạn vì chưa có PR. Dùng nhánh `bai4-dtc245200682`; không dùng nhánh/commit của Bài 3. Ảnh chạy EduSubmit có thể bổ sung, nhưng quy định đã cung cấp không bắt buộc ảnh riêng cho phần này; hiện có log chạy thật, byte và 8 ca phá thử.
 
 ## Giới hạn
 
