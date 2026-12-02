@@ -1,4 +1,5 @@
-﻿using System.Net.Http.Json;
+﻿using System.Diagnostics;
+using System.Net.Http.Json;
 using System.Text.Json;
 
 var apiBaseUrl = args.Length > 0 ? args[0].TrimEnd('/') : "http://localhost:5000";
@@ -50,6 +51,9 @@ try
     await SendGraphqlQueryAsync(http, "Truy van cho bang dieu khien giang vien", dashboardQuery);
     await SendGraphqlQueryAsync(http, "BT1 - Truy van kem truong maxPoints", maxPointsQuery);
     await SendGraphqlQueryAsync(http, "Truy van loi - truong khong ho tro", invalidQuery);
+
+    await ComparePayloadSizeAsync(http, compactQuery);
+    await BenchmarkTenCallsAsync(http);
 }
 catch (HttpRequestException ex)
 {
@@ -77,6 +81,51 @@ static async Task SendGraphqlQueryAsync(HttpClient http, string title, string qu
     var options = new JsonSerializerOptions { WriteIndented = true };
     Console.WriteLine(JsonSerializer.Serialize(body?.Data, options));
     Console.WriteLine();
+}
+
+static async Task ComparePayloadSizeAsync(HttpClient http, string compactQuery)
+{
+    var restBytes = await http.GetByteArrayAsync("/api/assignments");
+
+    using var graphqlResponse = await http.PostAsJsonAsync("/graphql", new GraphqlRequest(compactQuery));
+    var graphqlBytes = await graphqlResponse.Content.ReadAsByteArrayAsync();
+
+    var savedPercent = restBytes.Length > 0
+        ? (1.0 - (double)graphqlBytes.Length / restBytes.Length) * 100.0
+        : 0.0;
+
+    Console.WriteLine("So sanh kich thuoc phan hoi cho man hinh danh sach");
+    Console.WriteLine($"REST    GET  /api/assignments : {restBytes.Length} byte (du moi truong)");
+    Console.WriteLine($"GraphQL POST /graphql         : {graphqlBytes.Length} byte (id, title, isOpen) -> nhe hon {savedPercent:F1}%");
+    Console.WriteLine();
+}
+
+static async Task BenchmarkTenCallsAsync(HttpClient http)
+{
+    const string idTitleQuery = "query { assignments { id title } }";
+
+    var swRest = Stopwatch.StartNew();
+    long totalRestBytes = 0;
+    for (var i = 0; i < 10; i++)
+    {
+        var bytes = await http.GetByteArrayAsync("/api/assignments");
+        totalRestBytes += bytes.Length;
+    }
+    swRest.Stop();
+
+    var swGql = Stopwatch.StartNew();
+    long totalGqlBytes = 0;
+    for (var i = 0; i < 10; i++)
+    {
+        using var resp = await http.PostAsJsonAsync("/graphql", new GraphqlRequest(idTitleQuery));
+        var bytes = await resp.Content.ReadAsByteArrayAsync();
+        totalGqlBytes += bytes.Length;
+    }
+    swGql.Stop();
+
+    Console.WriteLine("BT3 - Do hieu nang 10 lan goi (id, title)");
+    Console.WriteLine($"REST    10 lan : {totalRestBytes} byte | {swRest.Elapsed.TotalMilliseconds:F1} ms");
+    Console.WriteLine($"GraphQL 10 lan : {totalGqlBytes} byte | {swGql.Elapsed.TotalMilliseconds:F1} ms");
 }
 
 record GraphqlRequest(string Query);
