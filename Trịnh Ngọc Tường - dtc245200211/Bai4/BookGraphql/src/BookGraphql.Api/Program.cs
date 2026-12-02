@@ -20,17 +20,42 @@ app.MapGet("/", () => Results.Ok(new
     graphqlEndpoint = "/graphql"
 }));
 
-// Bước 3: Một điểm cuối duy nhất POST /graphql nhận mọi truy vấn
+// Bước 3 & 5: Một điểm cuối duy nhất POST /graphql nhận mọi truy vấn
 app.MapPost("/graphql", (GraphqlRequest request) =>
 {
-    var fields = string.IsNullOrWhiteSpace(request.Query)
-        ? []
-        : ParseBookFields(request.Query);
-
-    return Results.Ok(new { query = request.Query, parsedFields = fields });
+    var response = ExecuteQuery(request.Query, books);
+    return response.HasErrors
+        ? Results.BadRequest(response)
+        : Results.Ok(response);
 });
 
 app.Run();
+
+// Bước 5: Kiểm tra truy vấn theo 4 nấc, sai ở nấc nào trả lỗi ngay ở nấc đó
+static GraphqlResponse ExecuteQuery(string? query, List<Book> books)
+{
+    // Nấc 1: Truy vấn rỗng?
+    if (string.IsNullOrWhiteSpace(query))
+        return GraphqlResponse.FromError("Truy van GraphQL khong duoc rong.");
+
+    // Nấc 2: Đúng dạng "books { ... }"?
+    var requestedFields = ParseBookFields(query);
+    if (requestedFields.Count == 0)
+        return GraphqlResponse.FromError("Truy van can co dang: query { books { id title } }.");
+
+    // Nấc 3: Các trường có nằm trong lược đồ (phân biệt hoa thường)?
+    var supportedFields = new HashSet<string>(StringComparer.Ordinal)
+        { "id", "title", "author", "year", "genre" };
+    var unsupported = requestedFields
+        .Where(f => !supportedFields.Contains(f))
+        .ToArray();
+    if (unsupported.Length > 0)
+        return GraphqlResponse.FromError(
+            $"Truong khong ho tro: {string.Join(", ", unsupported)}. Cac truong ho tro: id, title, author, year, genre");
+
+    // Nấc 4: Trả dữ liệu (sẽ thay bằng ShapeBook ở Bước 6)
+    return GraphqlResponse.FromData(new() { ["books"] = books });
+}
 
 // Bước 4: Đọc danh sách tên trường từ truy vấn dạng "books { ... }"
 static List<string> ParseBookFields(string query)
@@ -50,6 +75,19 @@ static List<string> ParseBookFields(string query)
         .ToList();
 }
 
-// Bước 2 & 3: Record dữ liệu và thân yêu cầu GraphQL
+// Bước 2, 3 & 5: Record dữ liệu, yêu cầu và phản hồi GraphQL
 record Book(int Id, string Title, string Author, int Year, string Genre);
 record GraphqlRequest(string? Query);
+
+sealed record GraphqlResponse(
+    Dictionary<string, object?>? Data,
+    string[]? Errors)
+{
+    public bool HasErrors => Errors is { Length: > 0 };
+
+    public static GraphqlResponse FromData(Dictionary<string, object?> data)
+        => new(data, null);
+
+    public static GraphqlResponse FromError(string message)
+        => new(null, [message]);
+}
