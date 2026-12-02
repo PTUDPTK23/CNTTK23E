@@ -153,33 +153,44 @@ Theo ba chủ đề mở đầu được yêu cầu trong đặc tả:
 17 ảnh PNG được chụp từ cửa sổ PowerShell khi chạy hai solution và gửi request
 tới API trên `localhost`. Mỗi ca được đối chiếu với mã HTTP dự kiến trước khi
 chụp. Hai client đều trả lần lượt 200, 200 và 400 cho ba truy vấn.
+Mở từng nhóm bên dưới để xem ảnh ngay trong README.
 
 ### BookGraphql
 
+<details>
+<summary>Xem 7 ảnh BookGraphql</summary>
+
 | Minh chứng | Ảnh |
 |---|---|
-| Build cả hai project, 0 lỗi | [bookgraph-build.png](anh/bookgraph-build.png) |
-| API lắng nghe cổng 5200 và trả HTTP 200 | [bookgraph-server.png](anh/bookgraph-server.png) |
-| Client chạy ba truy vấn | [bookgraph-client-3query.png](anh/bookgraph-client-3query.png) |
-| Query gọn chỉ có `id` và `title` | [bookgraph-query-compact.png](anh/bookgraph-query-compact.png) |
-| Query đủ năm trường | [bookgraph-query-full.png](anh/bookgraph-query-full.png) |
-| Trường `price` trả HTTP 400 và `errors` | [bookgraph-query-invalid.png](anh/bookgraph-query-invalid.png) |
-| Bảy tình huống phá thử và tổng 10/10 ca HTTP | [bookgraph-pha-thu.png](anh/bookgraph-pha-thu.png) |
+| Build cả hai project, 0 lỗi | ![bookgraph-build.png](anh/bookgraph-build.png) |
+| API lắng nghe cổng 5200 và trả HTTP 200 | ![bookgraph-server.png](anh/bookgraph-server.png) |
+| Client chạy ba truy vấn | ![bookgraph-client-3query.png](anh/bookgraph-client-3query.png) |
+| Query gọn chỉ có `id` và `title` | ![bookgraph-query-compact.png](anh/bookgraph-query-compact.png) |
+| Query đủ năm trường | ![bookgraph-query-full.png](anh/bookgraph-query-full.png) |
+| Trường `price` trả HTTP 400 và `errors` | ![bookgraph-query-invalid.png](anh/bookgraph-query-invalid.png) |
+| Bảy tình huống phá thử và tổng 10/10 ca HTTP | ![bookgraph-pha-thu.png](anh/bookgraph-pha-thu.png) |
+
+</details>
 
 ### EduSubmit
 
+<details>
+<summary>Xem 10 ảnh EduSubmit</summary>
+
 | Minh chứng | Ảnh |
 |---|---|
-| Build cả hai project, 0 lỗi | [edugraph-build.png](anh/edugraph-build.png) |
-| API lắng nghe cổng 5000 và trả HTTP 200 | [edugraph-server.png](anh/edugraph-server.png) |
-| Client chạy ba truy vấn | [edugraph-client-3query.png](anh/edugraph-client-3query.png) |
-| Query sinh viên lấy `id`, `title`, `isOpen` | [edugraph-query-student.png](anh/edugraph-query-student.png) |
-| Query dashboard lấy bốn trường | [edugraph-query-dashboard.png](anh/edugraph-query-dashboard.png) |
-| Trường `score` trả HTTP 400 và `errors` | [edugraph-query-invalid.png](anh/edugraph-query-invalid.png) |
-| `submissionCount` khớp số lượt nộp trong REST | [edugraph-submissioncount.png](anh/edugraph-submissioncount.png) |
-| REST 661 byte và GraphQL 189 byte, giảm 71,41% | [edugraph-so-sanh-byte.png](anh/edugraph-so-sanh-byte.png) |
-| `maxPoints` lần lượt là 10, 10, 20 | [edugraph-maxpoints.png](anh/edugraph-maxpoints.png) |
-| Tám tình huống phá thử và tổng 15/15 ca HTTP | [edugraph-pha-thu.png](anh/edugraph-pha-thu.png) |
+| Build cả hai project, 0 lỗi | ![edugraph-build.png](anh/edugraph-build.png) |
+| API lắng nghe cổng 5000 và trả HTTP 200 | ![edugraph-server.png](anh/edugraph-server.png) |
+| Client chạy ba truy vấn | ![edugraph-client-3query.png](anh/edugraph-client-3query.png) |
+| Query sinh viên lấy `id`, `title`, `isOpen` | ![edugraph-query-student.png](anh/edugraph-query-student.png) |
+| Query dashboard lấy bốn trường | ![edugraph-query-dashboard.png](anh/edugraph-query-dashboard.png) |
+| Trường `score` trả HTTP 400 và `errors` | ![edugraph-query-invalid.png](anh/edugraph-query-invalid.png) |
+| `submissionCount` khớp số lượt nộp trong REST | ![edugraph-submissioncount.png](anh/edugraph-submissioncount.png) |
+| REST 661 byte và GraphQL 189 byte, giảm 71,41% | ![edugraph-so-sanh-byte.png](anh/edugraph-so-sanh-byte.png) |
+| `maxPoints` lần lượt là 10, 10, 20 | ![edugraph-maxpoints.png](anh/edugraph-maxpoints.png) |
+| Tám tình huống phá thử và tổng 15/15 ca HTTP | ![edugraph-pha-thu.png](anh/edugraph-pha-thu.png) |
+
+</details>
 
 Khi cần chụp lại, mở PowerShell trong `Bai4` trên desktop Windows và chạy lệnh
 dưới đây. Script dùng cổng 5200 và 5000, đồng thời ghi lại 17 ảnh trong `anh/`.
