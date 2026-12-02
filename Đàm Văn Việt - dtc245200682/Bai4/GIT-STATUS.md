@@ -9,6 +9,8 @@
 - Tiêu đề PR cần dùng: **Bai4 - dtc245200682 - Đàm Văn Việt**.
 - Cùng một PR cho cả hai phần, head Viet0810:bai4-dtc245200682, base PTUDPTK23/CNTTK23E:main. Không dùng PR #109/nhánh Bài 3.
 - Repo cục bộ `D:\ptudpt\bai4` ghi **≥8 commit thật** trong lúc triển khai, trước/sau từng nhóm bước; không phải một commit tổng hợp rồi tự tuyên bố có lịch sử.
+- Đã xác minh cả tài khoản connector và tài khoản dùng bởi Git credential manager là **Viet0810** trước khi push; toàn bộ commit trên nhánh bài nộp có author/committer email **dtc245200682@ictu.edu.vn**.
+- Đã đồng bộ main của fork lên main repo lớp và áp lịch sử bài làm vào đúng tiền tố thư mục sinh viên. Đã build/chạy lại 145 kiểm tra trên bản nộp, kết quả tại `evidence/submission-check/`.
 - `.gitignore` loại bin, obj, .artifacts, PDF đề, bản trích xuất, cache và bản xuất submission.
 - Đã có 3 ảnh gốc trong `BookGraphql/anh/` và ảnh viết tay `exercises/anh/viettay.jpg`; đã chèn ảnh vào README BookGraphql và đối chiếu lại các tiêu chí trong README tổng.
 - **Chưa push, chưa tạo PR, chưa có link nộp.** Phần cần thực hiện tiếp là áp lịch sử commit vào đúng thư mục cá nhân trên nhánh dựa từ main repo lớp, push và mở một PR chung. Chưa xác nhận nộp đúng hạn.

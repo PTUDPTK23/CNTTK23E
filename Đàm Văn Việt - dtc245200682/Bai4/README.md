@@ -82,6 +82,8 @@ Kết quả chạy ngày 02/12/2026:
 
 Xem [tổng hợp kiểm thử](evidence/verification-results.txt), [request/response thực tế](evidence/results.json), [log client Book](evidence/client-book.txt) và [log client Edu](evidence/client-edu.txt). Các ca mô phỏng HTTP 200 có errors, JSON hỏng và timeout được ghi riêng trong evidence.
 
+Trước khi push, đã build và chạy lại đủ 145 kiểm tra trên bản bài nộp trong đúng thư mục sinh viên ở repo lớp. [Kết quả kiểm chứng bản nộp](evidence/submission-check/results.json) và các log cùng thư mục được lưu riêng, giữ nguyên bằng chứng lần chạy ban đầu.
+
 ## Nộp bài
 
 Theo [thông báo Bài 4 trong README repo lớp](https://github.com/PTUDPTK23/CNTTK23E/blob/main/README.md), cập nhật ngày 02/12/2026: BookGraphql trước **12h00 ngày 02/12/2026**, EduSubmit trước **21h00 ngày 02/12/2026**, cập nhật **cùng một PR**. Hạn chót nhận bài là 12h00 ngày 05/12/2026.
