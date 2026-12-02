@@ -34,11 +34,36 @@ internal sealed class SimpleGraphqlExecutor(IReadOnlyList<Assignment> assignment
         var data = new Dictionary<string, object?>
         {
             ["assignments"] = assignments
+                .Select(assignment => ShapeAssignment(assignment, requestedFields))
+                .ToArray()
         };
 
         return new GraphqlExecutionResult(
             StatusCodes.Status200OK,
             new GraphqlResponse(data, null));
+    }
+
+    internal static Dictionary<string, object?> ShapeAssignment(
+        Assignment assignment,
+        IReadOnlyList<string> requestedFields)
+    {
+        var shapedAssignment = new Dictionary<string, object?>();
+
+        foreach (var field in requestedFields)
+        {
+            shapedAssignment[field] = field switch
+            {
+                "id" => assignment.Id,
+                "title" => assignment.Title,
+                "description" => assignment.Description,
+                "dueDate" => assignment.DueDate.ToString("yyyy-MM-dd"),
+                "isOpen" => assignment.IsOpen,
+                "submissionCount" => assignment.Submissions.Count,
+                _ => null
+            };
+        }
+
+        return shapedAssignment;
     }
 
     private static IReadOnlyList<string>? ParseFields(string query)
