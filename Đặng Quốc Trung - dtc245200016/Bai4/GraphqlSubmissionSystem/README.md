@@ -154,11 +154,7 @@ Regex chỉ phù hợp để quan sát cơ chế chọn trường. Hệ thống 
 Chocolate hoặc GraphQL.NET để có schema type-safe, parser AST, variable,
 fragment, mutation, validation, authorization, DataLoader và chuẩn lỗi.
 
-## Minh chứng nên chụp
+## Minh chứng kiểm thử thực tế
 
-Lưu trong `Bai4/anh/`: `edugraph-buoc1-build.png`, `edugraph-server.png`,
-`edugraph-client-3query.png`, `edugraph-query-student.png`,
-`edugraph-query-dashboard.png`, `edugraph-query-invalid.png`,
-`edugraph-submissioncount.png`, `edugraph-so-sanh-byte.png`,
-`edugraph-maxpoints.png`, `edugraph-pha-thu.png`. Chưa tạo liên kết ảnh
-Markdown vì ảnh thật sẽ được sinh viên chụp sau.
+Ảnh chụp ghi lại build, máy chủ, các truy vấn, `submissionCount`, `maxPoints`,
+số byte REST/GraphQL và tám tình huống phá thử. [Xem 10 ảnh EduSubmit](../README.md#edusubmit).

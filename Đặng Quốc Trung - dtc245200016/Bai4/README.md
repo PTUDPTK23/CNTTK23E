@@ -148,21 +148,42 @@ Theo ba chủ đề mở đầu được yêu cầu trong đặc tả:
 4. Để kiểm tra mất kết nối, dừng API bằng `Ctrl+C`, chạy lại client; client sẽ
    in `Khong the ket noi may chu...` và không phát sinh stack trace mất kiểm soát.
 
-## Minh chứng cần chụp
+## Minh chứng kiểm thử thực tế
 
-Trong VS Code, mở hai terminal cạnh nhau, chạy lệnh ở phần trên, dùng
-`Windows + Shift + S`, rồi lưu ảnh thật vào `Bai4/anh/` với tên:
+17 ảnh PNG được chụp từ cửa sổ PowerShell khi chạy hai solution và gửi request
+tới API trên `localhost`. Mỗi ca được đối chiếu với mã HTTP dự kiến trước khi
+chụp. Hai client đều trả lần lượt 200, 200 và 400 cho ba truy vấn.
 
-- Book: `bookgraph-buoc1-build.png`, `bookgraph-server.png`,
-  `bookgraph-client-3query.png`, `bookgraph-query-compact.png`,
-  `bookgraph-query-full.png`, `bookgraph-query-invalid.png`,
-  `bookgraph-pha-thu.png`.
-- Edu: `edugraph-buoc1-build.png`, `edugraph-server.png`,
-  `edugraph-client-3query.png`, `edugraph-query-student.png`,
-  `edugraph-query-dashboard.png`, `edugraph-query-invalid.png`,
-  `edugraph-submissioncount.png`, `edugraph-so-sanh-byte.png`,
-  `edugraph-maxpoints.png`, `edugraph-pha-thu.png`.
+### BookGraphql
 
-Với request HTTP, nên chụp cả khối request và status/response. Với so sánh byte,
-chụp cuối output client có 661, 189 và 71,41%. README chưa nhúng ảnh để tránh
-liên kết hỏng trước khi ảnh thật tồn tại.
+| Minh chứng | Ảnh |
+|---|---|
+| Build cả hai project, 0 lỗi | [bookgraph-build.png](anh/bookgraph-build.png) |
+| API lắng nghe cổng 5200 và trả HTTP 200 | [bookgraph-server.png](anh/bookgraph-server.png) |
+| Client chạy ba truy vấn | [bookgraph-client-3query.png](anh/bookgraph-client-3query.png) |
+| Query gọn chỉ có `id` và `title` | [bookgraph-query-compact.png](anh/bookgraph-query-compact.png) |
+| Query đủ năm trường | [bookgraph-query-full.png](anh/bookgraph-query-full.png) |
+| Trường `price` trả HTTP 400 và `errors` | [bookgraph-query-invalid.png](anh/bookgraph-query-invalid.png) |
+| Bảy tình huống phá thử và tổng 10/10 ca HTTP | [bookgraph-pha-thu.png](anh/bookgraph-pha-thu.png) |
+
+### EduSubmit
+
+| Minh chứng | Ảnh |
+|---|---|
+| Build cả hai project, 0 lỗi | [edugraph-build.png](anh/edugraph-build.png) |
+| API lắng nghe cổng 5000 và trả HTTP 200 | [edugraph-server.png](anh/edugraph-server.png) |
+| Client chạy ba truy vấn | [edugraph-client-3query.png](anh/edugraph-client-3query.png) |
+| Query sinh viên lấy `id`, `title`, `isOpen` | [edugraph-query-student.png](anh/edugraph-query-student.png) |
+| Query dashboard lấy bốn trường | [edugraph-query-dashboard.png](anh/edugraph-query-dashboard.png) |
+| Trường `score` trả HTTP 400 và `errors` | [edugraph-query-invalid.png](anh/edugraph-query-invalid.png) |
+| `submissionCount` khớp số lượt nộp trong REST | [edugraph-submissioncount.png](anh/edugraph-submissioncount.png) |
+| REST 661 byte và GraphQL 189 byte, giảm 71,41% | [edugraph-so-sanh-byte.png](anh/edugraph-so-sanh-byte.png) |
+| `maxPoints` lần lượt là 10, 10, 20 | [edugraph-maxpoints.png](anh/edugraph-maxpoints.png) |
+| Tám tình huống phá thử và tổng 15/15 ca HTTP | [edugraph-pha-thu.png](anh/edugraph-pha-thu.png) |
+
+Khi cần chụp lại, mở PowerShell trong `Bai4` trên desktop Windows và chạy lệnh
+dưới đây. Script dùng cổng 5200 và 5000, đồng thời ghi lại 17 ảnh trong `anh/`.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\capture-bai4.ps1
+```

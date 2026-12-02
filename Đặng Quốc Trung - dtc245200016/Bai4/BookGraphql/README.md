@@ -123,10 +123,7 @@ sai dạng, trường lạ rồi mới thực thi. Regex không hiểu AST, frag
 alias, variable, nested selection hay mutation; hệ thống thật nên dùng Hot
 Chocolate hoặc GraphQL.NET để có parser, validation và execution đúng chuẩn.
 
-## Minh chứng nên chụp
+## Minh chứng kiểm thử thực tế
 
-Lưu ảnh sau vào `Bai4/anh/`: `bookgraph-buoc1-build.png`,
-`bookgraph-server.png`, `bookgraph-client-3query.png`,
-`bookgraph-query-compact.png`, `bookgraph-query-full.png`,
-`bookgraph-query-invalid.png`, `bookgraph-pha-thu.png`. Không có liên kết ảnh
-Markdown ở đây vì ảnh sẽ được sinh viên chụp sau.
+Ảnh chụp gồm build, máy chủ, ba truy vấn client, ba request riêng và bảy
+tình huống phá thử. [Xem 7 ảnh BookGraphql](../README.md#bookgraphql).
