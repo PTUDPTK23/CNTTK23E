@@ -16,8 +16,6 @@ Bai4/BookGraphql/
 ├── .gitignore
 ├── README.md
 ├── requests.http                     # 9 ca kiểm thử REST Client (tối thiểu >= 6 ca)
-├── anh/                              # Thư mục ảnh chụp màn hình minh chứng
-│   └── ket-qua-chay.png              # Ảnh chụp chạy thật 2 tiến trình (Slide 40)
 └── src/
     ├── BookGraphql.Api/
     │   ├── BookGraphql.Api.csproj
@@ -47,9 +45,12 @@ Bai4/BookGraphql/
 
 ## 3. Kết quả chạy
 
-*(Dán ảnh chụp màn hình chạy thật hai tiến trình `BookGraphql.Api` cổng 5200 và `BookGraphql.Client` hiển thị đủ 3 khối kết quả theo Slide 40 vào đây)*
+Ảnh chụp màn hình chạy thật hai tiến trình `BookGraphql.Api` (cổng `5200`) và `BookGraphql.Client` hiển thị đủ 3 khối kết quả (Slide 40):
 
-![Kết quả chạy BookGraphql](anh/ket-qua-chay.png)
+![Kết quả chạy BookGraphql 1](../anh/ket-qua-chay1.png)
+![Kết quả chạy BookGraphql 2](../anh/ket-qua-chay2.png)
+![Kết quả chạy BookGraphql 3](../anh/ket-qua-chay3.png)
+![Kết quả chạy BookGraphql 4](../anh/ket-qua-chay4.png)
 
 **Tóm tắt 3 khối kết quả khi chạy `BookGraphql.Client`:**
 1. **Truy vấn rút gọn (`id`, `title`):** Trả về `200 OK` với JSON `data.books`, mỗi cuốn chỉ có đúng **2 khóa** (`id`, `title`).
@@ -72,6 +73,10 @@ Bai4/BookGraphql/
 ---
 
 ## 5. Luyện tập PI 4.2: Viết truy vấn cho 3 màn hình BookGraphql mở rộng (Slide 47–48)
+
+### Ảnh chụp bài viết tay PI 4.2
+
+![Bài viết tay PI 4.2](../anh/viettay.jpg)
 
 ### Câu A: Màn hình "Kệ sách Web" trên điện thoại (Argument viết thẳng)
 *Yêu cầu: Chỉ lấy tên sách (`title`) thuộc thể loại `"Web"`.*

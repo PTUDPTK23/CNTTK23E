@@ -16,8 +16,6 @@ Bai4/GraphqlSubmissionSystem/
 ├── .gitignore
 ├── README.md
 ├── requests.http                           # 14 ca kiểm thử (REST + 2 màn hình + BT1 maxPoints + 8 ca Phá thử)
-├── anh/                                    # Thư mục lưu ảnh minh chứng tự chụp
-│   └── ket-qua-chay.png                    # Ảnh chụp chạy thật 2 tiến trình + bảng so sánh byte
 └── src/
     ├── Submission.GraphqlApi/
     │   ├── Submission.GraphqlApi.csproj
@@ -68,9 +66,11 @@ EduSubmit **kết hợp cả hai** thay vì bỏ REST:
 
 ## 4. Kết quả chạy và So sánh kích thước phản hồi (Bước 6–7)
 
-*(Dán ảnh chụp màn hình chạy thật 2 tiến trình `Submission.GraphqlApi` cổng 5000 và `Submission.GraphqlClient` hiển thị 3 khối kết quả + phần đo byte vào đây)*
+Ảnh chụp màn hình chạy thật 2 tiến trình `Submission.GraphqlApi` (cổng `5000`) và `Submission.GraphqlClient` hiển thị đủ 3 khối kết quả + phần đo byte:
 
-![Kết quả chạy EduSubmit GraphQL](anh/ket-qua-chay.png)
+![Kết quả chạy EduSubmit GraphQL 1](../anh/EduSubmit1.png)
+![Kết quả chạy EduSubmit GraphQL 2](../anh/EduSubmit2.png)
+![Kết quả chạy EduSubmit GraphQL 3](../anh/EduSubmit3.png)
 
 ### Kết quả đo kích thước phản hồi màn hình danh sách (chạy thật)
 
