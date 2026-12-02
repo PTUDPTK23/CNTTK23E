@@ -10,8 +10,18 @@ var books = new List<Book>
     new(5, "Learning Web Design", "Jennifer Robbins", 2018, "Web")
 };
 
-app.MapGet("/", () => "Hello World!");
+app.MapGet("/", () => Results.Ok(new
+{
+    service = "BookGraphqlApi",
+    graphqlEndpoint = "/graphql"
+}));
+
+app.MapPost("/graphql", (GraphqlRequest request) =>
+{
+    return Results.Ok(request);   // TẠM THỜI: trả lại đúng cái nhận được; bước 5 sẽ thay
+});
 
 app.Run();
 
 record Book(int Id, string Title, string Author, int Year, string Genre);
+record GraphqlRequest(string Query);
