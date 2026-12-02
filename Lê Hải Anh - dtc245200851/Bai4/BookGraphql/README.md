@@ -24,6 +24,8 @@ Máy chủ nghe tại `http://localhost:5200`. Mở [requests.http](requests.htt
 
 ## Kết quả chạy
 
+![Hai truy vấn thành công và một truy vấn lỗi của máy khách BookGraphql](anh/ket-qua-client.png)
+
 Truy vấn gọn trả HTTP 200 với 5 sách, mỗi sách có id và title. Truy vấn đầy đủ trả HTTP 200 với 5 trường mỗi sách. Truy vấn price trả HTTP 400 và thông báo trường không hỗ trợ.
 
 ## Phá thử

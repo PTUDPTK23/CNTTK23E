@@ -24,6 +24,10 @@ Máy chủ nghe tại `http://localhost:5300`. Mở [requests.http](requests.htt
 
 ## Kết quả chạy
 
+![Danh sách bài tập dành cho sinh viên với trạng thái mở của từng bài](anh/danh-sach-sinh-vien.png)
+
+![Số lượt nộp trên bảng điều khiển giảng viên, lỗi truy vấn score và số byte REST so với GraphQL](anh/bang-dieu-khien.png)
+
 Danh sách sinh viên trả HTTP 200 với 3 bài tập. Bảng điều khiển trả HTTP 200 với số lượt nộp lần lượt là 2, 1 và 0. Truy vấn score trả HTTP 400. Truy vấn maxPoints trả 100, 80 và 60 theo thứ tự mã bài.
 
 ## Phá thử
