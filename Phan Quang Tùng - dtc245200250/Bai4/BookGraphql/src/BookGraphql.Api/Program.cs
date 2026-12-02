@@ -10,7 +10,18 @@ var books = new List<Book>
     new(5, "ASP.NET Core in Action", "Andrew Lock", 2023, "Web")
 };
 
-app.MapGet("/", () => Results.Ok(new { service = "BookGraphqlApi", totalBooks = books.Count }));
+app.MapGet("/", () => Results.Ok(new
+{
+    service = "BookGraphqlApi",
+    graphqlEndpoint = "/graphql"
+}));
+
+app.MapPost("/graphql", (GraphqlRequest? request) =>
+{
+    return Results.Ok(new { receivedQuery = request?.Query, count = books.Count });
+});
+
 app.Run();
 
 record Book(int Id, string Title, string Author, int Year, string Genre);
+record GraphqlRequest(string? Query);
