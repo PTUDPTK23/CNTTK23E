@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
@@ -21,10 +23,32 @@ app.MapGet("/", () => Results.Ok(new
 // Bước 3: Một điểm cuối duy nhất POST /graphql nhận mọi truy vấn
 app.MapPost("/graphql", (GraphqlRequest request) =>
 {
-    return Results.Ok(request);
+    var fields = string.IsNullOrWhiteSpace(request.Query)
+        ? []
+        : ParseBookFields(request.Query);
+
+    return Results.Ok(new { query = request.Query, parsedFields = fields });
 });
 
 app.Run();
+
+// Bước 4: Đọc danh sách tên trường từ truy vấn dạng "books { ... }"
+static List<string> ParseBookFields(string query)
+{
+    var normalized = Regex.Replace(query, @"\s+", " ");
+    var match = Regex.Match(
+        normalized,
+        @"books\s*\{\s*(?<fields>[A-Za-z\s]+?)\s*\}",
+        RegexOptions.IgnoreCase);
+
+    if (!match.Success)
+        return [];
+
+    return match.Groups["fields"].Value
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .Distinct(StringComparer.Ordinal)
+        .ToList();
+}
 
 // Bước 2 & 3: Record dữ liệu và thân yêu cầu GraphQL
 record Book(int Id, string Title, string Author, int Year, string Genre);
