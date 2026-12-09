@@ -13,4 +13,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
   </ItemGroup>
+  <ItemGroup>
+    <Protobuf Include="..\CalcGrpcService\Protos\calculator.proto" GrpcServices="Client" />
+  </ItemGroup>
 </Project>
