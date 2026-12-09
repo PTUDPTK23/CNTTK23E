@@ -19,3 +19,11 @@ Console.WriteLine($"Add(10, 20) = {addReply.Result}");
 var mulReply = await client.MultiplyAsync(new CalcRequest { A = 7, B = 8 });
 Console.WriteLine($"Multiply(7, 8) = {mulReply.Result}");
 
+// 4. Bước 8: server streaming bảng nhân 7
+using var call = client.MultiplicationTable(
+    new TableRequest { Number = 7, DelayMs = 200 });
+
+await foreach (var row in call.ResponseStream.ReadAllAsync())
+{
+    Console.WriteLine($"nhan dong {row.Step,2}: {row.Line}");
+}
