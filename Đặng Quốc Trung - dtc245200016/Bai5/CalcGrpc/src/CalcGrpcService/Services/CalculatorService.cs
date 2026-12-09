@@ -33,6 +33,18 @@ public sealed class CalculatorService : Calculator.CalculatorBase
         return Task.FromResult(new CalcReply { Result = request.A / request.B });
     }
 
+    public override Task<CalcReply> Sqrt(SqrtRequest request, ServerCallContext context)
+    {
+        if (request.Value < 0)
+        {
+            throw new RpcException(new Status(
+                StatusCode.InvalidArgument,
+                "So am khong co can bac hai."));
+        }
+
+        return Task.FromResult(new CalcReply { Result = Math.Sqrt(request.Value) });
+    }
+
     public override async Task MultiplicationTable(
         TableRequest request,
         IServerStreamWriter<TableRow> responseStream,

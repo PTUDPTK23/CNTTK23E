@@ -10,6 +10,7 @@ service Calculator {
   rpc Multiply (CalcRequest) returns (CalcReply);
   rpc Divide (CalcRequest) returns (CalcReply);
   rpc MultiplicationTable (TableRequest) returns (stream TableRow);
+  rpc Sqrt (SqrtRequest) returns (CalcReply);
 }
 
 message CalcRequest {
@@ -29,4 +30,8 @@ message TableRequest {
 message TableRow {
   int32 step = 1;
   string line = 2;
+}
+
+message SqrtRequest {
+  double value = 1;
 }

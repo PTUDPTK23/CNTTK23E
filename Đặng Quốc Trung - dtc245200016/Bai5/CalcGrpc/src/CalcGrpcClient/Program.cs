@@ -99,6 +99,18 @@ try
     {
         Console.WriteLine($"Bang 10 -> Loi RPC: {ex.StatusCode} - {ex.Status.Detail}");
     }
+
+    var sqrtReply = await client.SqrtAsync(new SqrtRequest { Value = 16 });
+    Console.WriteLine($"Sqrt(16) = {sqrtReply.Result}");
+
+    try
+    {
+        await client.SqrtAsync(new SqrtRequest { Value = -4 });
+    }
+    catch (RpcException ex) when (ex.StatusCode == StatusCode.InvalidArgument)
+    {
+        Console.WriteLine($"Sqrt(-4) -> Loi RPC: {ex.StatusCode} - {ex.Status.Detail}");
+    }
 }
 catch (RpcException ex) when (ex.StatusCode == StatusCode.Unavailable)
 {
