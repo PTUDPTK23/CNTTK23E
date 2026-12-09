@@ -2,6 +2,7 @@
 using System.Text.Json;
 using EduSubmit.Grpc;
 using Google.Protobuf;
+using Grpc.Core;
 using Grpc.Net.Client;
 
 var gradingUrl = args.Length > 0 ? args[0] : "http://localhost:5101";
@@ -49,3 +50,21 @@ Console.WriteLine($"    Yeu cau  : JSON {jsReq} | Protobuf {pbReq}");
 Console.WriteLine($"    Phan hoi : JSON {jsRep} | Protobuf {pbRep}");
 Console.WriteLine($"    Tong     : JSON {jsReq + jsRep} | Protobuf {pbReq + pbRep}");
 Console.WriteLine($"    Protobuf (hex): {Convert.ToHexString(req.ToByteArray())[..30]}...");
+
+// (3) BT1: lịch sử chấm của SV001
+var history = await grading.GetSubmissionHistoryAsync(new HistoryRequest { StudentId = "SV001" });
+Console.WriteLine($"(3) BT1 - Lich su cham cua {history.StudentId}: {history.Records.Count} bai");
+foreach (var r in history.Records)
+{
+    Console.WriteLine($"    Bai {r.SubmissionId} (bai tap {r.AssignmentId}): {r.Score} diem luc {r.GradedAt}");
+}
+
+// (4) BT1: student_id rỗng thì bị từ chối
+try
+{
+    await grading.GetSubmissionHistoryAsync(new HistoryRequest { StudentId = "" });
+}
+catch (RpcException ex)
+{
+    Console.WriteLine($"(4) BT1 - student_id rong -> Loi RPC: {ex.StatusCode} - {ex.Status.Detail}");
+}

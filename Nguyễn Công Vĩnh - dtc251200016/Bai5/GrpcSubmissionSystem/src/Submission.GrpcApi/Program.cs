@@ -12,13 +12,19 @@ builder.Services.AddSingleton(provider =>
 
 var app = builder.Build();
 
+var nextSubmissionId = 1000;
+
 app.MapGet("/", () => $"Submission.GrpcApi dang chay. POST /api/submissions -> gRPC {gradingUrl}");
 
 app.MapPost("/api/submissions", async (
     SubmitAssignmentRequest request,
     GradingService.GradingServiceClient gradingClient) =>
 {
-    var submission = new StoredSubmission(1001, request.AssignmentId,
+    if (string.IsNullOrWhiteSpace(request.StudentId) || request.AnswerText is null)
+        return Results.BadRequest(new { message = "Thieu studentId hoac answerText." });
+
+    var submissionId = Interlocked.Increment(ref nextSubmissionId);
+    var submission = new StoredSubmission(submissionId, request.AssignmentId,
         request.StudentId, request.AnswerText);
 
     try
