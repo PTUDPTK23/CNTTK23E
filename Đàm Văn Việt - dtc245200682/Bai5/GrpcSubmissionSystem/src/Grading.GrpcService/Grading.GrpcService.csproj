@@ -8,5 +8,6 @@
 
   <ItemGroup>
     <PackageReference Include="Grpc.AspNetCore" Version="2.85.0" />
+    <Protobuf Include="Protos\grading.proto" GrpcServices="Server" />
   </ItemGroup>
 </Project>
