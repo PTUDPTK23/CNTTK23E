@@ -7,44 +7,44 @@ Bài nộp gồm hai project gRPC:
 
 ## CalcGrpc
 
-Mở hai terminal tại thư mục này.
+Mở hai terminal riêng tại thư mục gốc đã clone repository.
 
 Terminal 1:
 
 ```powershell
-cd ".\CalcGrpc"
+cd ".\Sùng A Dà - dtc245200607\Bai5\CalcGrpc"
 dotnet run --project .\src\CalcGrpcService --urls http://localhost:5200
 ```
 
 Terminal 2:
 
 ```powershell
-cd ".\CalcGrpc"
+cd ".\Sùng A Dà - dtc245200607\Bai5\CalcGrpc"
 dotnet run --project .\src\CalcGrpcClient -- http://localhost:5200
 ```
 
 ## EduSubmit
 
-Mở ba terminal tại thư mục này.
+Mở ba terminal riêng tại thư mục gốc đã clone repository.
 
 Terminal 1:
 
 ```powershell
-cd ".\EduSubmit"
+cd ".\Sùng A Dà - dtc245200607\Bai5\EduSubmit"
 dotnet run --project .\src\Grading.GrpcService --urls http://localhost:5101
 ```
 
 Terminal 2:
 
 ```powershell
-cd ".\EduSubmit"
+cd ".\Sùng A Dà - dtc245200607\Bai5\EduSubmit"
 dotnet run --project .\src\Submission.GrpcApi --urls http://localhost:5000
 ```
 
 Terminal 3:
 
 ```powershell
-cd ".\EduSubmit"
+cd ".\Sùng A Dà - dtc245200607\Bai5\EduSubmit"
 dotnet run --project .\src\Submission.GrpcClient -- http://localhost:5000 http://localhost:5101
 ```
 
