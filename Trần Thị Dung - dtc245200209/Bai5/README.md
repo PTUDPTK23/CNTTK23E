@@ -53,6 +53,11 @@ dotnet run --project src/CalcGrpcClient -- http://localhost:5200
   - Bảng cửu chương 7 (delay 200 ms): nhận đủ 10 dòng, máy chủ in `[Server] da gui dong 1..10` xen kẽ.
   - Bảng cửu chương 9 (delay 200 ms, deadline 700 ms): nhận được 4 dòng rồi dừng với `DeadlineExceeded`; máy chủ ghi log `Service method 'MultiplicationTable' canceled.`
 
+### Ảnh minh chứng CalcGrpc
+![Build CalcGrpc và sinh mã Protobuf](images/01_calcgrpc_build_proto.png)
+
+![Chạy hai tiến trình CalcGrpcService và CalcGrpcClient](images/02_calcgrpc_run_two_terminals.png)
+
 ---
 
 ## 3. Phần 3 — EduSubmit gRPC (`GrpcSubmissionSystem`)
@@ -96,3 +101,10 @@ Invoke-RestMethod -Method Post -Uri http://localhost:5000/api/submissions -Conte
 Invoke-RestMethod -Uri http://localhost:5000/api/submissions/history/SV001
 dotnet run --project src/Submission.GrpcClient -- http://localhost:5101
 ```
+
+### Ảnh minh chứng EduSubmit gRPC
+![Build GrpcSubmissionSystem và sinh mã grading.proto](images/03_edusubmit_build.png)
+
+![Chạy 3 cửa sổ Grading.GrpcService, Submission.GrpcApi và REST/BT1](images/04_edusubmit_three_terminals.png)
+
+![Đo kích thước JSON vs Protobuf và phá thử tắt Grading trả 503](images/05_edusubmit_size_and_503.png)
