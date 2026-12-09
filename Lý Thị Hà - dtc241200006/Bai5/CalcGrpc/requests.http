@@ -1,11 +1,28 @@
-@calcUrl = http://localhost:5200
+@grpc = http://localhost:5200
 
-# LUU Y (Slide 41 & 44):
-# REST Client trong VS Code gui yeu cau HTTP/1.1, KHONG gui duoc gRPC (HTTP/2 + Protobuf).
-# Ca ben duoi dung de PHA THU: gui HTTP/1.1 toi dich vu chi nghe HTTP/2 -> nhan 400 Bad Request
-# ("An HTTP/1.x request was sent to an HTTP/2 only endpoint.").
-# De thu cac thu tuc gRPC cua CalcGrpcService, chay may khach:
-#   dotnet run --project src/CalcGrpcClient -- http://localhost:5200
+### Phan 1: Pha thu goi HTTP/1.1 vao cong gRPC HTTP/2 only (ky vong 400 Bad Request)
+GET {{grpc}}/
 
-### Pha thu HTTP/1.1 -> cong gRPC HTTP/2 only (ky vong 400 Bad Request)
-GET {{calcUrl}}/
+### Phan 2: Kiem tra tuyen gRPC Unary Add qua HTTP/1.1 (ky vong 400 Bad Request)
+POST {{grpc}}/calculator.Calculator/Add
+Content-Type: application/grpc
+
+### Phan 3: Kiem tra tuyen gRPC Unary Subtract qua HTTP/1.1 (ky vong 400 Bad Request)
+POST {{grpc}}/calculator.Calculator/Subtract
+Content-Type: application/grpc
+
+### Phan 4: Kiem tra tuyen gRPC Unary Multiply qua HTTP/1.1 (ky vong 400 Bad Request)
+POST {{grpc}}/calculator.Calculator/Multiply
+Content-Type: application/grpc
+
+### Phan 5: Kiem tra tuyen gRPC Unary Divide qua HTTP/1.1 (ky vong 400 Bad Request)
+POST {{grpc}}/calculator.Calculator/Divide
+Content-Type: application/grpc
+
+### Phan 6: Kiem tra tuyen gRPC Server Streaming MultiplicationTable qua HTTP/1.1 (ky vong 400 Bad Request)
+POST {{grpc}}/calculator.Calculator/MultiplicationTable
+Content-Type: application/grpc
+
+### Phan 7: Kiem tra tuyen luyen tap Sqrt / Countdown qua HTTP/1.1 (ky vong 400 Bad Request)
+POST {{grpc}}/calculator.Calculator/Sqrt
+Content-Type: application/grpc

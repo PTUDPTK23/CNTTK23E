@@ -218,17 +218,28 @@ Sqrt(-4) -> Loi RPC: InvalidArgument - So am khong co can bac hai.
 
 ### 5.2. Phần 3 — `GrpcSubmissionSystem` 
 - **REST biên → gRPC nội bộ (`POST /api/submissions`):**
+### 5.2. Phần 3 — `GrpcSubmissionSystem`
 
+**Build thành công toàn bộ solution (`GrpcSubmissionSystem`):**
 ![Build GrpcSubmissionSystem](./edusubmit1.png)
 
 - **REST biên → gRPC nội bộ (`POST /api/submissions`):**
   ![Chạy Grading.GrpcService và Submission.GrpcApi](./edusubmit2.png)
-  - Câu trả lời → `200 OK`: `{"submissionId":1001,"score":8,"feedback":"Bai nop co cau tra loi ro rang, du thong tin chinh.","grader":"Grading.GrpcService"}`
-  - Câu trả lời`"ok"` → `200 OK`: `score = 3`
-  - Câu trả lời → `200 OK`: `score = 10`
+  ![Kiểm thử các ca REST hợp lệ và báo lỗi 400/415/405](./edusubmit5.png)
+  - Câu trả lời 60 ký tự → `200 OK`: `{"submissionId":1001,"score":8,"feedback":"Bai nop co cau tra loi ro rang, du thong tin chinh.","grader":"Grading.GrpcService"}`
+  - Câu trả lời `"ok"` → `200 OK`: `score = 3`
+  - Câu trả lời dài `>= 80` ký tự → `200 OK`: `score = 10`
   - Cửa sổ `Grading.GrpcService` in log xác nhận lời gọi nội bộ: `[Grading] cham bai 1001 cua SV001: 8 diem`
-- **Chạy trực tiếp `Submission.GrpcClient` (`http://localhost:5101`):**
+
+- **Chạy trực tiếp `Submission.GrpcClient` (`http://localhost:5101`) — Đo JSON/Protobuf, BT1, BT2, BT3:**
   ![Chạy Submission.GrpcClient đo JSON/Protobuf](./edusubmit3.png)
+  ![Kết quả chạy BT1 GetSubmissionHistory, BT2 WatchSubmissions và BT3](./edusubmit6.png)
+  - **BT1 — `GetSubmissionHistory`:**
+    - `GetSubmissionHistory("SV001")` trả đầy đủ danh sách các bài đã chấm (`repeated GradeRecord`), gồm `submission_id`, `assignment_id`, `student_id`, `score`, `feedback`, `graded_at`.
+    - `GetSubmissionHistory("")` trả `RpcException: InvalidArgument - Thieu student_id.`.
+  - **BT2 — `WatchSubmissions("SV001")` (Server Streaming):**
+    - Khi chấm lần lượt bài `1002` (`SV001`, 6đ), `1003` (`SV002`, 8đ), `1004` (`SV001`, 10đ), luồng nhận đúng **2 sự kiện** (`1002` và `1004` của `SV001`, lọc bỏ `SV002`), sau đó hủy luồng sạch qua `CancellationToken` và dọn `Channel` trong khối `finally`.
+    - **Khác biệt khi gỡ lỗi Server Streaming so với Unary:** Với Unary chỉ có 1 điểm vào và 1 điểm ra; còn với Server Streaming kết nối được giữ mở lâu, lỗi hoặc hủy (`DeadlineExceeded`, `Cancelled`) có thể xảy ra **giữa chừng** sau khi đã nhận được vài phần tử, cần đặt breakpoint bên trong vòng `await foreach`, xem log xen kẽ cả hai phía (máy chủ và máy khách), và luôn đảm bảo dọn tài nguyên đăng ký (`Unsubscribe`) trong `finally`.
 
 
   - Câu trả lời → `200 OK`: `{"submissionId":1001,"score":8,"feedback":"Bai nop co cau tra loi ro rang, du thong tin chinh.","grader":"Grading.GrpcService"}`
@@ -259,6 +270,10 @@ Sqrt(-4) -> Loi RPC: InvalidArgument - So am khong co can bac hai.
 | 7 | Đổi tên `rpc Add` thành `Cong` trong `.proto` nhưng không sửa `CalculatorService.cs` | Lỗi biên dịch | Lỗi build `CS0115: no suitable method found to override` | Lệch hợp đồng `.proto` bị phát hiện ngay lúc biên dịch (compile-time). |
 
 ### 6.2. Phá thử `EduSubmit gRPC` 
+
+**Minh chứng chạy thực tế ca phá thử tắt dịch vụ chấm (`:5101`) trả về `HTTP 503 Service Unavailable`:**
+![Phá thử tắt Grading.GrpcService trả về 503](./edusubmit4.png)
+
 
 | STT | Thao tác | Dự đoán trước khi chạy | Kết quả thật | Giải thích |
 | :-: | :--- | :--- | :--- | :--- |
