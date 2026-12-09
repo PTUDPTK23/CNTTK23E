@@ -73,3 +73,15 @@ Lịch sử được giữ trong RAM, tách theo StudentId, mất khi restart. �
 ## Kết quả ngày 09/12/2026
 
 Hai solution build thành công, 0 cảnh báo/0 lỗi. Calc client: 23 checks passed. Edu client: bốn ngưỡng điểm, lịch sử bốn bản ghi, tách sinh viên và student_id rỗng đều đạt; tám ca REST đạt. Khi dừng dịch vụ sau khi kênh đã kết nối, lần thử này nhận gRPC DeadlineExceeded và API trả 503 trong giới hạn deadline; không khẳng định luôn nhận Unavailable.
+
+## Ảnh xuất từ log thực tế
+
+Các ảnh sau được dựng từ log gốc, không phải ảnh chụp terminal trực tiếp và không thay thế minh chứng hai cửa sổ nếu giảng viên yêu cầu đúng hình thức đó.
+
+![CalcGrpc](evidence/calc-results.png)
+
+![EduSubmit gRPC và lịch sử](evidence/edu-results.png)
+
+![Các ca REST](evidence/rest-results.png)
+
+![Build](evidence/build-results.png)
