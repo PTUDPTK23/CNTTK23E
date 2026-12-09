@@ -12,7 +12,8 @@ app.MapPost("/api/submissions",async(SubmitRequest r,GradingService.GradingServi
  try{
   var reply=await client.GradeSubmissionAsync(new GradeSubmissionRequest{SubmissionId=Interlocked.Increment(ref nextId),AssignmentId=r.AssignmentId,StudentId=r.StudentId,AnswerText=r.AnswerText},deadline:DateTime.UtcNow.AddSeconds(3),cancellationToken:ctx.RequestAborted);
   return Results.Ok(new{reply.SubmissionId,reply.Score,reply.Feedback,reply.Grader});
- }catch(RpcException ex){return Results.Problem(title="Dich vu cham bai khong phan hoi",detail=$"gRPC {ex.StatusCode}: {ex.Status.Detail}",statusCode:503);}
+ }catch(RpcException ex){return Results.Problem(title:"Dich vu cham bai khong phan hoi",detail:$"gRPC {ex.StatusCode}: {ex.Status.Detail}",statusCode:503);}
 });
 app.Run();
 record SubmitRequest(int AssignmentId,string? StudentId,string? AnswerText);
+
