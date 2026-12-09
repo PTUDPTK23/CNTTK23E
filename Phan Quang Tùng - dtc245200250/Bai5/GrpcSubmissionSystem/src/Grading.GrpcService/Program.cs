@@ -1,4 +1,9 @@
-﻿var builder = WebApplication.CreateBuilder(args);
+﻿using Grading.GrpcService.Services;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddGrpc();
+
 var app = builder.Build();
-app.MapGet("/", () => "Grading.GrpcService");
+app.MapGrpcService<GradingService>();
+app.MapGet("/", () => "Grading.GrpcService dang chay (HTTP/2 gRPC).");
 app.Run();
