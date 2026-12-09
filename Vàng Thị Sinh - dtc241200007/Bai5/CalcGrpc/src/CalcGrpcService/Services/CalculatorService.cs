@@ -6,6 +6,11 @@ public override Task<CalcReply> Add(
 CalcRequest request, ServerCallContext context)
 => Task.FromResult(new CalcReply { Result = request.A + request.B });
 // Subtract, Multiply tương tự
+public override Task<CalcReply> Subtract(CalcRequest request, ServerCallContext context)
+        => Task.FromResult(new CalcReply { Result = request.A - request.B });
+
+public override Task<CalcReply> Multiply(CalcRequest request, ServerCallContext context)
+        => Task.FromResult(new CalcReply { Result = request.A * request.B });
 public override Task<CalcReply> Divide(CalcRequest request, ServerCallContext 
 context)
 {
