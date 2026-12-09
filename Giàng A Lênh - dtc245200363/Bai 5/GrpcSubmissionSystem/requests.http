@@ -1,0 +1,39 @@
+@baseUrl = http://localhost:5000
+
+### API status
+GET {{baseUrl}}/
+
+### Bài nộp bình thường -> JSON ra điểm chấm gRPC
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"gRPC dung hop dong .proto de tao client stub va server stub."}
+
+### Câu trả lời ngắn -> điểm 3
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"ok"}
+
+### Thiếu answerText -> 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001"}
+
+### JSON sai cú pháp -> 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":
+
+### Lấy lịch sử BT1 (cần gửi bài trước)
+GET {{baseUrl}}/api/submissions/history/SV001
+
+### Đường REST tương đương cho BT3 benchmark
+POST {{baseUrl}}/api/grading
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"BENCH","answerText":"gRPC dung hop dong .proto de tao client stub va server stub."}
+
+### Ca 503: dừng Grading.GrpcService rồi gửi bài hợp lệ vào /api/submissions
