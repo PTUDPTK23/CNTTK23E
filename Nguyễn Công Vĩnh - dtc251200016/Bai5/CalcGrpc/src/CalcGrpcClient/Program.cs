@@ -23,6 +23,7 @@ Console.WriteLine($"Multiply(7, 8) = {mulReply.Result}");
 
 var divReply = await client.DivideAsync(new CalcRequest { A = 100, B = 4 });
 Console.WriteLine($"Divide(100, 4) = {divReply.Result}");
+
 // 4. Lỗi do máy chủ báo: chia cho 0
 try
 {
@@ -55,4 +56,32 @@ try
 catch (RpcException ex) when (ex.StatusCode == StatusCode.Cancelled)
 {
     Console.WriteLine($"Add bi huy -> Loi RPC: {ex.StatusCode}");
+}
+
+// 7. Server streaming: bảng cửu chương 7
+Console.WriteLine("Server streaming: bang cuu chuong 7");
+using var tableCall = client.MultiplicationTable(new TableRequest { Number = 7, DelayMs = 200 });
+await foreach (var row in tableCall.ResponseStream.ReadAllAsync())
+{
+    Console.WriteLine($"nhan dong {row.Step}: {row.Line}");
+}
+
+// 8. Luồng có deadline 700 ms, mỗi dòng 200 ms
+Console.WriteLine("Luong co deadline 700 ms, moi dong 200 ms");
+var received = 0;
+try
+{
+    using var deadlineCall = client.MultiplicationTable(
+        new TableRequest { Number = 9, DelayMs = 200 },
+        deadline: DateTime.UtcNow.AddMilliseconds(700));
+
+    await foreach (var row in deadlineCall.ResponseStream.ReadAllAsync())
+    {
+        received++;
+        Console.WriteLine($"nhan dong {row.Step}: {row.Line}");
+    }
+}
+catch (RpcException ex) when (ex.StatusCode == StatusCode.DeadlineExceeded)
+{
+    Console.WriteLine($"-> Loi RPC: {ex.StatusCode} sau {received} dong");
 }
