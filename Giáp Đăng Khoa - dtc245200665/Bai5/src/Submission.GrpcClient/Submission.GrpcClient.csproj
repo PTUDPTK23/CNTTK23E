@@ -11,9 +11,12 @@
     <PackageReference Include="Google.Protobuf" Version="3.36.2" />
     <PackageReference Include="Grpc.Net.Client" Version="2.85.0" />
     <PackageReference Include="Grpc.Tools" Version="2.86.0">
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      <PrivateAssets>all</PrivateAssets>
+      <PrivateAssets>All</PrivateAssets>
     </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Protobuf Include="..\Grading.GrpcService\Protos\grading.proto" GrpcServices="Client" />
   </ItemGroup>
 
 </Project>
