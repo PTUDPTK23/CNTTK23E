@@ -42,7 +42,17 @@ Content-Type: application/json
   "studentId": "SV001"
 }
 
-### 6. JSON hong -> 400 Bad Request
+### 6. answerText null -> 400 Bad Request
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": null
+}
+
+### 7. JSON hong -> 400 Bad Request
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -50,7 +60,7 @@ Content-Type: application/json
   "assignmentId": 1, "studentId": "SV001", "answerText":
 }
 
-### 7. Thieu Content-Type -> 415 Unsupported Media Type
+### 8. Thieu Content-Type -> 415 Unsupported Media Type
 POST {{baseUrl}}/api/submissions
 
 {"assignmentId": 1, "studentId": "SV001", "answerText": "test"}
