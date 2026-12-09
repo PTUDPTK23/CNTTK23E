@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Protobuf Include="..\..\exercises\notification.proto" GrpcServices="None" />
     <Protobuf Include="..\Grading.GrpcService\Protos\grading.proto" GrpcServices="Client" />
     <PackageReference Include="Google.Protobuf" Version="3.36.2" />
     <PackageReference Include="Grpc.Net.Client" Version="2.85.0" />
