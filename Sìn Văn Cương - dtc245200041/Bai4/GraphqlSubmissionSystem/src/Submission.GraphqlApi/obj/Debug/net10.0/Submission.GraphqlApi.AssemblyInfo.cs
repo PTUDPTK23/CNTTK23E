@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Submission.GraphqlApi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f654f992061376d833c72b9850013b8cd56eccad")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
 [assembly: System.Reflection.AssemblyProductAttribute("Submission.GraphqlApi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Submission.GraphqlApi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
