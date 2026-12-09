@@ -25,15 +25,30 @@
 
 | Muc do | REST / JSON | gRPC / Protobuf | Nhan xet |
 | --- | --- | --- | --- |
-| 1 yeu cau mau (`answerText` ~62 ky tu) | ~134 byte | ~79 byte (gom 5 byte khung) | Protobuf gon hon do khong gui ten truong |
+| Request mau trong Submission.GrpcClient (JSON UTF-8 compact) | 133 byte | 78 byte (message + 5-byte gRPC prefix) | Protobuf nho hon ~41%; payload khac vi du trong slide |
+| Response mau | 127 byte | 84 byte (message + 5-byte gRPC prefix) | Khong tinh HTTP/2 headers |
 | 100 lan goi (tham chieu bai giang) | 53 584 byte | 43 500 byte (~81%) | Co header HTTP/2 va khung nhung van gon hon |
-| Toc do cung may (localhost) | Tuong duong / dao dong | Khong han nhanh hon tren goi nho local | Loi the ro hon qua mang that, goi lon/song song/stream |
+| Toc do cung may (localhost) | Khong do trong lan chay nay | Khong do trong lan chay nay | Kich thuoc nho hon khong tu dong co nghia la nhanh hon |
 
 ## 4. Bang pha thu
 
 | Thao tac | Du doan | Ket qua that | Giai thich |
 | --- | --- | --- | --- |
-| Tat `Grading.GrpcService` (cong `5101`) roi `POST /api/submissions` | API tra `503` va thong bao loi gRPC | `503` voi `gRPC Unavailable` | `Submission.GrpcApi` bat `RpcException` va quy ve `503` |
-| Gui `POST /api/submissions` thieu `answerText` | Tra `400 Bad Request` (khong sap `500`) | `400 Bad Request` (`Thieu studentId hoac answerText.`) | Kiem tra `request.AnswerText is null` truoc khi tao `GradeSubmissionRequest` |
-| Mo `http://localhost:5101` bang trinh duyet (HTTP/1.1) | Bi tu choi vi endpoint chi nhan HTTP/2 | `400` (`HTTP/1.x request sent to an HTTP/2 only endpoint`) | Kestrel duoc cau hinh `Protocols: "Http2"` cho gRPC |
-| Doi ten rpc hoac sai chu ky method trong C# | Loi ngay luc `dotnet build` | Loi bien dich (khong co phuong thuc phu hop de `override`) | Hop dong `.proto` kiem tra kieu va chu ky luc build |
+| Tat `Grading.GrpcService` roi POST bai hop le | API tra `503 Service Unavailable` | `503` | Da dung server va goi REST; loi ket noi gRPC duoc quy ve 503 |
+| POST thieu `answerText` | `400 Bad Request`, khong sap 500 | `400` | Gateway kiem tra DTO truoc khi tao message Protobuf |
+| POST `answerText: null` | `400 Bad Request`, khong sap 500 | `400` | Chuoi Protobuf khong nhan null; API tu choi request truoc khi goi gRPC |
+| Gui JSON hong | `400 Bad Request` | `400` | Minimal API tu choi body khong deserialize duoc |
+| Gui POST khong co Content-Type | `415 Unsupported Media Type` | `415` | Endpoint chi bind body JSON |
+| GET `http://localhost:5101/` bang HTTP/1.1 | Endpoint chi chap nhan HTTP/2 | `400` | Probe HTTP thong thuong da nhan 400; Kestrel cau hinh `Protocols: Http2` |
+| Goi gRPC voi `student_id` rong | `InvalidArgument` | `InvalidArgument: Thieu student_id.` | Da chay Submission.GrpcClient voi student id rong |
+
+## 5. Ket qua chay thuc te
+
+- Build CalcGrpc: `dotnet build CalcGrpc.slnx` thanh cong, 0 loi.
+- CalcGrpcClient voi CalcGrpcService dang chay tren `http://localhost:5200`: Add=30, Subtract=7, Multiply=56, Divide=25; Divide cho 0 tra `InvalidArgument`; deadline qua khu tra `DeadlineExceeded`; token huy tra `Cancelled`.
+- Server streaming bang cuu chuong 7 gui du 10 dong. Streaming bang 9 voi delay 200 ms va deadline 500 ms nhan 3 dong roi dung voi `DeadlineExceeded`.
+- Build GrpcSubmissionSystem: `dotnet build GrpcSubmissionSystem.slnx` thanh cong, 0 loi.
+- Submission.GrpcClient goi truc tiep cong 5101: `GradeSubmission(SV001)` tra 8 diem; `GetSubmissionHistory(SV001)` tra 1 record trong lan chay do.
+- REST tren cong 5000: GET `/` tra 200; bai hop le tra 200/score 8; bai `ok` tra score 3; body thieu/null `answerText` tra 400; JSON hong tra 400; thieu Content-Type tra 415.
+- Khi dung Grading.GrpcService, POST bai hop le tra 503. Probe HTTP/1.1 toi cong 5101 tra 400. Build log co thong bao SDK `NETSDK1057` (SDK .NET 10 preview), nhung ca hai solution deu build thanh cong.
+- Lich su duoc giu trong `GradingHistoryStore` trong bo nho tien trinh; restart grading service se xoa lich su. Day la kho demo phuc vu BT1, chua phai persistence san xuat.
