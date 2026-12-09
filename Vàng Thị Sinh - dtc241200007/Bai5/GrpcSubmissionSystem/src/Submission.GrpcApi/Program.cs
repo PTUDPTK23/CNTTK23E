@@ -19,7 +19,7 @@ app.MapPost("/api/submissions", async (
     GradingService.GradingServiceClient gradingClient) =>
 {
     var submission = new StoredSubmission(
-        1001,
+        request.SubmissionId ?? 0,
         request.AssignmentId,
         request.StudentId ?? string.Empty,
         request.AnswerText ?? string.Empty);
@@ -37,7 +37,7 @@ app.MapPost("/api/submissions", async (
             deadline: DateTime.UtcNow.AddSeconds(3));
 
         return Results.Ok(new SubmissionResult(
-            submission.SubmissionId,
+            reply.SubmissionId,
             reply.Score,
             reply.Feedback,
             reply.Grader));
@@ -54,6 +54,7 @@ app.MapPost("/api/submissions", async (
 app.Run();
 
 internal sealed record SubmitAssignmentRequest(
+    int? SubmissionId,
     int AssignmentId,
     string? StudentId,
     string? AnswerText);

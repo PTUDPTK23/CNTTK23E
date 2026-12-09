@@ -1,7 +1,7 @@
-﻿using Google.Protobuf;
-using System.Text;
+﻿using System.Text;
 using System.Text.Json;
 using EduSubmit.Grpc;
+using Google.Protobuf;
 using Grpc.Core;
 using Grpc.Net.Client;
 
@@ -51,7 +51,6 @@ try
     var replyJsonBytes = Encoding.UTF8.GetByteCount(JsonSerializer.Serialize(replyJsonObj));
     var totalJsonBytes = reqJsonBytes + replyJsonBytes;
 
-    // 5 byte khung gRPC (1 byte compression flag + 4 byte message length) + payload Protobuf
     var reqPbBytes = req.CalculateSize() + 5;
     var replyPbBytes = reply.CalculateSize() + 5;
     var totalPbBytes = reqPbBytes + replyPbBytes;
@@ -64,9 +63,31 @@ try
     Console.WriteLine($"Phan hoi : JSON {replyJsonBytes,3} | Protobuf {replyPbBytes,3}");
     Console.WriteLine($"Tong     : JSON {totalJsonBytes,3} | Protobuf {totalPbBytes,3}");
     Console.WriteLine($"Protobuf (hex): {hexBytes}");
+
+    Console.WriteLine();
+    Console.WriteLine($"Kiem tra GetSubmissionHistory cho {studentId}...");
+    var history = await client.GetSubmissionHistoryAsync(
+        new HistoryRequest { StudentId = studentId },
+        deadline: DateTime.UtcNow.AddSeconds(3));
+
+    Console.WriteLine($"Tong so ban ghi cua {history.StudentId}: {history.Records.Count}");
+    foreach (var rec in history.Records)
+    {
+        Console.WriteLine($" - Bai {rec.SubmissionId} (Mon {rec.AssignmentId}): {rec.Score} diem | luc {rec.GradedAt} | {rec.Feedback}");
+    }
+
+    try
+    {
+        await client.GetSubmissionHistoryAsync(
+            new HistoryRequest { StudentId = "   " },
+            deadline: DateTime.UtcNow.AddSeconds(3));
+    }
+    catch (RpcException ex)
+    {
+        Console.WriteLine($"Loi du kien khi student_id rong: {ex.StatusCode} - {ex.Status.Detail}");
+    }
 }
 catch (RpcException ex)
 {
     Console.WriteLine($"Loi RPC: {ex.StatusCode} - {ex.Status.Detail}");
 }
-
