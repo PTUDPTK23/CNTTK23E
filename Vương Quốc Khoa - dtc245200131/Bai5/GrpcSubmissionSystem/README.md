@@ -140,7 +140,19 @@ dotnet build GrpcSubmissionSystem.slnx
 
 ---
 
-## 5. Bảng phá thử EduSubmit gRPC (Dự đoán trước — Chạy thật — Giải thích)
+## 5. Ảnh minh chứng chạy thực tế
+
+**Cửa sổ 1 — Dịch vụ chấm nội bộ `Grading.GrpcService` (cổng `5101`, HTTP/2):**
+
+![Grading.GrpcService chạy trên cổng 5101](./anh/grading-service.png)
+
+**Cửa sổ 2 — REST API biên `Submission.GrpcApi` (cổng `5000`):**
+
+![Submission.GrpcApi chạy trên cổng 5000](./anh/submission-api.png)
+
+---
+
+## 6. Bảng phá thử EduSubmit gRPC (Dự đoán trước — Chạy thật — Giải thích)
 
 | Thao tác | Dự đoán trước khi chạy | Kết quả thật (đã chạy / đối chiếu) | Giải thích |
 |---|---|---|---|
