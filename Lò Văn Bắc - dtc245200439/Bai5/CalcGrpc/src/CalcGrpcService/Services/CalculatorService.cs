@@ -29,4 +29,44 @@ public class CalculatorService : Calculator.CalculatorBase
 
         return Task.FromResult(new CalcReply { Result = Math.Sqrt(request.Value) });
     }
+
+    public override async Task MultiplicationTable(
+        TableRequest request,
+        IServerStreamWriter<TableRow> responseStream,
+        ServerCallContext context)
+    {
+        if (request.Number < 1 || request.Number > 9)
+            throw new RpcException(new Status(StatusCode.InvalidArgument, "So phai tu 1 den 9."));
+
+        var delayMs = Math.Max(0, request.DelayMs);
+        for (var i = 1; i <= 10; i++)
+        {
+            var line = $"{request.Number} x {i} = {request.Number * i}";
+            await responseStream.WriteAsync(new TableRow
+            {
+                Step = i,
+                Line = line
+            }, context.CancellationToken);
+
+            Console.WriteLine($"[Server] da gui dong {i}: {line}");
+            await Task.Delay(delayMs, context.CancellationToken);
+        }
+    }
+
+    public override async Task Countdown(
+        CountdownRequest request,
+        IServerStreamWriter<CountdownTick> responseStream,
+        ServerCallContext context)
+    {
+        if (request.From < 0)
+            throw new RpcException(new Status(StatusCode.InvalidArgument, "Gia tri bat dau phai >= 0."));
+
+        for (var n = request.From; n >= 0; n--)
+        {
+            await responseStream.WriteAsync(new CountdownTick { Value = n }, context.CancellationToken);
+            Console.WriteLine($"[Server] Countdown: {n}");
+            if (n > 0)
+                await Task.Delay(1000, context.CancellationToken);
+        }
+    }
 }

@@ -71,3 +71,65 @@ catch (RpcException ex)
 {
     Console.WriteLine($"Sqrt(-4) -> Loi RPC: {ex.StatusCode} - {ex.Status.Detail}");
 }
+
+// 5. Server streaming: bang cuu chuong 7
+Console.WriteLine("\nServer streaming: bang cuu chuong 7");
+using (var call = client.MultiplicationTable(new TableRequest { Number = 7, DelayMs = 200 }))
+{
+    await foreach (var row in call.ResponseStream.ReadAllAsync())
+    {
+        Console.WriteLine($"  nhan dong {row.Step,2}: {row.Line}");
+    }
+}
+
+// 6. Server streaming voi deadline 700ms (cat giua chung)
+Console.WriteLine("\nServer streaming: bang cuu chuong 9 (deadline 700ms, moi dong 200ms)");
+var receivedCount = 0;
+try
+{
+    using var timedCall = client.MultiplicationTable(
+        new TableRequest { Number = 9, DelayMs = 200 },
+        deadline: DateTime.UtcNow.AddMilliseconds(700));
+    await foreach (var row in timedCall.ResponseStream.ReadAllAsync())
+    {
+        receivedCount++;
+        Console.WriteLine($"  nhan dong {row.Step,2}: {row.Line}");
+    }
+}
+catch (RpcException ex) when (ex.StatusCode == StatusCode.DeadlineExceeded)
+{
+    Console.WriteLine($"  -> Loi RPC: {ex.StatusCode} sau {receivedCount} dong");
+}
+
+// 7. Server streaming voi du lieu sai (Number = 10)
+try
+{
+    using var invalidCall = client.MultiplicationTable(new TableRequest { Number = 10, DelayMs = 100 });
+    await foreach (var row in invalidCall.ResponseStream.ReadAllAsync())
+    {
+        Console.WriteLine(row.Line);
+    }
+}
+catch (RpcException ex)
+{
+    Console.WriteLine($"MultiplicationTable(10) -> Loi RPC: {ex.StatusCode} - {ex.Status.Detail}");
+}
+
+// 8. Luyen tap Countdown(5) voi deadline 2.5s
+Console.WriteLine("\nLuyen tap Countdown(5) voi deadline 2.5s:");
+var ticks = new List<int>();
+try
+{
+    using var countdownCall = client.Countdown(
+        new CountdownRequest { From = 5 },
+        deadline: DateTime.UtcNow.AddSeconds(2.5));
+    await foreach (var tick in countdownCall.ResponseStream.ReadAllAsync())
+    {
+        ticks.Add(tick.Value);
+        Console.WriteLine($"  tick: {tick.Value}");
+    }
+}
+catch (RpcException ex) when (ex.StatusCode == StatusCode.DeadlineExceeded)
+{
+    Console.WriteLine($"  -> Loi RPC: {ex.StatusCode} (da nhan {ticks.Count} phan tu: {string.Join(", ", ticks)})");
+}
