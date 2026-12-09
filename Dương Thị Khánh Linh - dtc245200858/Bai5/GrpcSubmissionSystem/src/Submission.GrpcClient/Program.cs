@@ -1,4 +1,5 @@
-﻿using EduSubmit.Grpc;
+﻿
+using EduSubmit.Grpc;
 using Grpc.Net.Client;
 using System.Text.Json;
 
@@ -7,7 +8,7 @@ using var channel = GrpcChannel.ForAddress("http://localhost:5101");
 
 var client = new GradingService.GradingServiceClient(channel);
 
-// Tao yeu cau cham bai
+// Tao yeu cau cham bai thu nhat
 var request = new GradeSubmissionRequest
 {
     SubmissionId = 1002,
@@ -34,3 +35,26 @@ Console.WriteLine();
 Console.WriteLine("=== SO SANH KICH THUOC REQUEST ===");
 Console.WriteLine($"JSON: {jsonBytes} bytes");
 Console.WriteLine($"Protobuf: {protobufBytes} bytes");
+
+// Truy van lich su cham bai cua sinh vien
+var historyRequest = new HistoryRequest
+{
+    StudentId = "SV004"
+};
+
+var historyReply = await client.GetSubmissionHistoryAsync(historyRequest);
+
+Console.WriteLine();
+Console.WriteLine("=== LICH SU CHAM BAI ===");
+Console.WriteLine($"Ma sinh vien: {historyReply.StudentId}");
+Console.WriteLine($"So bai da cham: {historyReply.Records.Count}");
+
+foreach (var record in historyReply.Records)
+{
+    Console.WriteLine("------------------------------");
+    Console.WriteLine($"Ma bai nop: {record.SubmissionId}");
+    Console.WriteLine($"Ma bai tap: {record.AssignmentId}");
+    Console.WriteLine($"Diem: {record.Score}");
+    Console.WriteLine($"Nhan xet: {record.Feedback}");
+    Console.WriteLine($"Thoi gian cham: {record.GradedAt}");
+}
