@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="CalcGrpcClient/CalcGrpcClient.csproj" />
+  <Project Path="CalcGrpcService/CalcGrpcService.csproj" />
+</Solution>

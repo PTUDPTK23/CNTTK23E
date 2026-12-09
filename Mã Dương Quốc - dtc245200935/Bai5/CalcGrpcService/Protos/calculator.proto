@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+option csharp_namespace = "CalcGrpc";
+
+package calculator;
+
+service Calculator {
+  rpc Add (CalcRequest) returns (CalcResponse);
+  rpc StreamSqrt (SqrtRequest) returns (stream SqrtResponse);
+}
+
+message CalcRequest {
+  double num1 = 1;
+  double num2 = 2;
+}
+
+message CalcResponse {
+  double result = 1;
+}
+
+message SqrtRequest {
+  double number = 1;
+}
+
+message SqrtResponse {
+  double result = 1;
+}
