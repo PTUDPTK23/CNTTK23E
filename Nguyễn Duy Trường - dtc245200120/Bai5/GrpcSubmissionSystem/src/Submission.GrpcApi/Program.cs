@@ -1,3 +1,4 @@
+
 using EduSubmit.Grpc;
 using Grpc.Core;
 using Grpc.Net.Client;
@@ -16,14 +17,28 @@ builder.Services.AddSingleton(provider =>
 
 var app = builder.Build();
 
+// Ma bai nop tu tang
+int nextSubmissionId = 1000;
+
 app.MapGet("/", () =>
     $"Submission.GrpcApi dang chay. POST /api/submissions -> gRPC {gradingUrl}");
+
 app.MapPost("/api/submissions", async (
     SubmitAssignmentRequest request,
     GradingService.GradingServiceClient gradingClient) =>
 {
+    // Kiem tra thieu answerText
+    if (request.AnswerText is null)
+    {
+        return Results.BadRequest(new
+        {
+            message = "Thieu answerText."
+        });
+    }
+
+    // Tao bai nop voi ma tu tang
     var submission = new StoredSubmission(
-        1001,
+        Interlocked.Increment(ref nextSubmissionId),
         request.AssignmentId,
         request.StudentId,
         request.AnswerText);
@@ -56,10 +71,11 @@ app.MapPost("/api/submissions", async (
 });
 
 app.Run();
+
 record SubmitAssignmentRequest(
     int AssignmentId,
     string StudentId,
-    string AnswerText);
+    string? AnswerText);
 
 record StoredSubmission(
     int SubmissionId,
