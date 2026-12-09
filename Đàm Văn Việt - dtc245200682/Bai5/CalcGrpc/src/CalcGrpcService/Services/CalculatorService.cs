@@ -41,6 +41,26 @@ public class CalculatorService : Calculator.CalculatorBase
             Result = request.A / request.B
         });
     }
+    public override Task<CalcReply> Sqrt(SqrtRequest request, ServerCallContext context)
+    {
+        if (request.Value < 0 || !double.IsFinite(request.Value))
+            throw new RpcException(new Status(StatusCode.InvalidArgument,
+                "So am khong co can bac hai."));
+        return Task.FromResult(new CalcReply { Result = Math.Sqrt(request.Value) });
+    }
+
+    public override async Task Countdown(CountdownRequest request,
+        IServerStreamWriter<CountdownTick> responseStream, ServerCallContext context)
+    {
+        if (request.From < 0 || request.From > 60)
+            throw new RpcException(new Status(StatusCode.InvalidArgument, "From phai tu 0 den 60."));
+        for (var value = request.From; value >= 0; value--)
+        {
+            context.CancellationToken.ThrowIfCancellationRequested();
+            await responseStream.WriteAsync(new CountdownTick { Value = value });
+            if (value > 0) await Task.Delay(1000, context.CancellationToken);
+        }
+    }
     public override async Task MultiplicationTable(
     TableRequest request,
     IServerStreamWriter<TableRow> responseStream,

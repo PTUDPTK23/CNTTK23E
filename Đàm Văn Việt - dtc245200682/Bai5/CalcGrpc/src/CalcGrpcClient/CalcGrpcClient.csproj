@@ -17,6 +17,7 @@
   </ItemGroup>
 
 <ItemGroup>
+  <Protobuf Include="Protos\wire-experiments.proto" GrpcServices="None" />
   <Protobuf Include="..\CalcGrpcService\Protos\calculator.proto"
             GrpcServices="Client" />
 </ItemGroup>
