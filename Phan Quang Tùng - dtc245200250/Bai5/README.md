@@ -88,32 +88,41 @@
 
 ### 3.1. Phần 2 — Giải pháp `CalcGrpc` (Cổng `5200`)
 
-#### Bước 1–3: Build 0 lỗi & Kiểm tra mã C# sinh tự động trong `obj/` (`calcgrpc-build.png`)
-![CalcGrpc Build](anh/calcgrpc-build.png)
+#### Bước 1–3: Build giải pháp 0 lỗi & Kiểm tra mã C# sinh tự động từ `calculator.proto` (`b1-calcgrpc-build-sinh-ma.png`)
+![CalcGrpc Build & Generated Code](anh/b1-calcgrpc-build-sinh-ma.png)
+- **Cột trái:** `dotnet build CalcGrpc.slnx` đạt `Build succeeded — 0 Warning(s), 0 Error(s)`.
+- **Cột phải:** Kiểm tra thư mục `obj/` thấy rõ hai tệp `Calculator.cs` và `CalculatorGrpc.cs` do `Grpc.Tools` tự động sinh cho cả hai phía (`CalculatorBase` ở Server và `CalculatorClient` ở Client).
 
-#### Bước 4–8 & Luyện tập: Chạy hai cửa sổ `CalcGrpcService` và `CalcGrpcClient` (`calcgrpc-hai-cua-so.png`)
-![CalcGrpc Two Windows](anh/calcgrpc-hai-cua-so.png)
-- **Minh chứng đầy đủ:**
-  - 4 phép toán Unary (`Add = 30`, `Subtract = 7`, `Multiply = 56`, `Divide = 25`).
-  - 3 cơ chế chống treo: chia cho 0 $\rightarrow$ `InvalidArgument`; quá hạn $\rightarrow$ `DeadlineExceeded`; hủy token $\rightarrow$ `Cancelled`.
-  - Server streaming bảng cửu chương 7 đủ 10 dòng; luồng bảng 9 có `deadline 700 ms` (mỗi dòng `200 ms`) tự động cắt chính xác sau **4 dòng** và báo hủy sang máy chủ (`Service method 'MultiplicationTable' canceled`).
-  - Luyện tập **Bài A (`Sqrt`)** và **Bài B (`Countdown(5)` với deadline `2,5 s`)** nhận đúng 3 phần tử (`5, 4, 3`) trước khi dừng bởi `DeadlineExceeded`.
+#### Bước 4–7: Chạy hai cửa sổ — 4 phép Unary & 3 cơ chế chống treo (`b2-calcgrpc-unary-chongtreo.png`)
+![CalcGrpc Unary and Anti-hang](anh/b2-calcgrpc-unary-chongtreo.png)
+- **Cột trái (`CalcGrpcService :5200`):** Máy chủ lắng nghe HTTP/2 tại `http://localhost:5200` và ghi nhận ngoại lệ nghiệp vụ `InvalidArgument` khi máy khách chia cho 0.
+- **Cột phải (`CalcGrpcClient`):** Gọi thành công 4 phép toán Unary (`30`, `7`, `56`, `25`) và bắt trọn vẹn 3 cơ chế chống treo: `InvalidArgument`, `DeadlineExceeded`, `Cancelled`.
+
+#### Bước 8 & Luyện tập: Server Streaming bảng cửu chương, cắt luồng theo Deadline + `Sqrt` & `Countdown` (`b3-calcgrpc-streaming-luyentap.png`)
+![CalcGrpc Server Streaming and Practice](anh/b3-calcgrpc-streaming-luyentap.png)
+- **Minh chứng hai đầu song song:** Máy chủ gửi từng dòng bảng cửu chương 7 (`1..10`); với luồng bảng 9 đặt `deadline 700 ms` (mỗi dòng `200 ms`), luồng tự động cắt chính xác sau **4 dòng** và lan truyền hủy sang máy chủ (`Service method 'MultiplicationTable' canceled`). Hoàn thành cả bài luyện tập **`Sqrt(16) = 4`**, **`Sqrt(-4) -> InvalidArgument`** và **`Countdown(5)` (deadline `2,5 s`)** dừng sau **3 phần tử (`5, 4, 3`)**.
+
+#### Phá thử `CalcGrpc`: Gọi HTTP/1.1 vào cổng HTTP/2 (`400`) & Tắt máy chủ (`Unavailable`) (`b4-calcgrpc-phathu.png`)
+![CalcGrpc Break Tests](anh/b4-calcgrpc-phathu.png)
 
 ---
 
 ### 3.2. Phần 3 — Giải pháp `GrpcSubmissionSystem` (EduSubmit gRPC: Cổng `5000` & `5101`)
 
-#### Build giải pháp 3 project 0 lỗi (`edusubmit-build.png`)
-![EduSubmit Build](anh/edusubmit-build.png)
+#### Bước E1–E2: Build giải pháp 3 project & Kiểm tra mã sinh `Server`/`Client` từ `grading.proto` (`e1-edusubmit-build-sinh-ma.png`)
+![EduSubmit Build and Generated Code](anh/e1-edusubmit-build-sinh-ma.png)
 
-#### Chạy 3 cửa sổ: REST `:5000` $\rightarrow$ gRPC `:5101` (`edusubmit-ba-cua-so.png`)
-![EduSubmit Three Windows](anh/edusubmit-ba-cua-so.png)
+#### Bước E3–E6: Chạy thật 3 cửa sổ (`Grading :5101` | `GrpcApi :5000` | `PowerShell REST`) (`e2-edusubmit-ba-cua-so.png`)
+![EduSubmit Three Windows](anh/e2-edusubmit-ba-cua-so.png)
+- **Cột 1 (`Grading.GrpcService :5101`):** Lắng nghe gRPC nội bộ và in trực tiếp `[Grading] cham bai 1001 cua SV001: 8 diem`, `1002: 3 diem`, `1003: 10 diem`.
+- **Cột 2 (`Submission.GrpcApi :5000`):** Đóng vai trò cổng biên nhận JSON và gọi gRPC qua `GrpcChannel` Singleton.
+- **Cột 3 (`PowerShell`):** Gửi yêu cầu bằng `Invoke-RestMethod`, nhận kết quả chấm có `grader = Grading.GrpcService`.
 
-#### Chạy `Submission.GrpcClient`: Đo JSON/Protobuf + BT1 + BT2 + BT3 (`edusubmit-grpcclient-bt1-bt2-bt3.png`)
-![EduSubmit GrpcClient BT1 BT2 BT3](anh/edusubmit-grpcclient-bt1-bt2-bt3.png)
+#### Bước E7 & BT1, BT2, BT3: Gọi gRPC trực tiếp, đo JSON vs Protobuf (`134 vs 79 B`), Streaming, Lịch sử & Socket 100 lần (`e3-edusubmit-grpcclient-bt1-bt2-bt3.png`)
+![EduSubmit GrpcClient BT1 BT2 BT3](anh/e3-edusubmit-grpcclient-bt1-bt2-bt3.png)
 
-#### Kiểm thử 10 ca `requests.http` & Phá thử 503 / HTTP2 (`edusubmit-http-phathu.png`)
-![EduSubmit HTTP and Break Tests](anh/edusubmit-http-phathu.png)
+#### Bước E8 — Kiểm thử REST & Phá thử: Sửa lỗi thiếu `answerText`, chặn HTTP/1.1 ở `:5101` & Tắt dịch vụ chấm trả `503` (`e4-edusubmit-phathu-503.png`)
+![EduSubmit HTTP and 503 Break Tests](anh/e4-edusubmit-phathu-503.png)
 
 ---
 
