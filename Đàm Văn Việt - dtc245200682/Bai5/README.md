@@ -275,3 +275,43 @@ PDF có nhắc `KiemThu/KichBanTest.cs`, nhưng tệp đó không có trong bộ
 Lịch sử nằm trong RAM, mất khi dịch vụ chấm khởi động lại. Mã lượt nộp của API tăng trong một tiến trình và bắt đầu lại khi API khởi động; chưa phải bộ sinh ID dùng chung cho nhiều máy. Dịch vụ chưa có cơ sở dữ liệu, xác thực hay bộ chấm thật. Nếu dùng thực tế cần lưu dữ liệu bền vững, quản lý ID và quyền truy cập trước khi mở ra ngoài.
 
 Điều em rút ra rõ nhất là cùng trả được HTTP 200 chưa đủ để kết luận hệ thống chạy đúng. Phải nhìn được log dịch vụ chấm, đối chiếu dữ liệu lịch sử và thử khi dịch vụ bên trong hỏng. Tương tự, Protobuf nhỏ hơn trong phép đo nội dung nhưng không tự đảm bảo lời gọi nhanh hơn REST trên localhost.
+
+## 11. Ảnh minh chứng chạy trực tiếp
+
+Ảnh chụp trên máy ngày 09/12/2026 nằm trong thư mục [anh/](anh/). Các ảnh đầu ghi lại CalcGrpc ở chặng ban đầu; ảnh 12–17 bổ sung các luồng của bản hoàn thiện. Log kiểm thử tự động ở mục 4 vẫn giữ nguyên kết quả của lượt chạy trước.
+
+| Ảnh | Nội dung |
+|---|---|
+| [01](anh/01-client-phep-tinh-va-xu-ly-loi.png) | CalcGrpc: bốn phép tính, chia cho 0, deadline và hủy |
+| [02](anh/02-client-streaming-va-deadline.png) | Bảng cửu chương đủ 10 dòng; deadline ngắt luồng |
+| [03](anh/03-build-va-chay-server-client.png) | Build thành công, máy chủ cổng 5200 và kết quả client |
+| [04](anh/04-server-loi-chia-cho-0.png) | Máy chủ báo InvalidArgument khi chia cho 0 |
+| [05](anh/05-server-log-streaming.png) | Log máy chủ gửi từng dòng streaming |
+| [06](anh/06-edusubmit-nop-bai-va-cham-diem.png) | EduSubmit: REST trả 8 điểm, đúng tên dịch vụ và log chấm bài |
+| [07](anh/07-edusubmit-client-22-checks-va-benchmark.png) | Client EduSubmit đạt 22 kiểm tra và benchmark 100 lượt mỗi giao thức |
+| [08](anh/08-edusubmit-lich-su-bt1.png) | BT1: đọc lịch sử SV001 qua REST |
+| [09](anh/09-rest-thanh-cong-r01-r03.png) | R01–R03: HTTP 200, câu trả lời mẫu 8 điểm, câu ngắn 3 điểm |
+| [10](anh/10-rest-loi-400-r04-r05.png) | R04–R05: thiếu answerText và JSON hỏng đều trả 400 |
+| [11](anh/11-rest-503-tat-dich-vu-cham.png) | R06: tắt dịch vụ chấm, API còn chạy và trả 503 DeadlineExceeded |
+| [12](anh/12-edusubmit-grpc-truc-tiep-va-bt1.png) | Gọi gRPC trực tiếp, ngưỡng điểm, dữ liệu sai và lịch sử BT1 |
+| [13](anh/13-edusubmit-streaming-bt2.png) | BT2 chỉ nhận hai bài đúng sinh viên; lịch sử khớp thông báo |
+| [14](anh/14-edusubmit-tong-ket-22-checks.png) | Lượt chạy lại EduSubmit: 22 kiểm tra đạt và số đo REST/gRPC |
+| [15](anh/15-calc-countdown-va-huy.png) | Countdown nhận 5, 4, 3 rồi hết hạn; hủy trả Cancelled |
+| [16](anh/16-calc-sqrt-va-loi.png) | Sqrt(16) = 4, Sqrt(-4) trả InvalidArgument |
+| [17](anh/17-calc-tong-ket-21-checks.png) | CalcGrpc đạt 21 kiểm tra, gồm thí nghiệm số trường Protobuf |
+
+Hai log của lần thao tác trực tiếp: [REST và lịch sử](evidence/manual-http-rest-20261209-110551.txt), [tắt dịch vụ chấm](evidence/manual-http-503-20261209-110721.txt). Đã đối chiếu nội dung phản hồi: điểm 8/3, lịch sử đúng SV001, HTTP 400 và 503. Các dòng PASS trong script dưới chỉ kiểm tra mã HTTP.
+
+Để lấy lại minh chứng HTTP bằng PowerShell, giữ dịch vụ chấm và API chạy rồi thực hiện tại thư mục Bai5:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\capture-http-evidence.ps1
+```
+
+Sau đó dừng riêng dịch vụ chấm bằng Ctrl+C, giữ API chạy và thử ca lỗi:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\capture-http-evidence.ps1 -GradingDown
+```
+
+Script lưu log có thời gian trong evidence/. Bật lại dịch vụ chấm sau ca 503. requests.http vẫn là bộ ca REST dùng để nộp và thử từng yêu cầu.
