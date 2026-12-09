@@ -56,6 +56,49 @@ try
     {
         Console.WriteLine($"Add bi huy -> Loi RPC: {ex.StatusCode}");
     }
+
+    Console.WriteLine("Server streaming: bang cuu chuong 7");
+    using (var tableCall = client.MultiplicationTable(
+        new TableRequest { Number = 7, DelayMs = 200 }))
+    {
+        await foreach (var row in tableCall.ResponseStream.ReadAllAsync())
+        {
+            Console.WriteLine($"nhan dong {row.Step,2}: {row.Line}");
+        }
+    }
+
+    var deadlineRows = 0;
+    Console.WriteLine("Luong co deadline 700 ms, moi dong 200 ms");
+
+    try
+    {
+        using var deadlineCall = client.MultiplicationTable(
+            new TableRequest { Number = 9, DelayMs = 200 },
+            deadline: DateTime.UtcNow.AddMilliseconds(700));
+
+        await foreach (var row in deadlineCall.ResponseStream.ReadAllAsync())
+        {
+            deadlineRows++;
+            Console.WriteLine($"nhan dong {row.Step,2}: {row.Line}");
+        }
+    }
+    catch (RpcException ex) when (ex.StatusCode == StatusCode.DeadlineExceeded)
+    {
+        Console.WriteLine($"-> Loi RPC: {ex.StatusCode} sau {deadlineRows} dong");
+    }
+
+    try
+    {
+        using var invalidTableCall = client.MultiplicationTable(
+            new TableRequest { Number = 10, DelayMs = 0 });
+        await foreach (var _ in invalidTableCall.ResponseStream.ReadAllAsync())
+        {
+        }
+    }
+    catch (RpcException ex) when (ex.StatusCode == StatusCode.InvalidArgument)
+    {
+        Console.WriteLine($"Bang 10 -> Loi RPC: {ex.StatusCode} - {ex.Status.Detail}");
+    }
 }
 catch (RpcException ex) when (ex.StatusCode == StatusCode.Unavailable)
 {
