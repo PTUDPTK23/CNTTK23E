@@ -29,6 +29,13 @@ app.MapPost("/api/submissions", async (
     SubmissionRequest request,
     GradingService.GradingServiceClient gradingClient) =>
 {
+    if (string.IsNullOrWhiteSpace(request.AnswerText))
+    {
+        return Results.BadRequest(new
+        {
+            message = "AnswerText khong duoc de trong."
+        });
+    }
     var grpcRequest = new GradeSubmissionRequest
     {
         SubmissionId = 1001,
