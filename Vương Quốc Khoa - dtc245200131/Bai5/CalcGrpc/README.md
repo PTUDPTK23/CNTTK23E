@@ -48,6 +48,18 @@ dotnet run --project src/CalcGrpcClient -- http://localhost:5200
 
 ## 3. Kết quả chạy thực tế (2 cửa sổ)
 
+### Ảnh minh chứng 2 cửa sổ chạy thật (Slide 40)
+
+**Cửa sổ 1 — Máy chủ `CalcGrpcService` (cổng `5200`):**
+
+![CalcGrpcService chạy trên cổng 5200](./anh/calcgrpc-server.jpg)
+
+**Cửa sổ 2 — Máy khách `CalcGrpcClient`:**
+
+![CalcGrpcClient chạy Unary, lỗi, deadline, hủy và Server Streaming](./anh/calcgrpc-client.jpg)
+
+### Chi tiết đầu ra hai cửa sổ
+
 ### Cửa sổ 2 — Máy khách (`CalcGrpcClient`)
 ```text
 Da ket noi den CalcGrpcService tai http://localhost:5200.
