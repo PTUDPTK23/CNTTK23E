@@ -12,4 +12,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
   </ItemGroup>
+  <ItemGroup>
+    <Protobuf Include="..\Grading.GrpcService\Protos\grading.proto" GrpcServices="Client" />
+  </ItemGroup>
 </Project>
