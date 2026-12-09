@@ -2,6 +2,8 @@ using CalcGrpcService.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole();
 builder.Services.AddGrpc();
 
 var app = builder.Build();

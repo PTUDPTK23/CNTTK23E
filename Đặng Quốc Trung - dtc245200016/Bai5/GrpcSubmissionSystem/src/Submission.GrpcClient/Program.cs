@@ -15,7 +15,7 @@ var request = new GradeSubmissionRequest
 {
     SubmissionId = 2001,
     AssignmentId = 1,
-    StudentId = "SV001",
+    StudentId = "MEASR",
     AnswerText = answer
 };
 
@@ -61,6 +61,54 @@ try
     Console.WriteLine($"Ty le Protobuf/JSON: {(double)totalProtobufBytes / totalJsonBytes:P1}");
     Console.WriteLine($"Protobuf request payload (hex): {Convert.ToHexString(request.ToByteArray())}");
     Console.WriteLine("Ghi chu: so Protobuf tren gom 5 byte khung gRPC, chua gom header HTTP/2/TCP.");
+
+    Console.WriteLine();
+    Console.WriteLine("BT1 - GetSubmissionHistory:");
+
+    await grading.GradeSubmissionAsync(new GradeSubmissionRequest
+    {
+        SubmissionId = 3001,
+        AssignmentId = 1,
+        StudentId = "SV001",
+        AnswerText = "Cau tra loi thu nhat cua sinh vien SV001."
+    });
+    await grading.GradeSubmissionAsync(new GradeSubmissionRequest
+    {
+        SubmissionId = 3002,
+        AssignmentId = 2,
+        StudentId = "SV001",
+        AnswerText = new string('x', 80)
+    });
+    await grading.GradeSubmissionAsync(new GradeSubmissionRequest
+    {
+        SubmissionId = 3003,
+        AssignmentId = 1,
+        StudentId = "SV002",
+        AnswerText = "ok"
+    });
+
+    foreach (var studentId in new[] { "SV001", "SV002", "SV999" })
+    {
+        var history = await grading.GetSubmissionHistoryAsync(
+            new HistoryRequest { StudentId = studentId });
+        Console.WriteLine($"{studentId}: {history.Records.Count} ban ghi");
+
+        foreach (var record in history.Records)
+        {
+            Console.WriteLine(
+                $"  bai {record.SubmissionId}, assignment {record.AssignmentId}: " +
+                $"{record.Score} diem luc {record.GradedAt}");
+        }
+    }
+
+    try
+    {
+        await grading.GetSubmissionHistoryAsync(new HistoryRequest { StudentId = "" });
+    }
+    catch (RpcException ex) when (ex.StatusCode == StatusCode.InvalidArgument)
+    {
+        Console.WriteLine($"student_id rong -> Loi RPC: {ex.StatusCode} - {ex.Status.Detail}");
+    }
 }
 catch (RpcException ex)
 {
