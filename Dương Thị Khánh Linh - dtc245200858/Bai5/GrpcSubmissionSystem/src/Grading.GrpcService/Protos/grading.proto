@@ -11,6 +11,7 @@ service GradingService {
 
   rpc GetSubmissionHistory (HistoryRequest)
       returns (HistoryReply);
+  rpc WatchSubmissions (WatchRequest) returns (stream GradeRecord);
 }
 
 message GradeSubmissionRequest {
@@ -43,4 +44,7 @@ message GradeRecord {
   int32 score = 4;
   string feedback = 5;
   string graded_at = 6;
+}
+message WatchRequest {
+  string student_id = 1;
 }

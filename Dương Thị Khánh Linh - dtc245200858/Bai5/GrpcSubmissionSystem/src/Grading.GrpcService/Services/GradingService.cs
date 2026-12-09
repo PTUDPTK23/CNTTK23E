@@ -2,11 +2,15 @@
 using System.Collections.Concurrent;
 using EduSubmit.Grpc;
 using Grpc.Core;
+using System.Threading.Channels;
 
 namespace Grading.GrpcService.Services;
 
 public class GradingService : EduSubmit.Grpc.GradingService.GradingServiceBase
 {
+    private static readonly ConcurrentDictionary<string,
+    ConcurrentDictionary<Guid, Channel<GradeRecord>>> Subscribers = new();
+
     // Luu lich su cham bai theo ma sinh vien
     private static readonly ConcurrentDictionary<string, ConcurrentQueue<GradeRecord>> History = new();
 
@@ -48,6 +52,13 @@ public class GradingService : EduSubmit.Grpc.GradingService.GradingServiceBase
             _ => new ConcurrentQueue<GradeRecord>());
 
         studentHistory.Enqueue(record);
+        if (Subscribers.TryGetValue(request.StudentId, out var studentSubscribers))
+{
+    foreach (var subscriber in studentSubscribers.Values)
+    {
+        subscriber.Writer.TryWrite(record);
+    }
+}
 
         return Task.FromResult(new GradeSubmissionReply
         {
@@ -78,4 +89,44 @@ public class GradingService : EduSubmit.Grpc.GradingService.GradingServiceBase
 
         return Task.FromResult(reply);
     }
+    public override async Task WatchSubmissions(
+    WatchRequest request,
+    IServerStreamWriter<GradeRecord> responseStream,
+    ServerCallContext context)
+{
+    if (string.IsNullOrWhiteSpace(request.StudentId))
+    {
+        throw new RpcException(
+            new Status(StatusCode.InvalidArgument, "Thieu student_id."));
+    }
+
+    var channel = Channel.CreateUnbounded<GradeRecord>();
+    var subscriptionId = Guid.NewGuid();
+
+    var studentSubscribers = Subscribers.GetOrAdd(
+        request.StudentId,
+        _ => new ConcurrentDictionary<Guid, Channel<GradeRecord>>());
+
+    studentSubscribers[subscriptionId] = channel;
+
+    Console.WriteLine($"[Grading] Bat dau theo doi: {request.StudentId}");
+
+    try
+    {
+        await foreach (var record in channel.Reader.ReadAllAsync(
+            context.CancellationToken))
+        {
+            await responseStream.WriteAsync(record);
+        }
+    }
+    catch (OperationCanceledException)
+    {
+        // Client da huy theo doi.
+    }
+    finally
+    {
+        studentSubscribers.TryRemove(subscriptionId, out _);
+        Console.WriteLine($"[Grading] Ket thuc theo doi: {request.StudentId}");
+    }
+}
 }
