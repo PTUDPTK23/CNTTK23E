@@ -40,6 +40,30 @@ app.MapPost("/api/submissions", async (SubmitAssignmentRequest request,
                 ex.StatusCode == StatusCode.Cancelled && cancellationToken.IsCancellationRequested ? 499 : 503);
     }
 });
+app.MapGet("/api/submissions/history/{studentId}", async (string studentId,
+    GradingService.GradingServiceClient grading, CancellationToken cancellationToken) =>
+{
+    try
+    {
+        var reply = await grading.GetSubmissionHistoryAsync(new HistoryRequest { StudentId = studentId },
+            deadline: DateTime.UtcNow.AddSeconds(3), cancellationToken: cancellationToken);
+        return Results.Ok(new
+        {
+            reply.StudentId,
+            records = reply.Records.Select(r => new
+            {
+                r.SubmissionId, r.AssignmentId, r.StudentId, r.Score, r.Feedback, r.GradedAt
+            })
+        });
+    }
+    catch (RpcException ex)
+    {
+        return Results.Problem(title: "Khong doc duoc lich su cham bai",
+            detail: $"gRPC {ex.StatusCode}: {ex.Status.Detail}",
+            statusCode: ex.StatusCode == StatusCode.InvalidArgument ? 400 :
+                ex.StatusCode == StatusCode.Cancelled && cancellationToken.IsCancellationRequested ? 499 : 503);
+    }
+});
 app.Run();
 
 record SubmitAssignmentRequest(int AssignmentId, string? StudentId, string? AnswerText);

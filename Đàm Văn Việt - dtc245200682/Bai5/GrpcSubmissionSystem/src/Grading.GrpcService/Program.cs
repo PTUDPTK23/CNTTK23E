@@ -4,6 +4,7 @@ using Grpc.Core;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddGrpc();
+builder.Services.AddSingleton<GradeStore>();
 var app = builder.Build();
 app.MapGrpcService<Grading.GrpcService.Services.GradingService>();
 app.MapGet("/", () => "Grading.GrpcService dang chay. gRPC :5101, REST benchmark :5102.");
