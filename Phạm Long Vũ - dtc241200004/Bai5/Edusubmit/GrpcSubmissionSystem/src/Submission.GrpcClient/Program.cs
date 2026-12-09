@@ -1,6 +1,7 @@
-﻿using System.Text;
+using System.Text;
 using System.Text.Json;
 using EduSubmit.Grpc;
+using Grpc.Core;
 using Grpc.Net.Client;
 
 var gradingUrl = args.Length > 0 ? args[0] : "http://localhost:5101";
@@ -43,3 +44,21 @@ Console.WriteLine("\nSo kich thuoc noi dung goi tin:");
 Console.WriteLine($"Yeu cau : JSON {jsReq,3} B | Protobuf {pbReq,3} B");
 Console.WriteLine($"Phan hoi: JSON {jsReply,3} B | Protobuf {pbReply,3} B");
 Console.WriteLine($"Tong    : JSON {jsReq + jsReply,3} B | Protobuf {pbReq + pbReply,3} B");
+
+// BT1: Goi GetSubmissionHistory cho SV001
+Console.WriteLine("\nBT1 - Lich su cham bai cua SV001:");
+var history = await grading.GetSubmissionHistoryAsync(new HistoryRequest { StudentId = "SV001" });
+foreach (var rec in history.Records)
+{
+    Console.WriteLine($"- Bai {rec.SubmissionId} (BT {rec.AssignmentId}): {rec.Score} diem luc {rec.GradedAt}");
+}
+
+// BT1: Thu student_id rong -> InvalidArgument
+try
+{
+    await grading.GetSubmissionHistoryAsync(new HistoryRequest { StudentId = "" });
+}
+catch (RpcException ex) when (ex.StatusCode == StatusCode.InvalidArgument)
+{
+    Console.WriteLine($"BT1 (student_id rong) -> Loi RPC: {ex.StatusCode} - {ex.Status.Detail}");
+}
