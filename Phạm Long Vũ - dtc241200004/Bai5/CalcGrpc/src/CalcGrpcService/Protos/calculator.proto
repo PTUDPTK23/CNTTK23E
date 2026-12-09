@@ -7,7 +7,7 @@ service Calculator {
     rpc Multiply (CalcRequest) returns (CalcReply);
     rpc Divide (CalcRequest) returns (CalcReply);
     rpc MultiplicationTable (TableRequest)
-        returns (stream TableRow);   // [Them]
+        returns (stream TableRow);
                     }
 message CalcRequest { double a = 1; double b = 2; }
 message CalcReply   { double result = 1; }

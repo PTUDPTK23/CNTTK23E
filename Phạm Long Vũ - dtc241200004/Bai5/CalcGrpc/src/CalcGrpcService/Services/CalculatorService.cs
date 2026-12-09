@@ -1,5 +1,7 @@
 using CalcGrpc;
 using Grpc.Core;
+
+namespace CalcGrpcService.Services;
 public class CalculatorService : Calculator.CalculatorBase
 {
 public override Task<CalcReply> Add(
