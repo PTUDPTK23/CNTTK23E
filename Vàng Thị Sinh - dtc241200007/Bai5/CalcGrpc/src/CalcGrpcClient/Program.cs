@@ -18,3 +18,4 @@ Console.WriteLine($"Add(10, 20) = {addReply.Result}");
 
 var mulReply = await client.MultiplyAsync(new CalcRequest { A = 7, B = 8 });
 Console.WriteLine($"Multiply(7, 8) = {mulReply.Result}");
+
