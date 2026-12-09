@@ -13,6 +13,9 @@ try
     var addReply = await client.AddAsync(new CalcRequest { A = 10, B = 20 });
     Console.WriteLine($"Add(10, 20) = {addReply.Result}");
 
+    var subtractReply = await client.SubtractAsync(new CalcRequest { A = 10, B = 3 });
+    Console.WriteLine($"Subtract(10, 3) = {subtractReply.Result}");
+
     var mulReply = await client.MultiplyAsync(new CalcRequest { A = 7, B = 8 });
     Console.WriteLine($"Multiply(7, 8) = {mulReply.Result}");
 
