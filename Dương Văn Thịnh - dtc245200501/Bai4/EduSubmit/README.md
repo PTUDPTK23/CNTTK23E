@@ -1,51 +1,41 @@
-# EduSubmit
+﻿# EduSubmit gRPC assignment
 
-Project thực hành xây bộ thực thi GraphQL tối giản cho bài tập và lượt nộp, kèm REST để so sánh kích thước phản hồi.
+This solution follows the EduSubmit exercise in the gRPC lecture. It contains:
 
-## 8 bước hoàn thành
+- `Grading.GrpcService`: unary grading, unary history lookup, and server streaming of new grading records.
+- `Submission.GrpcApi`: REST `POST /api/submissions`, which calls the grading service with a three-second deadline and publishes a durable grading event to RabbitMQ; if the broker is unavailable, it sends the notification through the API process so local grading still succeeds. It also hosts gRPC notification send/watch methods. Sample REST calls are in `src/Submission.GrpcApi/requests.http`.
+- `Submission.GrpcClient`: console commands for submission, history, streaming, notifications, and a REST/gRPC timing comparison (100 calls by default).
+- `RabbitMQWorker`: consumes grading events and sends gRPC notifications to the API.
 
-1. Tạo solution có project ASP.NET Core API và console client.
-2. Khai báo `Assignment` và `Submission`, nạp dữ liệu mẫu.
-3. Tạo `POST /graphql` và REST `GET /api/assignments`.
-4. Viết `SimpleGraphqlExecutor` và parser cho selection set, alias, đối số.
-5. Tạo kết quả theo các trường đã chọn; resolver tính `submissionCount` từ `Submissions`.
-6. Kiểm tra trường/đối số, cú pháp và trả mảng `errors` đúng khi query sai.
-7. Client gửi 2 query hợp lệ, 1 query lỗi; có chế độ đo byte REST/GraphQL.
-8. Thêm `requests.http`, bảng 8 ca thử, README và hướng dẫn chạy.
+## Run
 
-## Chạy
-
-Terminal 1:
+Open terminals from this directory:
 
 ```powershell
-cd Bai4/EduSubmit
-dotnet build EduSubmit.sln
-dotnet run --project src/Submission.GraphqlApi --urls http://localhost:5000
+dotnet run --project src/Grading.GrpcService
+dotnet run --project src/Submission.GrpcApi
+dotnet run --project src/Submission.GrpcClient -- submit
 ```
 
-Terminal 2 gửi đủ ba truy vấn trong ảnh (hai hợp lệ, một lỗi):
+Start RabbitMQ and its notification worker as well:
 
 ```powershell
-cd Bai4/EduSubmit
-dotnet run --project src/Submission.GraphqlClient
+docker compose up -d
+dotnet run --project src/RabbitMQWorker
 ```
 
-So sánh byte của danh sách REST với truy vấn GraphQL gọn:
+The grading gRPC service uses `http://localhost:5101`. The submission API exposes REST over HTTP/1.1 at `http://localhost:5000` and gRPC notifications over HTTP/2 cleartext at `http://localhost:5002`. The included `requests.http` file calls the REST endpoint on port 5000.
+
+Other client examples:
 
 ```powershell
-cd Bai4/EduSubmit
-dotnet run --project src/Submission.GraphqlClient -- http://localhost:5000/graphql compare
+dotnet run --project src/Submission.GrpcClient -- history SV001
+dotnet run --project src/Submission.GrpcClient -- watch SV001
+dotnet run --project src/Submission.GrpcClient -- notify SV001 "Bai nop da duoc cham"
+dotnet run --project src/Submission.GrpcClient -- watch-notifications SV001
+dotnet run --project src/Submission.GrpcClient -- benchmark 100
 ```
 
-Các truy vấn HTTP và tám ca phá thử nằm trong [requests.http](requests.http) và [BreakIt.md](BreakIt.md).
+Grading history and active streams are held in memory, so restarting the grading service clears them. RabbitMQ uses the durable `edusubmit.graded` queue; the worker acknowledges messages only after the notification API accepts them. If RabbitMQ is offline, the API falls back to in-process notifications; start RabbitMQ and the worker for the queue-based path.
 
-## API và trường hỗ trợ
 
-- `GET /api/assignments`: REST trả đầy đủ dữ liệu bài tập và lượt nộp.
-- `POST /graphql`: GraphQL nhận `{ "query": "..." }`.
-- `assignments(isOpen)` với `id`, `title`, `description`, `dueDate`, `isOpen`, `submissionCount`, `submissions`.
-- `submissions(status)` với `studentCode`, `status`.
-- Bí danh trường được hỗ trợ; `submissionCount` được tính từ danh sách `Submissions`.
-- Cú pháp, trường hoặc đối số không được hỗ trợ trả HTTP 400 với mảng `errors`.
-
-Dữ liệu hiện là mẫu trong bộ nhớ. Executor triển khai đúng phần cú pháp dùng trong bài thực hành, không phải máy chủ GraphQL đầy đủ.
