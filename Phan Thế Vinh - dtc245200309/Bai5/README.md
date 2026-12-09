@@ -98,7 +98,7 @@ dotnet run --project src/Submission.GrpcClient
 
 ### 3. Ảnh minh chứng
 - Kết quả chạy `CalcGrpc`:
-  ![CalcGrpc](images/calc-grpc.png)
+  ![CalcGrpc](image/calc-grpc.png)
 - Kết quả chạy `GrpcSubmissionSystem` (`EduSubmit` gRPC & REST):
-  ![EduSubmit gRPC](images/edusubmit-grpc.png)
+  ![EduSubmit gRPC](image/edusubmit-grpc.png)
 
