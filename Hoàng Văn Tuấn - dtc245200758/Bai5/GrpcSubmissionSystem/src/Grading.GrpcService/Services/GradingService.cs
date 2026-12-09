@@ -16,6 +16,16 @@ public sealed class GradingService : EduSubmit.Grpc.GradingService.GradingServic
         GradeSubmissionRequest request,
         ServerCallContext context)
     {
+        if (request.SubmissionId <= 0 || request.AssignmentId <= 0)
+            throw new RpcException(new Status(
+                StatusCode.InvalidArgument,
+                "submission_id va assignment_id phai lon hon 0."));
+
+        if (string.IsNullOrWhiteSpace(request.StudentId))
+            throw new RpcException(new Status(
+                StatusCode.InvalidArgument,
+                "Thieu student_id."));
+
         var normalizedAnswer = request.AnswerText?.Trim() ?? string.Empty;
         var score = normalizedAnswer.Length switch
         {
@@ -35,7 +45,7 @@ public sealed class GradingService : EduSubmit.Grpc.GradingService.GradingServic
             StudentId = request.StudentId,
             Score = score,
             Feedback = feedback,
-            GradedAt = DateTime.Now.ToString("s")
+            GradedAt = DateTimeOffset.UtcNow.ToString("O")
         };
         store.Add(record);
 

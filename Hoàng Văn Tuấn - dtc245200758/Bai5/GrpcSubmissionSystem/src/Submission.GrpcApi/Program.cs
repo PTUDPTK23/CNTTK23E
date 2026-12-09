@@ -20,11 +20,27 @@ app.MapPost("/api/submissions", async (
     GradingService.GradingServiceClient gradingClient,
     CancellationToken cancellationToken) =>
 {
+    if (request.AssignmentId <= 0)
+    {
+        return Results.Problem(
+            title: "Du lieu bai nop khong hop le",
+            detail: "assignmentId phai lon hon 0.",
+            statusCode: StatusCodes.Status400BadRequest);
+    }
+
+    if (string.IsNullOrWhiteSpace(request.StudentId))
+    {
+        return Results.Problem(
+            title: "Du lieu bai nop khong hop le",
+            detail: "studentId khong duoc de trong.",
+            statusCode: StatusCodes.Status400BadRequest);
+    }
+
     var submissionId = Interlocked.Increment(ref nextSubmissionId) - 1;
     var submission = new StoredSubmission(
         submissionId,
         request.AssignmentId,
-        request.StudentId ?? string.Empty,
+        request.StudentId,
         request.AnswerText ?? string.Empty);
 
     try
@@ -51,7 +67,7 @@ app.MapPost("/api/submissions", async (
         return Results.Problem(
             title: "Dich vu cham bai khong phan hoi",
             detail: $"gRPC {ex.StatusCode}: {ex.Status.Detail}",
-            statusCode: StatusCodes.Status503ServiceUnavailable);
+            statusCode: MapGrpcStatus(ex.StatusCode));
     }
 });
 
@@ -86,16 +102,19 @@ app.MapGet("/api/submissions/history/{studentId}", async (
         return Results.Problem(
             title: "Khong lay duoc lich su bai nop",
             detail: $"gRPC {ex.StatusCode}: {ex.Status.Detail}",
-            statusCode: ex.StatusCode switch
-            {
-                StatusCode.InvalidArgument => StatusCodes.Status400BadRequest,
-                StatusCode.Unavailable => StatusCodes.Status503ServiceUnavailable,
-                _ => StatusCodes.Status502BadGateway
-            });
+            statusCode: MapGrpcStatus(ex.StatusCode));
     }
 });
 
 app.Run();
+
+static int MapGrpcStatus(StatusCode statusCode) => statusCode switch
+{
+    StatusCode.InvalidArgument => StatusCodes.Status400BadRequest,
+    StatusCode.Unavailable or StatusCode.DeadlineExceeded =>
+        StatusCodes.Status503ServiceUnavailable,
+    _ => StatusCodes.Status502BadGateway
+};
 
 /// <summary>Payload nộp bài.</summary>
 public sealed record SubmitAssignmentRequest(

@@ -32,6 +32,26 @@ Content-Type: application/json
   "studentId": "SV001"
 }
 
+### Assignment ID khong hop le (mong doi 400)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 0,
+  "studentId": "SV001",
+  "answerText": "test"
+}
+
+### Student ID rong (mong doi 400)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": " ",
+  "answerText": "test"
+}
+
 ### JSON hong
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
@@ -45,3 +65,17 @@ POST {{baseUrl}}/api/submissions
 
 ### Lay lich su
 GET {{baseUrl}}/api/submissions/history/SV001
+
+### Khong co lich su cho student ID
+GET {{baseUrl}}/api/submissions/history/%20
+
+### Dich vu cham dang tat (mong doi 503)
+# Dung Grading.GrpcService truoc khi gui request nay.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "test"
+}
