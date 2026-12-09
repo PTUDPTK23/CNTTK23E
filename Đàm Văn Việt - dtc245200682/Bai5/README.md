@@ -1,225 +1,275 @@
-# Bài 5 — Giao tiếp giữa các dịch vụ với gRPC
+# Bài 5 – Giao tiếp giữa các dịch vụ với gRPC
 
-## Thông tin sinh viên
+**Đàm Văn Việt – dtc245200682**  
+Email: dtc245200682@ictu.edu.vn · GitHub: Viet0810  
+Môn: Phát triển ứng dụng phân tán · Giảng viên: TS. Dương Thu Mây  
+Ngày thực hành và kiểm chứng: **09/12/2026**
 
-| Nội dung | Thông tin |
-|---|---|
-| Họ và tên | Đàm Văn Việt |
-| MSSV | dtc245200682 |
-| Email | dtc245200682@ictu.edu.vn |
-| GitHub | Viet0810 |
-| Môn học | Phát triển ứng dụng phân tán |
-| Giảng viên | TS. Dương Thu Mây |
-| Ngày cập nhật | 09/12/2026 |
+Bài này gồm CalcGrpc và EduSubmit. Với CalcGrpc, em gọi các phép tính từ console để làm quen với hợp đồng `.proto`, lỗi và server streaming. Sang EduSubmit, bên gọi gRPC là một Web API: sinh viên gửi JSON vào API nộp bài, API gọi dịch vụ chấm rồi trả điểm về JSON. Điểm hiện được mô phỏng bằng độ dài câu trả lời, chưa phải chấm nội dung bài.
 
-Tài liệu: `Bai5_gRPC_Bai-giang.pdf`, phần CalcGrpc trang 30–46 và tiêu chí nộp bài trang 63.
+Nội dung bám theo `Bai5_gRPC_Bai-giang.pdf`: CalcGrpc trang 30–46, EduSubmit trang 48–62, tiêu chí nộp bài trang 63. Đã làm Sqrt bắt buộc, Countdown, BT1 lịch sử, BT2 streaming, BT3 đo 100 lần và BT4 thiết kế hợp đồng thông báo.
 
-**Phạm vi hiện tại:** đã thực hiện CalcGrpc bước 1–8, gồm bốn phép tính unary, xử lý lỗi, deadline, hủy yêu cầu và server streaming. README ghi kết quả đã chạy của phần này; toàn bộ Bài 5 còn các yêu cầu EduSubmit và hồ sơ nộp bài ở cuối tài liệu.
-
-## 1. Mục tiêu và cấu trúc
-
-Thực hành viết hợp đồng `.proto`, sinh mã hai phía và gọi thủ tục từ xa bằng HTTP/2 + Protocol Buffers.
+## 1. Cấu trúc và điều kiện chạy
 
 ```text
 Bai5/
 ├── README.md
-├── Bai5_gRPC_Bai-giang.pdf
-└── CalcGrpc/
-    ├── CalcGrpc.slnx
-    ├── .gitignore
-    ├── evidence/
-    │   ├── build.txt
-    │   └── client.txt
-    └── src/
-        ├── CalcGrpcService/
-        │   ├── Protos/calculator.proto
-        │   ├── Services/CalculatorService.cs
-        │   ├── Program.cs
-        │   └── appsettings.json
-        └── CalcGrpcClient/
-            └── Program.cs
+├── DU-DOAN.md
+├── CalcGrpc/
+│   ├── CalcGrpc.slnx
+│   └── src/
+│       ├── CalcGrpcService/       # cổng 5200, HTTP/2
+│       └── CalcGrpcClient/
+├── GrpcSubmissionSystem/
+│   ├── GrpcSubmissionSystem.slnx
+│   ├── requests.http
+│   ├── exercises/notification.proto
+│   └── src/
+│       ├── Grading.GrpcService/   # gRPC 5101, REST benchmark 5102
+│       ├── Submission.GrpcApi/    # REST 5000
+│       └── Submission.GrpcClient/
+├── verify.py
+└── evidence/                     # log build, client, server và kết quả HTTP
 ```
 
-`CalcGrpcService` phục vụ gRPC ở `http://localhost:5200`. `CalcGrpcClient` là ứng dụng console gọi dịch vụ. Hai project cùng dùng một file `calculator.proto` đặt trong project máy chủ; không sửa mã sinh trong `obj/`.
+Máy cần .NET SDK 10, có Internet khi restore NuGet lần đầu. Lần kiểm chứng này dùng SDK **10.0.403**, Python **3.13** và Windows. Python chỉ cần khi chạy `verify.py`; chạy các chương trình .NET riêng không cần Python.
 
-## 2. Điều kiện và cách chạy
+Các gói: máy chủ dùng `Grpc.AspNetCore 2.85.0`; phía gọi dùng `Google.Protobuf 3.36.2`, `Grpc.Net.Client 2.85.0`, `Grpc.Tools 2.86.0`. `Grpc.Tools` có `PrivateAssets="all"`. Cả API và console EduSubmit tham chiếu cùng `grading.proto` trong project dịch vụ chấm, không chép riêng hai bản hợp đồng.
 
-- .NET SDK 10; môi trường kiểm chứng dùng SDK `10.0.403`.
-- PowerShell hoặc terminal tương đương.
-- Internet khi khôi phục các gói NuGet lần đầu.
-- Cổng 5200 còn trống để khởi động máy chủ.
+Trước khi build, dừng chương trình cũ bằng Ctrl+C. Nếu báo tệp `.exe` đang được sử dụng hoặc cổng đã có người nghe, kiểm tra terminal cũ trước; không cần xóa `bin` hay `obj` để sửa lỗi này.
 
-Các gói đang dùng:
+## 2. Build và chạy
 
-| Project | Gói | Phiên bản |
-|---|---|---|
-| Máy chủ | Grpc.AspNetCore | 2.85.0 |
-| Máy khách | Google.Protobuf | 3.36.2 |
-| Máy khách | Grpc.Net.Client | 2.85.0 |
-| Máy khách | Grpc.Tools | 2.86.0 |
-
-Từ thư mục `Bai5`, khôi phục và build:
+Mở PowerShell tại thư mục `Bai5` của bài nộp. Bản làm việc trên máy em là `D:\ptudpt\bai5`.
 
 ```powershell
-cd CalcGrpc
-dotnet restore CalcGrpc.slnx
-dotnet build CalcGrpc.slnx
+dotnet build CalcGrpc/CalcGrpc.slnx
+dotnet build GrpcSubmissionSystem/GrpcSubmissionSystem.slnx
 ```
 
-Terminal 1, tại thư mục `CalcGrpc`, chạy máy chủ và giữ terminal hoạt động:
+### CalcGrpc
+
+Terminal 1, giữ máy chủ chạy:
 
 ```powershell
-dotnet run --project src/CalcGrpcService --urls http://localhost:5200
+dotnet run --project CalcGrpc/src/CalcGrpcService --no-launch-profile --urls http://localhost:5200
 ```
 
-Kết quả khởi động cần thấy: `Now listening on: http://localhost:5200`.
-
-Terminal 2, cũng tại thư mục `CalcGrpc`, chạy máy khách:
+Terminal 2:
 
 ```powershell
-dotnet run --project src/CalcGrpcClient -- http://localhost:5200
+dotnet run --project CalcGrpc/src/CalcGrpcClient -- http://localhost:5200
 ```
 
-Máy khách mặc định dùng địa chỉ trên nếu không truyền đối số. Nhấn `Ctrl+C` ở terminal máy chủ để dừng; khởi động lại sau khi thay đổi mã máy chủ.
+Client chạy bốn phép tính, Sqrt, bảng cửu chương, Countdown, deadline, hủy và thí nghiệm field number. Kết thúc thành công in `CALC RESULT: 21 checks passed.` và tự thoát. Nếu kết quả sai, client in `FAIL` và trả exit code 1.
 
-## 3. Hợp đồng và luồng giao tiếp
+### EduSubmit
 
-Hợp đồng có `package calc`, namespace C# `CalcGrpc`, service `Calculator`.
+Mở ba terminal, đều tại `Bai5`. Terminal 1 chạy dịch vụ chấm:
 
-| RPC | Đầu vào | Đầu ra | Kiểu gọi |
-|---|---|---|---|
-| Add | CalcRequest | CalcReply | Unary |
-| Subtract | CalcRequest | CalcReply | Unary |
-| Multiply | CalcRequest | CalcReply | Unary |
-| Divide | CalcRequest | CalcReply | Unary |
-| MultiplicationTable | TableRequest | stream TableRow | Server streaming |
+```powershell
+dotnet run --project GrpcSubmissionSystem/src/Grading.GrpcService --no-launch-profile
+```
 
-Các trường: `CalcRequest` có `double a = 1`, `double b = 2`; `CalcReply` có `double result = 1`; `TableRequest` có `int32 number = 1`, `int32 delay_ms = 2`; `TableRow` có `int32 step = 1`, `string line = 2`.
+Cổng **5101** phục vụ gRPC với HTTP/2; **5102** phục vụ REST cho BT3. Hai endpoint được cấu hình trong `appsettings.json`, vì vậy không cần truyền `--urls` cho project này.
 
-Luồng unary:
+Terminal 2 chạy API:
+
+```powershell
+dotnet run --project GrpcSubmissionSystem/src/Submission.GrpcApi --no-launch-profile --urls http://localhost:5000
+```
+
+Terminal 3 gửi bài từ PowerShell:
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://localhost:5000/api/submissions -ContentType 'application/json' -Body '{"assignmentId":1,"studentId":"SV001","answerText":"gRPC dung hop dong .proto de tao client stub va server stub."}'
+```
+
+Kết quả cần có `score = 8`, `grader = Grading.GrpcService`. Mã lượt nộp bắt đầu từ 1001 trong mỗi lần chạy API và tăng dần. Terminal dịch vụ chấm có dòng `[Grading] cham bai ... cua SV001: 8 diem`.
+
+Chạy tiếp console để gọi gRPC trực tiếp, kiểm tra lịch sử, streaming và đo dữ liệu:
+
+```powershell
+dotnet run --project GrpcSubmissionSystem/src/Submission.GrpcClient -- http://localhost:5101 http://localhost:5000 http://localhost:5102
+```
+
+Client tạo mã sinh viên riêng cho từng lượt kiểm thử để không lẫn lịch sử cũ. Luồng Watch nhận hai bài của cùng sinh viên, bỏ qua bài của người khác rồi hủy. Cuối chương trình có `EDU RESULT: 22 checks passed; benchmark 100 REST + 100 gRPC.`
+
+Để gửi từng ca bằng VS Code REST Client, mở [requests.http](GrpcSubmissionSystem/requests.http) rồi bấm **Send Request**. File có 16 ca, trong đó R06 yêu cầu chủ động dừng dịch vụ chấm nhưng giữ API chạy. REST Client dùng cho REST; gRPC thuần được gọi bằng console.
+
+## 3. Hợp đồng và cách xử lý
+
+Luồng nộp bài:
 
 ```text
-Console → CalculatorClient → đóng gói Protobuf → HTTP/2
-        → server stub → CalculatorService → CalcReply
-        → Protobuf qua HTTP/2 → client stub → hiển thị kết quả
+PowerShell / REST Client
+  -- HTTP/1.1 + JSON --> Submission.GrpcApi :5000
+  -- HTTP/2 + Protobuf --> Grading.GrpcService :5101
+  <-- GradeSubmissionReply: điểm, nhận xét, tên dịch vụ
+  <-- HTTP 200 + JSON: submissionId, score, feedback, grader
 ```
 
-Với streaming, client gửi một `TableRequest`; server gửi lần lượt 10 `TableRow`. Client đọc bằng `await foreach` trên `ResponseStream.ReadAllAsync()`. Server ghi bằng `responseStream.WriteAsync()` và truyền `context.CancellationToken` vào `Task.Delay` để dừng khi cuộc gọi hết hạn hoặc bị hủy.
+API kiểm tra `assignmentId > 0`, `studentId` và `answerText` không rỗng trước khi tạo message Protobuf. Mỗi lần gọi chấm có deadline 3 giây và nhận token hủy từ HTTP request. Lỗi nghiệp vụ gRPC `InvalidArgument` được ánh xạ 400; lỗi dịch vụ hoặc quá hạn được trả 503. Trường hợp bên gọi HTTP đã hủy thì API dùng 499 nếu còn có thể ghi phản hồi.
 
-Máy chủ dùng `AddGrpc()` và `MapGrpcService<CalculatorService>()`. Cấu hình Kestrel `Protocols: Http2` phục vụ HTTP/2 không TLS trong môi trường thực hành. Việc mở URL bằng trình duyệt HTTP/1.1 không thay thế kiểm thử gRPC.
+### Năm câu hỏi thiết kế gRPC
 
-## 4. Kết quả kiểm thử thực tế
+1. **Ranh giới ở đâu?** API nộp bài gọi dịch vụ chấm qua mạng. Máy khách ngoài chỉ cần biết REST ở cổng 5000; địa chỉ dịch vụ chấm là cấu hình nội bộ. API cần có điểm để phản hồi nên lời gọi này chờ kết quả.
+2. **Chọn thủ tục nào?** `GradeSubmission` và `GetSubmissionHistory` là unary: một yêu cầu, một phản hồi. `WatchSubmissions` là server streaming: mở một yêu cầu để nhận nhiều kết quả chấm mới.
+3. **Truyền dữ liệu gì?** Yêu cầu chấm có mã lượt nộp, mã bài tập, mã sinh viên, câu trả lời. Phản hồi có mã lượt nộp, điểm, nhận xét và tên dịch vụ chấm. Lịch sử thêm thời điểm chấm UTC. Các tên và số trường nằm trong [grading.proto](GrpcSubmissionSystem/src/Grading.GrpcService/Protos/grading.proto).
+4. **Lỗi và thời gian xử lý ra sao?** Dữ liệu sai trả `InvalidArgument`; kết nối lỗi thường là `Unavailable`, hết hạn là `DeadlineExceeded`. Deadline không có nghĩa công việc chắc chắn đã được hoàn tác; bản này truyền token xuống `Task.Delay` và kiểm tra token trước khi lưu kết quả.
+5. **Quản lý kết nối thế nào?** API đọc `GradingUrl` từ cấu hình, đăng ký `GrpcChannel` và client bằng singleton trong DI để dùng lại kết nối. Không tạo kênh mới cho từng POST. Console cũng dùng lại một kênh trong suốt lượt chạy.
 
-Ngày 09/12/2026, chạy lại build và client với máy chủ đang hoạt động tại cổng 5200. Log được lưu tại [build.txt](CalcGrpc/evidence/build.txt) và [client.txt](CalcGrpc/evidence/client.txt).
+### Chấm điểm và lịch sử
 
-| Ca | Dữ liệu/thao tác | Mong đợi | Kết quả thực tế |
-|---|---|---|---|
-| Build | `dotnet build CalcGrpc.slnx` | Thành công | 0 lỗi, 0 cảnh báo |
-| Cộng | Add(10, 20) | 30 | 30 |
-| Trừ | Subtract(10, 3) | 7 | 7 |
-| Nhân | Multiply(7, 8) | 56 | 56 |
-| Chia | Divide(100, 4) | 25 | 25 |
-| Chia cho 0 | Divide(10, 0) | InvalidArgument | InvalidArgument, `Khong the chia cho 0.` |
-| Deadline | Add, deadline ở quá khứ | DeadlineExceeded | DeadlineExceeded |
-| Hủy | Hủy token trước khi gọi Add | Cancelled | Cancelled |
-| Streaming đầy đủ | Number=7, DelayMs=200 | 10 dòng, từ 7 đến 70 | Nhận đủ 10 dòng |
-| Streaming hết hạn | Number=9, DelayMs=200, deadline 700 ms | Luồng bị ngắt, DeadlineExceeded | Nhận 4 dòng (9, 18, 27, 36), sau đó DeadlineExceeded |
+Độ dài được tính sau `Trim()`:
 
-Số dòng trước deadline phụ thuộc thời gian lập lịch và độ trễ; 4 dòng là kết quả lần chạy được lưu, không phải cam kết cho mọi lần chạy.
+| Độ dài câu trả lời | Điểm |
+|---|---:|
+| Từ 80 ký tự | 10 |
+| Từ 40 đến 79 | 8 |
+| Từ 12 đến 39 | 6 |
+| Từ 1 đến 11 | 3 |
+| Rỗng hoặc toàn khoảng trắng | Từ chối, 400 / InvalidArgument |
 
-Trích kết quả:
+`GetSubmissionHistory` giữ đúng package `edusubmit.grading`, service `GradingService`, các số trường theo BT1. `HistoryReply.records` là `repeated GradeRecord`; sinh viên chưa nộp nhận danh sách rỗng, thiếu mã sinh viên nhận `InvalidArgument`. Có thêm REST `GET /api/submissions/history/{studentId}` để đọc lại từ API ngoài.
 
-```text
-Add(10, 20) = 30
-Subtract(10, 3) = 7
-Multiply(7, 8) = 56
-Divide(100, 4) = 25
-Chia cho 0: InvalidArgument - Khong the chia cho 0.
-Qua han: DeadlineExceeded
-Da huy: Cancelled
-...
-Nhan dong 10: 7 x 10 = 70
-...
-Loi RPC: DeadlineExceeded sau 4 dong
+Kho lịch sử là singleton trong RAM, đọc/ghi có `lock`. Mỗi lần lưu hoặc trả bản ghi đều clone message để tránh sửa chung đối tượng. `WatchSubmissions` đăng ký một Channel riêng cho từng kết nối và lọc đúng mã sinh viên. Server gửi header `watch-ready` sau khi đăng ký; client đợi header này rồi mới nộp bài, không dùng thời gian chờ ước lượng. Khi hủy, server gỡ đăng ký trong `finally`.
+
+Mỗi luồng đệm tối đa 128 bản ghi. Nếu client đọc quá chậm và đầy bộ đệm, luồng kết thúc với `ResourceExhausted`; client có thể đọc lại lịch sử. Luồng chỉ phát bài mới sau khi đăng ký, không tự phát lại bài cũ. Ca đầy bộ đệm chưa nằm trong bộ kiểm thử hiện tại.
+
+## 4. Kết quả đã chạy
+
+Lần kiểm chứng được lưu từ **09:45:06 đến 09:45:40 ngày 09/12/2026, UTC+7**. Hai solution build **0 lỗi, 0 cảnh báo**. Bộ kiểm thử đạt **92 điều kiện**: 21 trong client CalcGrpc, 22 trong client EduSubmit và 49 kiểm tra điều phối/build/HTTP trong Python. Ngoài ra benchmark thực hiện 100 lời gọi cho mỗi giao thức và kiểm tra điểm trả về.
+
+| Nội dung | Kết quả thực tế |
+|---|---|
+| Add(10,20), Subtract(10,3), Multiply(7,8), Divide(100,4) | 30; 7; 56; 25 |
+| Divide(10,0), Sqrt(-4) | InvalidArgument |
+| Sqrt(16) | 4 |
+| Bảng cửu chương 7 | Đủ 10 dòng, đúng thứ tự và kết quả |
+| Bảng 9, mỗi dòng 200 ms, deadline 700 ms | Nhận 4 dòng rồi DeadlineExceeded |
+| Countdown(5), deadline 2,5 giây | Nhận 5, 4, 3 rồi DeadlineExceeded |
+| Countdown(5), hủy sau 100 ms | Nhận 5 rồi Cancelled |
+| Chấm trực tiếp gRPC | Đúng các ngưỡng 11/12, 39/40, 79/80 và Trim |
+| REST nộp câu trả lời mẫu / câu “ok” | HTTP 200, điểm 8 / 3, đúng tên dịch vụ chấm |
+| BT1 lịch sử | Đúng sinh viên, ID, điểm, mã bài và thời điểm UTC |
+| BT2 streaming | Nhận đúng hai bài của sinh viên đang theo dõi, không nhận bài xen kẽ của người khác |
+| 12 lượt REST chạy đồng thời | Đều HTTP 200, 12 ID khác nhau và lịch sử giữ đủ 12 bản ghi |
+| JSON hỏng / thiếu Content-Type / sai method | 400 / 415 / 405; ca 405 có Allow: POST |
+| Dịch vụ chấm trễ 4 giây | API trả 503 DeadlineExceeded khoảng 3 giây; không lưu lượt chấm bị hủy |
+
+Số phần tử nhận trước deadline phụ thuộc lịch chạy và độ trễ; bảng trên ghi đúng lần đã lưu, không buộc mọi máy phải nhận cùng số dòng.
+
+Minh chứng: [log tổng](evidence/verification-results.txt), [kết quả HTTP và số đo](evidence/results.json), [client CalcGrpc](evidence/client-calc.txt), [client EduSubmit](evidence/client-edu.txt), [máy chủ chấm](evidence/server-grading.txt), [build CalcGrpc](evidence/build-calc.txt), [build EduSubmit](evidence/build-edu.txt). Log có lệnh, thời gian và exit code; không thay bằng kết quả dự kiến.
+
+Muốn tự chạy lại toàn bộ, dừng các server trước rồi chạy tại `Bai5`:
+
+```powershell
+python verify.py
 ```
 
-Ảnh hai terminal do sinh viên cung cấp trong hội thoại cho thấy máy chủ nghe cổng 5200, log gửi từng dòng và client nhận đủ bảng 7, bảng 9 hết hạn sau 4 dòng. **Ảnh chưa được lưu thành file trong thư mục bài.** Cần lưu ảnh vào `CalcGrpc/evidence/` và bổ sung liên kết trước khi nộp; log văn bản hiện đã có trong repository làm việc.
+Script tự build, khởi động các dịch vụ, gửi request, chạy client, thử các cấu hình lỗi rồi dừng đúng những tiến trình nó đã tạo. Nếu cổng đang bị chiếm, script dừng để tránh kiểm thử nhầm server cũ. Mỗi lần chạy sẽ cập nhật log trong `evidence/`.
 
-## 5. Phá thử và giới hạn kiểm chứng
+## 5. Phá thử: dự đoán và kết quả
 
-Các ca lỗi sau đã chạy lại, kết quả đối chiếu trong `client.txt`. Cột mong đợi dưới đây tổng hợp từ yêu cầu tài liệu; không phải bằng chứng rằng đã ghi dự đoán trước lần chạy ban đầu.
+Bảng dự đoán gốc được lưu trước khi chạy tại [DU-DOAN.md](DU-DOAN.md). Có một điểm khác dự đoán: không phải cứ tắt dịch vụ là API luôn thấy `Unavailable`. Trong lần chạy này, deadline 3 giây hết trước khi kênh báo lỗi kết nối nên API nhận `DeadlineExceeded`. Client gọi trực tiếp với hạn 5 giây nhận `Unavailable`. Cả hai trường hợp API đều trả 503 như yêu cầu.
 
-| Thao tác | Mong đợi theo tài liệu | Kết quả thật | Giải thích |
+| Thao tác | Dự đoán trước | Kết quả thật | Giải thích |
 |---|---|---|---|
-| Chia cho 0 | InvalidArgument | InvalidArgument | Máy chủ chủ động ném RpcException cho đầu vào không hợp lệ |
-| Đặt deadline trong quá khứ | DeadlineExceeded | DeadlineExceeded | Hạn đã hết nên không thể tiếp tục chờ kết quả |
-| Hủy token trước khi gọi | Cancelled | Cancelled | Bên gọi chủ động hủy yêu cầu |
-| Đặt deadline 700 ms cho luồng cách nhau 200 ms | Luồng bị ngắt giữa chừng | 4 dòng rồi DeadlineExceeded | Dữ liệu đã nhận vẫn có thể dùng; deadline kết thúc phần còn lại |
+| Tắt dịch vụ chấm, giữ API chạy | 503, Unavailable | 503, DeadlineExceeded; client trực tiếp nhận Unavailable | Phụ thuộc thời điểm phát hiện lỗi kết nối và deadline của từng lời gọi |
+| Đổi GradingUrl sang cổng 5999 | 503 | 503, DeadlineExceeded | Không có dịch vụ nhận; deadline giới hạn thời gian chờ |
+| Thiếu answerText hoặc truyền null | 400 | 400 INVALID_SUBMISSION | Kiểm tra trước khi gán chuỗi vào message; đã sửa lỗi 500 của mã mẫu |
+| JSON hỏng / không có Content-Type / GET vào POST | 400 / 415 / 405 | Đúng cả ba | Tầng REST từ chối trước khi gọi gRPC |
+| Gửi HTTP/1.1 vào 5101 | 400 HTTP/2 only | Đúng 400 và thông báo HTTP/2 only | Dịch vụ chỉ nhận HTTP/2 ở endpoint gRPC |
+| Ép endpoint chấm sang Http1 | 503, Internal | 503, Internal, HTTP_1_1_REQUIRED | Kênh gRPC không dùng được HTTP/1.1 |
+| Thêm trễ chấm 4 giây | 503 DeadlineExceeded | Đúng; lịch sử vẫn rỗng | API chỉ đợi 3 giây, server nhận token hủy |
+| CalcGrpc Number=10 hoặc DelayMs=-1 | InvalidArgument | Đúng cả hai | Kiểm tra dữ liệu trên máy chủ |
+| Client riêng đổi a=2, b=1 | Trừ ra -7, chia ra 0.04 | Đúng cả hai | Máy chủ giải mã theo số trường nên hai giá trị bị đảo |
+| Client riêng đổi tên a, giữ số 1 | Trừ vẫn ra 7 | Đúng 7 | Đổi tên không đổi mã nhận diện nhị phân |
 
-Các kiểm tra `Number` ngoài 1–9 và `DelayMs` âm đã có trong mã máy chủ nhưng chưa có ca gọi tương ứng trong client. Chưa thực hiện các thí nghiệm đổi field number, bỏ Http2 hoặc tắt máy chủ trong lần kiểm chứng này. Để đáp ứng đúng yêu cầu trang 41, cần ghi dự đoán trước khi thực hiện các thí nghiệm bổ sung.
+Thí nghiệm field number dùng hai message riêng trong `wire-experiments.proto`, gửi vào chính phương thức server đang chạy. Hợp đồng chính được giữ đúng để các lần chạy tiếp theo không bị ảnh hưởng.
 
-## 6. Giải thích thiết kế gRPC
+Lượt chạy đầu dừng do bộ kiểm thử bắt buộc sai rằng lỗi tắt dịch vụ phải luôn là `Unavailable`. Kết quả đó vẫn lưu ở [initial-run.json](evidence/initial-run.json). Sau khi đối chiếu phản hồi thực tế, bộ kiểm thử kiểm tra đúng điều kiện 503 kèm lỗi kết nối hoặc deadline; không đổi kết quả dịch vụ để khớp dự đoán.
 
-### Năm câu hỏi thiết kế áp dụng cho CalcGrpc
+## 6. JSON và Protobuf: số đo của bài
 
-1. **Ranh giới:** console gọi dịch vụ tính toán qua mạng và cần chờ kết quả. Bài minh họa giao tiếp bằng gRPC giữa các tiến trình.
-2. **Thủ tục:** Add, Subtract, Multiply, Divide dùng unary vì mỗi yêu cầu có một kết quả; MultiplicationTable dùng server streaming để trả từng dòng theo thời gian.
-3. **Thông điệp:** bốn phép tính dùng chung CalcRequest/CalcReply. Streaming dùng TableRequest/TableRow. Mỗi trường có kiểu và số thứ tự cố định theo hợp đồng ở mục 3.
-4. **Lỗi và thời gian:** chia cho 0 hoặc dữ liệu bảng sai dùng InvalidArgument. Client minh họa DeadlineExceeded và Cancelled; server dùng token để ngừng công việc. Các lời gọi unary thông thường hiện chưa đặt deadline; đây là điểm cần cải thiện khi áp dụng vào dịch vụ thực tế.
-5. **Kết nối:** client tạo GrpcChannel tới localhost:5200, dùng lại kênh cho các lời gọi trong cùng lần chạy. Hợp đồng do project máy chủ giữ, client tham chiếu trực tiếp khi build.
+Console đo cùng một yêu cầu chấm và phản hồi. JSON tính số byte UTF-8 thực tế; Protobuf tính bằng `CalculateSize()`. Cột cuối cộng thêm 5 byte khung gRPC cho mỗi message, chưa tính header HTTP/2.
 
-### Vì sao khai báo Server và Client khác nhau?
+| Dữ liệu | JSON | Protobuf thuần | Protobuf + khung gRPC |
+|---|---:|---:|---:|
+| Yêu cầu | 134 B | 74 B | 79 B |
+| Phản hồi | 127 B | 79 B | 84 B |
+| Tổng | 261 B | 153 B | 163 B |
 
-`GrpcServices="Server"` sinh lớp `Calculator.CalculatorBase` để máy chủ kế thừa. `GrpcServices="Client"` sinh `Calculator.CalculatorClient` để bên gọi sử dụng. Grpc.Tools chạy khi build; mã sinh nằm trong `obj/`, không sửa hoặc đưa các file sinh này lên Git.
+Trong yêu cầu này Protobuf thuần nhỏ hơn vì không truyền tên trường. Tuy nhiên, chỉ nhìn số byte nội dung chưa đủ để kết luận tốc độ.
 
-### Client stub và server stub làm gì?
+### BT3: 100 lần gọi cùng chức năng
 
-Client stub chuyển đối tượng thành Protobuf, gửi cuộc gọi và mở gói phản hồi. Server stub nhận cuộc gọi, mở gói yêu cầu, chuyển đến phương thức hiện thực và đóng gói kết quả. Stub giúp lời gọi trông giống gọi hàm, nhưng vẫn có rủi ro mạng, máy chủ không hoạt động, hết hạn và hủy.
+REST benchmark ở **5102** gọi cùng hàm tính điểm với gRPC **5101**. Không đo REST API 5000 vì đường đó đi thêm một chặng gRPC. Cả hai đường dùng mã sinh viên `BENCH`, không lưu lịch sử và không ghi log từng lần. Mỗi đường warm-up một lần, dùng lại kết nối rồi gọi tuần tự 100 lần.
 
-### Vì sao không đổi số thứ tự trường?
+Byte được đếm bằng `SocketsHttpHandler.ConnectCallback` bọc `NetworkStream`. Đây là byte ứng dụng đi qua socket, gồm HTTP header và khung; không gồm header TCP/IP, truyền lại TCP hay TLS. Không bật TLS trong bài thực hành.
 
-Protobuf nhận diện trường bằng số thứ tự trên dây. Đổi tên nhưng giữ số và kiểu tương thích có thể giữ khả năng đọc dữ liệu; đổi số có thể làm hai phía hiểu sai dữ liệu dù build riêng vẫn thành công. Khi mở rộng nên thêm trường bằng số mới, không tái sử dụng số của trường đã bỏ.
+| Giao thức | Gửi | Nhận | Tổng | Thời gian 100 lần |
+|---|---:|---:|---:|---:|
+| REST/JSON | 27.200 B | 28.600 B | 55.800 B | 26,7615 ms |
+| gRPC/Protobuf | 34.090 B | 11.651 B | 45.741 B | 47,2745 ms |
 
-### JSON và Protobuf khác nhau thế nào?
+Tổng byte gRPC bằng khoảng **81,97%** REST trong lần đo này. Phần gửi gRPC còn lớn hơn REST do header, deadline và khung; phần phản hồi nhỏ hơn nên tổng vẫn giảm. Thời gian gRPC lại cao hơn trên máy này. Với request nhỏ, chạy tuần tự trên localhost và thứ tự đo REST trước, kết quả không chứng minh gRPC luôn nhanh hơn. Header HTTP/2, lập lịch và trạng thái kết nối có thể làm số đo thay đổi ở lần chạy khác.
 
-JSON là văn bản, mang tên trường và dễ đọc bằng mắt. Protobuf là nhị phân, sử dụng số trường và mã sinh để đóng/mở gói. Kích thước phụ thuộc dữ liệu; không suy ra tốc độ chỉ từ số byte.
+## 7. Giải thích và câu hỏi ôn tập
 
-| Phép so sánh | JSON | Protobuf | Nguồn |
-|---|---:|---:|---|
-| Một yêu cầu chấm bài EduSubmit trong ví dụ | 134 byte | 79 byte, gồm 5 byte khung gRPC | PDF trang 58, số liệu tham khảo |
-| Đo thực tế trong bài của sinh viên | Chưa đo | Chưa đo | Chưa triển khai client đo EduSubmit |
+**Client stub, server stub làm gì?** Client stub đóng gói yêu cầu thành Protobuf và gửi qua HTTP/2. Server stub giải mã, gọi phương thức hiện thực rồi đóng gói phản hồi. Luồng là `console/API → client stub → mạng → server stub → hàm xử lý → phản hồi`. Cú pháp gọi giống hàm nhưng vẫn có lỗi mạng, thời hạn và hủy.
 
-Số liệu tài liệu tương ứng Protobuf bằng khoảng 59% JSON, giảm khoảng 41% phần dữ liệu được so sánh. Đây không phải kết quả benchmark của CalcGrpc hay của sinh viên. Cần thực hiện phép đo riêng cho phần EduSubmit trước khi hoàn tất tiêu chí này.
+**Ba điểm chính của gRPC so với cách RPC cổ điển?** gRPC dùng HTTP/2 cho truyền tải, Protobuf làm hợp đồng/định dạng và công cụ sinh stub nhiều ngôn ngữ; hỗ trợ bốn kiểu gọi unary, server streaming, client streaming và bidirectional streaming. Bài này dùng hai kiểu đầu.
 
-### API bên ngoài và API nội bộ
+**Vì sao Server và Client khác nhau?** `GrpcServices="Server"` sinh lớp cơ sở để máy chủ kế thừa và override. `GrpcServices="Client"` sinh client để gọi dịch vụ. `Submission.GrpcApi` nhận HTTP từ ngoài nhưng gọi gRPC vào trong, nên phần Protobuf của nó phải là **Client**. Không sửa mã sinh trong `obj/` và không đưa `bin/obj` lên Git.
 
-Trong thiết kế EduSubmit của bài giảng, REST/JSON tại Submission.GrpcApi cổng 5000 phục vụ bên ngoài; API này gọi Grading.GrpcService cổng 5101 bằng gRPC/Protobuf rồi chuyển kết quả về JSON. gRPC phù hợp cho lời gọi giữa dịch vụ có hợp đồng chặt chẽ; trình duyệt cần lớp API phù hợp hoặc giải pháp như gRPC-Web. Phần EduSubmit này chưa có mã trong thư mục hiện tại.
+**Vì sao không đổi field number?** Trên dây, số trường là mã nhận diện. Thí nghiệm đổi số cho thấy chương trình vẫn gọi được nhưng phép trừ đổi từ 7 thành -7. Khi bỏ trường nên đánh dấu `reserved` cả số và tên, thêm trường bằng số mới. Nếu đổi kiểu không tương thích hoặc thay đổi lớn, tách package phiên bản mới; không giả định mọi thay đổi đều tương thích với client cũ.
 
-## 7. Nhật ký thực hành
+**JSON và Protobuf khác gì ngoài số byte?** JSON đọc trực tiếp bằng mắt và tiện với công cụ HTTP. Protobuf có mã sinh và kiểu rõ khi build, nhưng khó đọc gói tin bằng mắt. Cả hai vẫn cần kiểm tra nghiệp vụ khi chạy; có kiểu `int32` không có nghĩa mã bài tập âm là hợp lệ. Tốc độ phải đo trong điều kiện cụ thể như bảng BT3.
 
-Các bước dưới đây ghi lại công việc đã thực hiện trong buổi hướng dẫn ngày 09/12/2026; không thay thế lịch sử commit.
+**API ngoài và trong khác nhau thế nào?** Bên ngoài nhận JSON qua REST 5000. API chuyển DTO sang `GradeSubmissionRequest`, chờ gRPC 5101 rồi chuyển `GradeSubmissionReply` sang JSON. Dịch vụ chấm không cần biết chi tiết trình bày của máy khách ngoài.
 
-| Bước | Công việc | Trạng thái |
-|---|---|---|
-| 1 | Tạo solution, hai project, cài NuGet, .gitignore | Đã có; build đạt |
-| 2 | Viết calculator.proto: 5 RPC, 4 message | Đã có |
-| 3 | Khai báo Protobuf Server/Client, sinh mã | Build đạt |
-| 4 | Hiện thực bốn phép tính và lỗi chia cho 0 | Đã chạy kiểm chứng |
-| 5 | Đăng ký gRPC, cấu hình Http2, chạy cổng 5200 | Máy chủ hoạt động |
-| 6 | Console gọi bốn phép tính | Kết quả đúng |
-| 7 | Bắt lỗi, kiểm tra deadline và hủy | Đúng ba mã trạng thái |
-| 8 | Server streaming và deadline giữa luồng | 10 dòng bảng 7; bảng 9 dừng sau 4 dòng trong lần chạy lưu log |
-| Hồ sơ | Viết README và lưu log build/client | Đã thực hiện |
+**Dùng gRPC thẳng từ trình duyệt được không?** Trình duyệt không gọi gRPC thuần giống console .NET. Có thể dùng gRPC-Web với cấu hình máy chủ/proxy và client phù hợp; công cụ xem, cache và gỡ lỗi cũng khác REST/JSON. Bài này giữ REST ở biên để thử bằng PowerShell và REST Client.
 
-## 8. Đối chiếu yêu cầu toàn bộ Bài 5
+**Khi nào chọn hàng đợi?** Cách chờ gRPC phù hợp với bài chấm nhanh và cần điểm ngay. Nếu chấm mất vài phút hoặc phải giữ việc khi worker tắt, nên nhận bài rồi đưa vào hàng đợi, trả mã theo dõi và xử lý nền. Bản hiện tại trả 503 khi không chấm được, chưa có cơ chế lưu việc chờ.
 
-| Tiêu chí trang 63 | Điểm | Đã có | Phần còn thiếu |
-|---|---:|---|---|
-| Chạy được | 4 | CalcGrpc build sạch, bốn phép tính, streaming, lỗi/deadline/hủy | EduSubmit gồm REST :5000, gRPC :5101, client trực tiếp và BT1 GetSubmissionHistory |
-| requests.http | 2 | Console kiểm thử phần gRPC CalcGrpc | requests.http ≥6 ca REST cho EduSubmit; REST Client không dùng thay console để gọi gRPC thuần |
-| Giải thích | 2 | Năm câu thiết kế CalcGrpc, Server/Client, phân biệt giao thức | Thiết kế EduSubmit theo triển khai thực tế; bảng đo JSON/Protobuf của sinh viên |
-| Phá thử | 1 | Bốn ca lỗi có log thực tế | Bổ sung bảng dự đoán ghi trước khi thử theo trang 41 và lưu minh chứng |
-| Git & PR | 1 | Có .gitignore trong CalcGrpc | Chưa có bằng chứng ≥8 commit hoặc PR; chỉ sửa thư mục sinh viên khi đưa vào repo lớp |
+**Luyện tập C trang 45:** gọi RPC đã khai báo nhưng chưa override → `Unimplemented`; hủy Countdown sau 100 ms → `Cancelled`; server ném Exception thường → thường là `Unknown` với chi tiết chung; server tắt → `Unavailable` khi kết nối bị báo lỗi. Hai ca giữa liên quan tới khác biệt lỗi nghiệp vụ và lỗi không được xử lý; bản chấm này dùng `RpcException` cho dữ liệu sai. Ca chưa override và Exception thường được trả lời theo lý thuyết, không ghi là thí nghiệm đã chạy.
 
-Bài luyện tập trang 45 yêu cầu **Sqrt bắt buộc**: hiện chưa triển khai. Countdown là phần làm thêm nếu kịp. BT1 GetSubmissionHistory của EduSubmit là bắt buộc; BT2–BT4 ở trang 60 là các phần mở rộng.
+**BT4 chọn kiểu gọi nào?** [notification.proto](GrpcSubmissionSystem/exercises/notification.proto) có `SendNotification` unary để xác nhận đã nhận và trả ID, `WatchNotifications` server streaming để nhận nhiều thông báo theo thời gian. Enum bắt đầu bằng `UNSPECIFIED = 0` theo proto3. File đã được đưa vào build để kiểm tra cú pháp; BT4 chỉ thiết kế hợp đồng, không triển khai dịch vụ thông báo.
 
+## 8. Nhật ký thực hành
+
+| Chặng | Việc thực hiện và kiểm chứng |
+|---|---|
+| CalcGrpc ban đầu | Đã có bốn phép tính, lỗi, deadline và bảng cửu chương; ghi nhận mã ban đầu vào Git |
+| Trước các thí nghiệm mới | Ghi bảng dự đoán riêng, giữ nguyên dự đoán khi kết quả khác |
+| E1–E2 | Tạo solution ba project, cài gói, viết grading.proto và sinh mã hai phía; build sạch |
+| E3–E5 | Viết dịch vụ chấm, cấu hình HTTP/2, đăng ký client DI và POST REST có deadline/validation |
+| E6 | Thêm kho lịch sử, BT1, Channel và BT2 theo mã sinh viên |
+| C1–C2 | Bổ sung Sqrt, Countdown, client tự đối chiếu và thử thay số/tên trường |
+| E7–E8 | Client trực tiếp, số đo nội dung/socket, 16 ca requests.http và notification.proto |
+| E9 | Chạy toàn bộ kịch bản; sửa kỳ vọng lỗi kết nối quá chặt; lưu lần chạy đạt 92 kiểm tra |
+| Hồ sơ | Viết báo cáo từ log đã chạy và chuẩn bị nhánh nộp đúng thư mục sinh viên |
+
+Các chặng có commit thực tế trong quá trình làm. Không đổi ngày commit để mô phỏng lịch sử trước đó. Chi tiết nộp bài và commit của nhánh lớp được ghi tại [GIT-STATUS.md](GIT-STATUS.md).
+
+## 9. Đối chiếu tiêu chí trang 63
+
+| Tiêu chí | Điểm tối đa | Minh chứng |
+|---|---:|---|
+| Chạy được | 4 | Hai solution build sạch; CalcGrpc bốn phép + Sqrt + streaming; REST 5000 trả điểm từ gRPC; console gọi 5101 trực tiếp; BT1 và các phần mở rộng đã có |
+| requests.http | 2 | 16 ca, đủ sáu ca bắt buộc; thành công, câu ngắn, thiếu answerText, JSON hỏng và hướng dẫn tắt dịch vụ lấy 503 |
+| Giải thích | 2 | Năm câu thiết kế, Server/Client, luồng ngoài/trong, bảng đo thật và giải thích giới hạn phép đo |
+| Phá thử | 1 | Dự đoán lưu trước; bảng mười dòng kèm kết quả thực tế, cả trường hợp khác dự đoán |
+| Git & PR | 1 | Hơn tám commit theo chặng; .gitignore loại bin/obj; dùng nhánh riêng và chỉ đưa bài vào thư mục cá nhân. Trạng thái thực tế xem GIT-STATUS |
+
+Đây là đối chiếu bài làm với yêu cầu, không phải điểm do giảng viên chấm. PDF không ghi hạn Bài 5 cụ thể; README repo lớp được kiểm tra trong buổi làm chưa có thông báo hạn riêng cho bài này.
+
+PDF có nhắc `KiemThu/KichBanTest.cs`, nhưng tệp đó không có trong bộ tài liệu hiện tại hoặc bản main repo lớp đã tải. Vì vậy chưa chạy bộ kiểm thử riêng của giảng viên; `verify.py` là công cụ tự kiểm của bài làm.
+
+## 10. Giới hạn hiện tại
+
+Lịch sử nằm trong RAM, mất khi dịch vụ chấm khởi động lại. Mã lượt nộp của API tăng trong một tiến trình và bắt đầu lại khi API khởi động; chưa phải bộ sinh ID dùng chung cho nhiều máy. Dịch vụ chưa có cơ sở dữ liệu, xác thực hay bộ chấm thật. Nếu dùng thực tế cần lưu dữ liệu bền vững, quản lý ID và quyền truy cập trước khi mở ra ngoài.
+
+Điều em rút ra rõ nhất là cùng trả được HTTP 200 chưa đủ để kết luận hệ thống chạy đúng. Phải nhìn được log dịch vụ chấm, đối chiếu dữ liệu lịch sử và thử khi dịch vụ bên trong hỏng. Tương tự, Protobuf nhỏ hơn trong phép đo nội dung nhưng không tự đảm bảo lời gọi nhanh hơn REST trên localhost.
