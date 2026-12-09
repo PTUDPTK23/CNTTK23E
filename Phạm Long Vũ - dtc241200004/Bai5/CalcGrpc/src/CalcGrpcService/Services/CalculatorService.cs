@@ -4,6 +4,11 @@ using Grpc.Core;
 namespace CalcGrpcService.Services;
 public class CalculatorService : Calculator.CalculatorBase
 {
+public override Task<CalcReply> Subtract(CalcRequest request, ServerCallContext context)
+        => Task.FromResult(new CalcReply { Result = request.A - request.B });
+
+public override Task<CalcReply> Multiply(CalcRequest request, ServerCallContext context)
+        => Task.FromResult(new CalcReply { Result = request.A * request.B });
 public override Task<CalcReply> Add(
 CalcRequest request, ServerCallContext context)
 => Task.FromResult(new CalcReply { Result = request.A + request.B });
