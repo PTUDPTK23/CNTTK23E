@@ -1,0 +1,11 @@
+@calcUrl = http://localhost:5200
+
+# LUU Y (Slide 41 & 44):
+# REST Client trong VS Code gui yeu cau HTTP/1.1, KHONG gui duoc gRPC (HTTP/2 + Protobuf).
+# Ca ben duoi dung de PHA THU: gui HTTP/1.1 toi dich vu chi nghe HTTP/2 -> nhan 400 Bad Request
+# ("An HTTP/1.x request was sent to an HTTP/2 only endpoint.").
+# De thu cac thu tuc gRPC cua CalcGrpcService, chay may khach:
+#   dotnet run --project src/CalcGrpcClient -- http://localhost:5200
+
+### Pha thu HTTP/1.1 -> cong gRPC HTTP/2 only (ky vong 400 Bad Request)
+GET {{calcUrl}}/
