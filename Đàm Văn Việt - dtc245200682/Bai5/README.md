@@ -5,6 +5,8 @@ Email: dtc245200682@ictu.edu.vn · GitHub: Viet0810
 Môn: Phát triển ứng dụng phân tán · Giảng viên: TS. Dương Thu Mây  
 Ngày thực hành và kiểm chứng: **09/12/2026**
 
+Bài nộp: **[PR #236](https://github.com/PTUDPTK23/CNTTK23E/pull/236)**, nhánh `bai5-dtc245200682`.
+
 Bài này gồm CalcGrpc và EduSubmit. Với CalcGrpc, em gọi các phép tính từ console để làm quen với hợp đồng `.proto`, lỗi và server streaming. Sang EduSubmit, bên gọi gRPC là một Web API: sinh viên gửi JSON vào API nộp bài, API gọi dịch vụ chấm rồi trả điểm về JSON. Điểm hiện được mô phỏng bằng độ dài câu trả lời, chưa phải chấm nội dung bài.
 
 Nội dung bám theo `Bai5_gRPC_Bai-giang.pdf`: CalcGrpc trang 30–46, EduSubmit trang 48–62, tiêu chí nộp bài trang 63. Đã làm Sqrt bắt buộc, Countdown, BT1 lịch sử, BT2 streaming, BT3 đo 100 lần và BT4 thiết kế hợp đồng thông báo.
@@ -262,7 +264,7 @@ Các chặng có commit thực tế trong quá trình làm. Không đổi ngày 
 | requests.http | 2 | 16 ca, đủ sáu ca bắt buộc; thành công, câu ngắn, thiếu answerText, JSON hỏng và hướng dẫn tắt dịch vụ lấy 503 |
 | Giải thích | 2 | Năm câu thiết kế, Server/Client, luồng ngoài/trong, bảng đo thật và giải thích giới hạn phép đo |
 | Phá thử | 1 | Dự đoán lưu trước; bảng mười dòng kèm kết quả thực tế, cả trường hợp khác dự đoán |
-| Git & PR | 1 | Hơn tám commit theo chặng; .gitignore loại bin/obj; dùng nhánh riêng và chỉ đưa bài vào thư mục cá nhân. Trạng thái thực tế xem GIT-STATUS |
+| Git & PR | 1 | Hơn tám commit theo chặng; .gitignore loại bin/obj; nhánh riêng, diff chỉ thuộc thư mục cá nhân; đã mở PR #236. Trạng thái thực tế xem GIT-STATUS |
 
 Đây là đối chiếu bài làm với yêu cầu, không phải điểm do giảng viên chấm. PDF không ghi hạn Bài 5 cụ thể; README repo lớp được kiểm tra trong buổi làm chưa có thông báo hạn riêng cho bài này.
 
