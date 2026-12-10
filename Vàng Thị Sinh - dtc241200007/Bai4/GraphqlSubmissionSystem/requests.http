@@ -1,0 +1,77 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiem tra thong tin dich vu (GET /)
+GET {{baseUrl}}/
+
+### 2. Truy van gon cho danh sach sinh vien (200 OK)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title isOpen } }"
+}
+
+### 3. Truy van cho bang dieu khien giang vien - co dueDate va submissionCount (200 OK)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title dueDate submissionCount } }"
+}
+
+### 4. Pha thu ca 1: Sai chu hoa/thuong ten truong ({ assignments { Title } })
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { Title } }"
+}
+
+### 5. Pha thu ca 2: Truong khong ho tro ({ assignments { id score } })
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id score } }"
+}
+
+### 6. Pha thu ca 3: Tru van rong ({ "query": "" })
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### 7. Pha thu ca 4: Tru van long chua ho tro ({ assignments { title submissions { status } } })
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { title submissions { status } } }"
+}
+
+### 8. Pha thu ca 5: Co argument chua ho tro ({ assignment(id: 1) { title } })
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignment(id: 1) { title } }"
+}
+
+### 9. Pha thu ca 6: Truong bi lap ({ assignments { id id title } })
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id id title } }"
+}
+
+### 10. Pha thu ca 7: Sai phuong thuc GET /graphql
+GET {{baseUrl}}/graphql?query={assignments{id}}
+
+### 11. Pha thu ca 8: Khong dung Content-Type application/json
+POST {{baseUrl}}/graphql
+Content-Type: text/plain
+
+{"query":"{ assignments { id title } }"}
