@@ -1,0 +1,75 @@
+@baseUrl = http://localhost:5000
+
+### 1. GET thong tin dich vu
+GET {{baseUrl}}/
+
+### 2. REST day du de phuc vu sinh vien
+GET {{baseUrl}}/api/assignments
+
+### 3. GraphQL dashboard
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { id title isOpen } }"}
+
+### 4. GraphQL thong tin bai tap va so luot nop
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { id title dueDate submissionCount } }"}
+
+### 5. Truong score khong ho tro
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { id score } }"}
+
+### 6. Query rong
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":""}
+
+### 7. Sai chu hoa Title
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { id Title } }"}
+
+### 8. Thieu Content-Type
+POST {{baseUrl}}/graphql
+
+{"query":"{ assignments { id title } }"}
+
+### Them: truy van long submissions (khong duoc ho tro)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { id submissions { studentCode status } } }"}
+
+### Them: assignment(id: 1) (khong duoc ho tro)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignment(id: 1) { id title } }"}
+
+### Them: truong id trung (chap nhan va chi tra id mot lan)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { id id title } }"}
+
+### Them: banana + assignments (root sai)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ banana assignments { id title } }"}
+
+### Them: GET /graphql (sai HTTP method)
+GET {{baseUrl}}/graphql
+
+### Them: sai ten khoa q thay vi query
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"q":"{ assignments { id title } }"}
