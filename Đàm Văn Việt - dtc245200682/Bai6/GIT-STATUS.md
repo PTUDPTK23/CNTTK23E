@@ -1,10 +1,8 @@
-# Tình trạng nộp Bài 6
+# Trạng thái nộp lại Bài 6
 
-- Sinh viên: Đàm Văn Việt — dtc245200682.
-- Email Git: dtc245200682@ictu.edu.vn; tài khoản GitHub đã kiểm tra là Viet0810.
-- Bản cục bộ có hơn tám commit theo các bước, nhánh bai6-dtc245200682.
-- Đường dẫn bài nộp: Đàm Văn Việt - dtc245200682/Bai6/.
-- Đã kiểm tra README repo lớp và chuẩn bị nhánh từ main hiện tại.
-- Đã push lên fork Viet0810/CNTTK23E và mở [PR #287](https://github.com/PTUDPTK23/CNTTK23E/pull/287) vào main của repo lớp.
-- Đã kiểm tra PR đang mở, không phải draft; chỉ thay đổi trong thư mục Bài 6 của sinh viên. Đây là trạng thái nộp, chưa phải kết quả chấm.
-- Hai solution build 0 lỗi, 0 cảnh báo; 19 kiểm tra chính và 4 kiểm tra broker đạt. Có 20 ảnh minh chứng, tên ảnh và chú thích không ghi số trang.
+- Sinh viên Đàm Văn Việt — dtc245200682, tài khoản Viet0810, email Git dtc245200682@ictu.edu.vn.
+- Nhánh mới: bai6-nop-lai-dtc245200682; thư mục Đàm Văn Việt - dtc245200682/Bai6/.
+- PR cũ #287 đã merge và closed lúc 13:36:35 ngày 17/12/2026 giờ Việt Nam; không còn mở để đóng.
+- Bộ ảnh nộp lại trong anh/: CD1, CD2, PT1, PT2, PT3a/b, PT4a/b, HTTP; tất cả PNG ≤ 1 MB, có lệnh/kết quả/đường dẫn MSSV/commit.
+- Đã build và chạy lại 19 kiểm tra chính, 4 kiểm tra broker thành công. README nhúng ảnh vào bảng đối chiếu.
+- Đang hoàn thiện commit và kiểm tra phạm vi; chỉ ghi đã push/mở PR sau khi nhận biên nhận thực tế.
