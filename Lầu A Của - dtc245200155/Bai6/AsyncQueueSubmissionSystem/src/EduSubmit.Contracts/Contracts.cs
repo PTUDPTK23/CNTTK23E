@@ -27,7 +27,7 @@ public enum SubmissionStatus
 public sealed record SubmitAssignmentRequest(
     string StudentId,
     string AssignmentId,
-    string AnswerText,
+    string? AnswerText = null,
     int Priority = 1);
 
 /// <summary>
