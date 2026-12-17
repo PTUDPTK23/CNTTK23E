@@ -5,6 +5,8 @@ using EduSubmit.Contracts;
 using RabbitMQ.Client;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole();
 builder.WebHost.UseUrls(builder.Configuration["Urls"] ?? "http://localhost:5000");
 builder.Services.AddSingleton<SubmissionStore>();
 builder.Services.AddSingleton<RabbitMqPublisher>();
