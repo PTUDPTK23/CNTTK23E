@@ -17,7 +17,8 @@ public sealed record GradingJobMessage(
     string StudentId,
     string AnswerText,
     DateTimeOffset SubmittedAt,
-    int Priority = 1);
+    int Priority = 1,
+    bool IsPt1Demo = false);
 
 public sealed record SubmissionAcceptedResponse(int SubmissionId, string Status, string StatusUrl);
 
