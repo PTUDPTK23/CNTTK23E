@@ -8,7 +8,7 @@
 # Đổi hạn: chỉ cần sửa khối HAN bên dưới (giờ Việt Nam, +07:00).
 name: Kiem tra han nop
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize, edited]
 permissions:
   pull-requests: write
