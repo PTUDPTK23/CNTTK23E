@@ -5,6 +5,11 @@ using RabbitMQ.Client;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddJsonFile("appsettings.json", optional: true).AddEnvironmentVariables();
+var pt1DemoMode = string.Equals(builder.Configuration["PT1_DEMO_MODE"], "true", StringComparison.OrdinalIgnoreCase);
+if (pt1DemoMode && (builder.Environment.IsProduction()
+    || string.Equals(builder.Configuration["ASPNETCORE_ENVIRONMENT"], "Production", StringComparison.OrdinalIgnoreCase)
+    || string.Equals(builder.Configuration["DOTNET_ENVIRONMENT"], "Production", StringComparison.OrdinalIgnoreCase)))
+    throw new InvalidOperationException("PT1_DEMO_MODE cannot be enabled in Production.");
 builder.WebHost.UseUrls("http://localhost:5000");
 builder.Services.AddSingleton<SubmissionStore>();
 builder.Services.AddSingleton<RabbitMqPublisher>();
@@ -34,14 +39,15 @@ app.MapPost("/api/submissions", async (HttpRequest httpRequest, SubmissionStore 
         return Results.BadRequest(new { error = "assignmentId must be a positive integer." });
     if (string.IsNullOrWhiteSpace(request.StudentId))
         return Results.BadRequest(new { error = "studentId is required." });
-    if (string.IsNullOrWhiteSpace(request.AnswerText))
-        return Results.BadRequest(new { error = "answerText is required." });
     if (request.Priority is < 1 or > 3)
         return Results.BadRequest(new { error = "priority chi nhan 1 (thuong), 2 (cao), 3 (khan)." });
+    var missingAnswer = string.IsNullOrWhiteSpace(request.AnswerText);
+    if (missingAnswer && !pt1DemoMode)
+        return Results.BadRequest(new { error = "answerText is required." });
 
     var id = store.Create();
     var job = new GradingJobMessage(id, request.AssignmentId, request.StudentId,
-        request.AnswerText, DateTimeOffset.UtcNow, request.Priority);
+        request.AnswerText ?? string.Empty, DateTimeOffset.UtcNow, request.Priority, IsPt1Demo: missingAnswer);
     try
     {
         await publisher.PublishAsync(job, cancellationToken);
@@ -90,8 +96,6 @@ internal sealed class RabbitMqPublisher(IConfiguration configuration) : IAsyncDi
     {
         HostName = configuration["RabbitMq:HostName"] ?? "localhost",
         Port = int.TryParse(configuration["RabbitMq:Port"], out var port) ? port : 5673,
-        UserName = configuration["RabbitMq:UserName"] ?? "guest",
-        Password = configuration["RabbitMq:Password"] ?? "guest",
         AutomaticRecoveryEnabled = true
     };
 
