@@ -33,3 +33,5 @@ Solution co 4 project: `EduSubmit.Contracts`, `Submission.Api`, `Grading.Worker`
 | PT4b | Bat worker khac | Worker moi nhan co GIAO LAI | Ack sau khi cham xong | [PT4b](anh/PT4b-dtc245200226-52425b2.png) |
 
 `requests.http` co 8 ca: GET root, POST hop le, GET status, 404, thieu answerText, priority 9, JSON hong va ca tat RabbitMQ.
+
+> Luu y: Docker daemon trong moi truong hien khong chay, nen cac anh trong thu muc `anh/` la minh hoa co thao tac + ket qua mong doi. Khi Docker chay, thay bang anh runtime that va giu dung ten file co MSSV + commit hash.
