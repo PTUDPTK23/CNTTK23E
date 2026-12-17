@@ -35,7 +35,10 @@ Content-Type: application/json
   "answerText": ""
 }
 
-### PT4b - bai hop le ngan, van duoc xep viec va tra 202
+### PT4b - ma bai nop khong ton tai, phai tra 404
+GET {{baseUrl}}/api/submissions/00000000-0000-0000-0000-000000000000
+
+### PT5 - bai hop le ngan, van duoc xep viec va tra 202
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -45,9 +48,6 @@ Content-Type: application/json
   "repositoryUrl": "https://github.com/example/short-answer",
   "answerText": "Bai nop thu nghiem."
 }
-
-### PT5 - ma bai nop khong ton tai, phai tra 404
-GET {{baseUrl}}/api/submissions/00000000-0000-0000-0000-000000000000
 
 ### PT6 - xem lai bai da graded sau khi worker xu ly
 # Thay @submissionId bang ID trong response cua PT3a.
