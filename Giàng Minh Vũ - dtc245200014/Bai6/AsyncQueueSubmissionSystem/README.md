@@ -1,5 +1,7 @@
 # AsyncQueueSubmissionSystem
 
+> Hướng dẫn tổng hợp Bài 6, bốn project ứng dụng, ba nội dung giải thích và bảng PT1–PT4 nằm trong [README ở thư mục Bai6](../README.md). Các trạng thái broker trong tài liệu này được ghi từ lần triển khai trước; chúng chưa được chạy lại trong lượt cập nhật hiện tại.
+
 Phần 3: API xác thực yêu cầu, đưa job bền vững vào RabbitMQ và trả `202 Accepted`; console worker chấm bài ở nền. Solution dùng .NET 10 và `RabbitMQ.Client` 7.2.2.
 
 ## Cấu trúc
@@ -149,7 +151,9 @@ Không xóa queue để thử. Chỉ thao tác trên `edusubmit.grading.jobs` n�
 
 Slide mở rộng Bài 6 có thể bổ sung PUT API; luồng cơ bản ở đây chỉ giữ `Processing` và in điểm tại worker.
 
-## Trạng thái xác minh của lần triển khai
+## Trạng thái xác minh của lần triển khai trước
+
+Các kết quả dưới đây được giữ lại làm ghi chép lịch sử của lần triển khai trước, không phải xác minh của lượt cập nhật hiện tại. Xem `../README.md` để biết chính xác các bước vừa được build/kiểm tra và các ca broker vẫn chưa chạy.
 
 - `dotnet build .\AsyncQueueSubmissionSystem.slnx`: thành công, 0 warning, 0 error.
 - API thật: `GET /` 200; POST hợp lệ 202; status URL 200/`Processing`; ID lạ 404.
@@ -162,3 +166,52 @@ Slide mở rộng Bài 6 có thể bổ sung PUT API; luồng cơ bản ở đâ
 - Trang quản trị web trả 401 nếu không gửi đăng nhập; trạng thái queue đã được xác minh qua Management HTTP API bằng tài khoản guest cục bộ.
 
 Xem `requests.http` để chạy lại các ca API. Kết quả chấm không được ghi lại trong API: worker chỉ in điểm theo luồng cơ bản.
+
+## PT1: tái hiện job thiếu `answerText` (chỉ Development)
+
+Chế độ thử nghiệm mặc định tắt. Chỉ dùng broker local của bài này tại AMQP `localhost:5673`, Management `http://localhost:15673`, queue `edusubmit.grading.jobs`. Không bật khi chạy bình thường. API từ chối khởi động nếu `PT1_DEMO_MODE=true` và environment là `Production`; worker cũng có kiểm tra tương tự. Cờ chỉ bỏ qua validation `answerText` khi trường thiếu/rỗng; JSON, `assignmentId`, `studentId` và Priority 1–3 vẫn được kiểm tra.
+
+Trước khi thử, xác nhận đúng broker/container và queue trên Management. Trước khi khởi chạy worker PT1, queue phải sạch (`Ready=0`, `Unacked=0`) và `consumers=0`. Sau khi worker chạy, xác nhận log báo PT1 enabled và Management báo đúng một consumer; nếu có consumer khác thì dừng, không gửi request. Không gửi thử nếu đang có job khác hoặc không thể xác định nội dung queue. Không xóa/purge queue hay dừng container.
+
+### Cửa sổ PowerShell API
+
+```powershell
+Set-Location "D:\Code_demo\Bai1\CNTTK23E\Giàng Minh Vũ - dtc245200014\Bai6\AsyncQueueSubmissionSystem"
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+$env:PT1_DEMO_MODE = "true"
+dotnet run --project .\src\Submission.Api
+```
+
+### Cửa sổ PowerShell worker
+
+```powershell
+Set-Location "D:\Code_demo\Bai1\CNTTK23E\Giàng Minh Vũ - dtc245200014\Bai6\AsyncQueueSubmissionSystem"
+$env:DOTNET_ENVIRONMENT = "Development"
+$env:PT1_DEMO_MODE = "true"
+$env:PT1_HOLD_SECONDS = "120"
+dotnet run --project .\src\Grading.Worker
+```
+
+Worker chỉ giữ job PT1 có dấu nhận diện, tối đa một delivery, không ACK/NACK và không requeue khi xử lý. Prefetch bằng 1 ngăn worker này nhận thêm job khi đang giữ delivery. Message sẽ được broker trả về `Ready` khi nhấn `Ctrl+C` hoặc khi hết thời gian an toàn (mặc định 120 giây, tối đa 300 giây).
+
+### Gửi yêu cầu PT1 và quan sát
+
+Từ cửa sổ PowerShell thứ ba:
+
+```powershell
+$body = '{"assignmentId":6101,"studentId":"pt1-demo-local"}'
+Invoke-WebRequest -Method Post -Uri http://localhost:5000/api/submissions -ContentType "application/json" -Body $body
+```
+
+Kỳ vọng API trả `202 Accepted`; console worker ghi `PT1 TEST FAILURE` và nói rõ delivery được giữ unacked; trang Management của broker local hiển thị queue `edusubmit.grading.jobs` có `Unacked=1`. Khi PT1 tắt, request thiếu `answerText` vẫn trả `400`. `requests.http` có cả request PT1 (chỉ kỳ vọng 202 khi bật cờ) và request thường thiếu answer (kỳ vọng 400 khi tắt cờ).
+
+Để ghi bằng chứng, tự chụp màn hình terminal có HTTP 202 và log worker cùng trang Management thể hiện đúng tên queue, `Ready`/`Unacked`; hoặc ghi thời điểm, status HTTP, submission ID, log và số liệu queue vào biên bản. Không cần sửa ảnh; chưa có ảnh nào được tạo bởi hướng dẫn này.
+
+### Dừng và khôi phục an toàn
+
+1. Nhấn `Ctrl+C` ở cửa sổ worker. Đợi channel đóng, rồi xác nhận trên Management `Unacked=0`, `Ready=1` (message thử đã được broker trả lại). Nếu worker tự hết thời gian, xác nhận tương tự. Không chạy thêm POST PT1.
+2. Trước khi loại bỏ message, xác nhận queue có đúng `Ready=1`, `Unacked=0`, không có consumer khác và đây là job PT1 vừa gửi (đối chiếu student ID/submission ID/log). Nếu có bất kỳ message nào khác hoặc số liệu không khớp, dừng tại đây; không chạy cleanup và yêu cầu người quản lý queue xác minh thủ công.
+3. Khi đã xác minh queue chỉ còn đúng message thử, mở worker mới với `PT1_DEMO_MODE` tắt (xóa biến trong cửa sổ PowerShell mới hoặc đặt `"false"`). Worker nhận diện dấu `IsPt1Demo` và NACK riêng message đó với `requeue=false`; xác nhận `Ready=0`, `Unacked=0`. Nếu chưa chắc queue chỉ chứa message thử, không dùng cách này.
+4. Dừng API bằng `Ctrl+C`. Trong từng cửa sổ đã dùng, khôi phục mặc định bằng `$env:PT1_DEMO_MODE = $null`; ở cửa sổ worker thử đặt thêm `$env:PT1_HOLD_SECONDS = $null`. Đặt `$env:ASPNETCORE_ENVIRONMENT = $null` / `$env:DOTNET_ENVIRONMENT = $null` nếu chúng được đặt riêng cho PT1.
+
+Khi chạy bình thường, không đặt `PT1_DEMO_MODE=true`. Không dùng dữ liệu thật cho ca thử nghiệm này.
