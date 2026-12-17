@@ -3,29 +3,27 @@
 **Trường Đại học Công nghệ Thông tin & Truyền thông - Đại học Thái Nguyên**
 
 Thư mục nộp bài tập và đồ án của sinh viên lớp **Phát triển ứng dụng phân tán** (K23.K1.D2.2627.CNTT K23E).
+## 📢 Thông báo – Bài 6: RabbitMQ và Worker Service (cập nhật 17/12/2026)
 
-## Hướng dẫn nộp bài (Fork + Pull Request)
-> Sinh viên chỉ có quyền **xem** repo này, **không push trực tiếp** được. Mọi bài nộp đều gửi qua **Pull Request (PR)**; giảng viên kiểm tra rồi mới gộp vào.
+**Hạn nộp (lớp CNTT K23E): đến 21h00 ngày 17/12/2026.** Không nộp: 0 điểm. Các bài cũ (Bài 1–5) không chấm trong đợt này.
 
-1. **Fork repo:** bấm nút **Fork** (góc trên bên phải) → **Create fork**. Bạn sẽ có bản sao riêng: `<tài-khoản-github>/CNTTK23E`.
-2. **Thêm bài vào fork của mình:** trong thư mục `[Họ và tên] - [Mã sinh viên]` của mình, tạo thư mục bài (`Bai1/`, `BaiTap1/`, `BTL/`, ...) rồi đưa bài vào.
-   - Trên web: vào thư mục của mình → **Add file → Upload files** → **Commit changes**.
-   - Hoặc dùng git:
-     ```bash
-     git clone https://github.com/<tài-khoản-github>/CNTTK23E.git
-     cd CNTTK23E
-     # chép bài vào thư mục "<Họ và tên> - <Mã sinh viên>/Bai1/"
-     git add .
-     git commit -m "Bai1 - <Mã sinh viên> - <Họ và tên>"
-     git push
-     ```
-3. **Tạo Pull Request:** ở trang fork, bấm **Contribute → Open pull request**. Tiêu đề PR **bắt buộc** theo mẫu: `Bai1 - dtc2452xxxxx - Nguyễn Văn A` (bài 2 thì `Bai2 - ...`). Bấm **Create pull request** là xong.
-4. **Sửa / bổ sung bài:** không tạo PR mới, chỉ cần commit thêm vào fork, PR cũ tự cập nhật. Trước khi làm bài mới, bấm **Sync fork** để fork có nội dung mới nhất.
+Bài nộp trước 21h00 ngày 17/12/2026 được tối đa 10 điểm. Bài nộp sau 21h00 (kể cả nộp lại) bị trừ 2 điểm, tối đa 8 điểm. Các bài nộp sau ngày 17/12/2026 tính 0 điểm.
 
-### Quy định
-- Chỉ thêm/sửa file **trong thư mục của chính mình**. PR sửa thư mục của bạn khác hoặc file chung (README, .github, ...) sẽ bị từ chối.
-- Hệ thống tự gắn nhãn theo thời điểm mở/cập nhật PR: **Đúng hạn**, **Muộn**, **Quá hạn**.
-- **Bài 2:** đúng hạn trước **12:00 ngày 11/11/2026**; nộp muộn đến **23:59 ngày 11/11/2026**; sau thời điểm này **đóng link nộp**: PR mở mới sẽ bị đóng tự động.
+**Cách nộp**
+- Tạo Pull Request mới, tiêu đề: `Bai6 - MSSV - Họ tên`. Bài nộp lại: đóng PR cũ.
+- Bài nằm trong `<Họ tên> - dtc<MSSV>/Bai6/`, chỉ sửa thư mục của mình, KHÔNG có `bin/`, `obj/`, `.vs/` (thêm `.gitignore` .NET).
+- Đủ 4 project: MessageSender, TaskProcessor, Submission.Api, Grading.Worker. `requests.http` từ 6 ca (mỗi request có dòng `# Mong đợi: ...`). `README.md` trả lời 3 câu giải thích kèm bảng phá thử. Từ 8 commit.
+
+**Ảnh minh chứng (căn cứ chấm điểm)** – đặt trong `Bai6/anh/`, nhúng vào cột Ảnh của bảng phá thử: `![PT1](anh/PT1.png)`
+- Ảnh chạy đúng: `CD1.png`, `CD2.png` (terminal API và worker, trang quản trị RabbitMQ http://localhost:15672 tab Queues thấy Ready, Unacked).
+- 4 ca phá thử, mỗi ca ít nhất 1 ảnh `PT1.png` … `PT4.png` (ca so sánh: `PT3a/PT3b`, `PT4a/PT4b`): PT1 gửi thiếu answerText (API vẫn 202, worker lỗi, Unacked 1); PT2 tắt RabbitMQ rồi POST (500 BrokerUnreachableException); PT3 tắt Grading.Worker giữa lúc chấm, bật worker khác (Unacked 1 sang Ready 1, in GIAO LAI); PT4 tắt worker, nộp 3 bài, bật lại (Ready 3 về 0).
+- Mỗi ảnh phải thấy: thao tác, kết quả, đường dẫn thư mục có MSSV của em, và mã commit ngắn (`git rev-parse --short HEAD`). Chụp cả cửa sổ (Win+Shift+S), chữ đọc được, PNG/JPG ≤ 1 MB, không chụp bằng điện thoại. Kết quả trong bảng phải khớp ảnh.
+
+**Thang điểm (tối đa 10):** Chạy được 4 (chấm theo ảnh, giảng viên chạy thử một số bài để đối chiếu) · Phá thử có ảnh 2 (4 ca × 0,5) · Giải thích 2 · requests.http 1 · Git & PR 1 · bài nâng cao đúng cộng tối đa 0,5.
+
+Ca phá thử không có ảnh, ảnh không đọc được hoặc không khớp bảng: 0 điểm ca đó. Dùng ảnh của bạn khác, ảnh trong slide hoặc tài liệu giảng viên: 0 điểm tiêu chí phá thử. Giảng viên có thể yêu cầu chạy lại hoặc quay video ngắn để đối chiếu. Phúc khảo trong 3 ngày sau khi công bố điểm, bằng bình luận trên PR.
+
+
 
 ## Danh sách sinh viên
 
@@ -43,49 +41,137 @@ Thư mục nộp bài tập và đồ án của sinh viên lớp **Phát triển
 | 10 | dtc245200155 | Lầu A Của | `Lầu A Của - dtc245200155` |
 | 11 | dtc245200041 | Sìn Văn Cương | `Sìn Văn Cương - dtc245200041` |
 | 12 | dtc245200607 | Sùng A Dà | `Sùng A Dà - dtc245200607` |
-| 13 | dtc245200226 | Hoàng Xuân Đoàn | `Hoàng Xuân Đoàn - dtc245200226` |
-| 14 | dtc245200209 | Trần Thị Dung | `Trần Thị Dung - dtc245200209` |
-| 15 | dtc245200623 | Hoàng Lý Trần Dương | `Hoàng Lý Trần Dương - dtc245200623` |
-| 16 | dtc245200859 | Phạm Văn Dương | `Phạm Văn Dương - dtc245200859` |
-| 17 | dtc245200361 | Vàng Văn Duy | `Vàng Văn Duy - dtc245200361` |
-| 18 | dtc245200988 | Lường Thị Giang | `Lường Thị Giang - dtc245200988` |
-| 19 | dtc241200006 | Lý Thị Hà | `Lý Thị Hà - dtc241200006` |
-| 20 | dtc245200767 | Lý Huy Hiệu | `Lý Huy Hiệu - dtc245200767` |
-| 21 | dtc245200039 | Bùi Thị Ngọc Hoa | `Bùi Thị Ngọc Hoa - dtc245200039` |
-| 22 | dtc245200476 | Nguyễn Xuân Hợp | `Nguyễn Xuân Hợp - dtc245200476` |
-| 23 | dtc245200125 | Lô Quốc Khánh | `Lô Quốc Khánh - dtc245200125` |
-| 24 | dtc245200665 | Giáp Đăng Khoa | `Giáp Đăng Khoa - dtc245200665` |
-| 25 | dtc245200131 | Vương Quốc Khoa | `Vương Quốc Khoa - dtc245200131` |
-| 26 | dtc245200287 | Phạm Bảo Lâm | `Phạm Bảo Lâm - dtc245200287` |
-| 27 | dtc245200680 | Hoàng Đức Lâm | `Hoàng Đức Lâm - dtc245200680` |
-| 28 | dtc245200571 | Thàng Xuân Lập | `Thàng Xuân Lập - dtc245200571` |
-| 29 | dtc245200363 | Giàng A Lênh | `Giàng A Lênh - dtc245200363` |
-| 30 | dtc245200858 | Dương Thị Khánh Linh | `Dương Thị Khánh Linh - dtc245200858` |
-| 31 | dtc245200327 | Nguyễn Doãn Thành Long | `Nguyễn Doãn Thành Long - dtc245200327` |
-| 32 | dtc245200349 | Lưu Quang Lực | `Lưu Quang Lực - dtc245200349` |
-| 33 | dtc245200198 | Nguyễn Khánh Ly | `Nguyễn Khánh Ly - dtc245200198` |
-| 34 | dtc245200002 | Hà Đức Minh | `Hà Đức Minh - dtc245200002` |
-| 35 | dtc245200413 | Nguyễn Thị Hồng Nhung | `Nguyễn Thị Hồng Nhung - dtc245200413` |
-| 36 | dtc245200480 | Nguyễn Xuân Phú | `Nguyễn Xuân Phú - dtc245200480` |
-| 37 | dtc245200592 | Thào A Pông | `Thào A Pông - dtc245200592` |
-| 38 | dtc245200935 | Mã Dương Quốc | `Mã Dương Quốc - dtc245200935` |
-| 39 | dtc241200007 | Vàng Thị Sinh | `Vàng Thị Sinh - dtc241200007` |
-| 40 | dtc245200852 | Nguyễn Anh Sơn | `Nguyễn Anh Sơn - dtc245200852` |
-| 41 | dtc245200344 | Long Minh Thành | `Long Minh Thành - dtc245200344` |
-| 42 | dtc245200501 | Dương Văn Thịnh | `Dương Văn Thịnh - dtc245200501` |
-| 43 | dtc245200184 | Nguyễn Tiến Thịnh | `Nguyễn Tiến Thịnh - dtc245200184` |
-| 44 | dtc245200850 | Đường Thị Tiến | `Đường Thị Tiến - dtc245200850` |
-| 45 | dtc245200860 | Trần Thị Huyền Trang | `Trần Thị Huyền Trang - dtc245200860` |
-| 46 | dtc245200016 | Đặng Quốc Trung | `Đặng Quốc Trung - dtc245200016` |
-| 47 | dtc245200120 | Nguyễn Duy Trường | `Nguyễn Duy Trường - dtc245200120` |
-| 48 | dtc245200019 | Diệp Quang Trường | `Diệp Quang Trường - dtc245200019` |
-| 49 | dtc245200758 | Hoàng Văn Tuấn | `Hoàng Văn Tuấn - dtc245200758` |
-| 50 | dtc245200250 | Phan Quang Tùng | `Phan Quang Tùng - dtc245200250` |
-| 51 | dtc245200211 | Trịnh Ngọc Tường | `Trịnh Ngọc Tường - dtc245200211` |
-| 52 | dtc245200078 | Bế Thị Thu Uyên | `Bế Thị Thu Uyên - dtc245200078` |
-| 53 | dtc245200700 | Hoàng Thế Văn | `Hoàng Thế Văn - dtc245200700` |
-| 54 | dtc245200682 | Đàm Văn Việt | `Đàm Văn Việt - dtc245200682` |
-| 55 | dtc245200309 | Phan Thế Vinh | `Phan Thế Vinh - dtc245200309` |
-| 56 | dtc245200194 | Lý A Vinh | `Lý A Vinh - dtc245200194` |
-| 57 | dtc245200014 | Giàng Minh Vũ | `Giàng Minh Vũ - dtc245200014` |
-| 58 | dtc241200004 | Phạm Long Vũ | `Phạm Long Vũ - dtc241200004` |
+| 13 | dtc245200124 | Nguyễn Mạnh Cường | `Nguyễn Mạnh Cường - dtc245200124` |
+| 14 | dtc245200226 | Hoàng Xuân Đoàn | `Hoàng Xuân Đoàn - dtc245200226` |
+| 15 | dtc245200209 | Trần Thị Dung | `Trần Thị Dung - dtc245200209` |
+| 16 | dtc245200623 | Hoàng Lý Trần Dương | `Hoàng Lý Trần Dương - dtc245200623` |
+| 17 | dtc245200859 | Phạm Văn Dương | `Phạm Văn Dương - dtc245200859` |
+| 18 | dtc245200361 | Vàng Văn Duy | `Vàng Văn Duy - dtc245200361` |
+| 19 | dtc245200988 | Lường Thị Giang | `Lường Thị Giang - dtc245200988` |
+| 20 | dtc241200006 | Lý Thị Hà | `Lý Thị Hà - dtc241200006` |
+| 21 | dtc245200767 | Lý Huy Hiệu | `Lý Huy Hiệu - dtc245200767` |
+| 22 | dtc245200849 | Nguyễn Hoàng Giang | `Nguyễn Hoàng Giang - dtc245200849` |
+| 23 | dtc245200039 | Bùi Thị Ngọc Hoa | `Bùi Thị Ngọc Hoa - dtc245200039` |
+| 24 | dtc245200476 | Nguyễn Xuân Hợp | `Nguyễn Xuân Hợp - dtc245200476` |
+| 25 | dtc245200125 | Lô Quốc Khánh | `Lô Quốc Khánh - dtc245200125` |
+| 26 | dtc245200665 | Giáp Đăng Khoa | `Giáp Đăng Khoa - dtc245200665` |
+| 27 | dtc245200131 | Vương Quốc Khoa | `Vương Quốc Khoa - dtc245200131` |
+| 28 | dtc245200287 | Phạm Bảo Lâm | `Phạm Bảo Lâm - dtc245200287` |
+| 29 | dtc245200680 | Hoàng Đức Lâm | `Hoàng Đức Lâm - dtc245200680` |
+| 30 | dtc245200571 | Thàng Xuân Lập | `Thàng Xuân Lập - dtc245200571` |
+| 31 | dtc245200363 | Giàng A Lênh | `Giàng A Lênh - dtc245200363` |
+| 32 | dtc245200858 | Dương Thị Khánh Linh | `Dương Thị Khánh Linh - dtc245200858` |
+| 33 | dtc245200327 | Nguyễn Doãn Thành Long | `Nguyễn Doãn Thành Long - dtc245200327` |
+| 34 | dtc245200349 | Lưu Quang Lực | `Lưu Quang Lực - dtc245200349` |
+| 35 | dtc245200198 | Nguyễn Khánh Ly | `Nguyễn Khánh Ly - dtc245200198` |
+| 36 | dtc245200002 | Hà Đức Minh | `Hà Đức Minh - dtc245200002` |
+| 37 | dtc245200413 | Nguyễn Thị Hồng Nhung | `Nguyễn Thị Hồng Nhung - dtc245200413` |
+| 38 | dtc245200480 | Nguyễn Xuân Phú | `Nguyễn Xuân Phú - dtc245200480` |
+| 39 | dtc245200592 | Thào A Pông | `Thào A Pông - dtc245200592` |
+| 40 | dtc245200935 | Mã Dương Quốc | `Mã Dương Quốc - dtc245200935` |
+| 41 | dtc241200007 | Vàng Thị Sinh | `Vàng Thị Sinh - dtc241200007` |
+| 42 | dtc245200852 | Nguyễn Anh Sơn | `Nguyễn Anh Sơn - dtc245200852` |
+| 43 | dtc245200344 | Long Minh Thành | `Long Minh Thành - dtc245200344` |
+| 44 | dtc245200501 | Dương Văn Thịnh | `Dương Văn Thịnh - dtc245200501` |
+| 45 | dtc245200184 | Nguyễn Tiến Thịnh | `Nguyễn Tiến Thịnh - dtc245200184` |
+| 46 | dtc245200850 | Đường Thị Tiến | `Đường Thị Tiến - dtc245200850` |
+| 47 | dtc245200860 | Trần Thị Huyền Trang | `Trần Thị Huyền Trang - dtc245200860` |
+| 48 | dtc245200016 | Đặng Quốc Trung | `Đặng Quốc Trung - dtc245200016` |
+| 49 | dtc245200120 | Nguyễn Duy Trường | `Nguyễn Duy Trường - dtc245200120` |
+| 50 | dtc245200019 | Diệp Quang Trường | `Diệp Quang Trường - dtc245200019` |
+| 51 | dtc245200758 | Hoàng Văn Tuấn | `Hoàng Văn Tuấn - dtc245200758` |
+| 52 | dtc245200250 | Phan Quang Tùng | `Phan Quang Tùng - dtc245200250` |
+| 53 | dtc245200211 | Trịnh Ngọc Tường | `Trịnh Ngọc Tường - dtc245200211` |
+| 54 | dtc245200078 | Bế Thị Thu Uyên | `Bế Thị Thu Uyên - dtc245200078` |
+| 55 | dtc245200700 | Hoàng Thế Văn | `Hoàng Thế Văn - dtc245200700` |
+| 56 | dtc245200682 | Đàm Văn Việt | `Đàm Văn Việt - dtc245200682` |
+| 57 | dtc245200309 | Phan Thế Vinh | `Phan Thế Vinh - dtc245200309` |
+| 58 | dtc245200194 | Lý A Vinh | `Lý A Vinh - dtc245200194` |
+| 59 | dtc245200014 | Giàng Minh Vũ | `Giàng Minh Vũ - dtc245200014` |
+| 60 | dtc241200004 | Phạm Long Vũ | `Phạm Long Vũ - dtc241200004` |
+| 61 | dtc251200016 | Nguyễn Công Vĩnh | `Nguyễn Công Vĩnh - dtc251200016` |
+
+## Hướng dẫn nộp dự án – Phát triển ứng dụng phân tán (CNTT K23E)
+
+### 1. Quy định chung
+- Dự án kéo dài **9 tuần**. Mỗi tuần nộp vào một thư mục riêng: `Tuan1`, `Tuan2`, … `Tuan9`.
+- Mỗi sinh viên làm **đúng đề tài đã đăng ký**. Tên thư mục dự án ghi trong bảng ở mục 4, **không tự đặt hoặc đổi tên**.
+- **Hạn nộp Tuần 1 của lớp K23E: 23h59 thứ Ba 17/11/2026.** Sau hạn này Tuần 1 không nhận bài. Hạn các tuần sau sẽ được thông báo.
+
+### 2. Cấu trúc thư mục
+Trong thư mục cá nhân của mình, dự án nằm trong `DuAn/`, bên trong là thư mục tên dự án (theo bảng mục 4), rồi đến từng tuần:
+
+```
+Nguyễn Văn A - dtc245200xxx/
+└── DuAn/
+    └── DT03_HeThongDatVeSuKienPhanTan/     <- tên dự án đúng theo bảng mục 4
+        ├── Tuan1/
+        │   ├── README.md
+        │   └── (mã nguồn, báo cáo ...)
+        └── Tuan2/ ...
+```
+
+### 3. Cách nộp
+1. Tạo thư mục theo đúng đường dẫn ở bảng mục 4, đặt toàn bộ bài làm Tuần 1 vào `Tuan1/`.
+2. Commit, push và mở **Pull Request** vào nhánh `main` của repo này (giống cách nộp Bài 1, Bài 2).
+3. Đặt tên PR: `DuAn-Tuan1 - MSSV - Họ tên`
+4. Mỗi tuần chỉ **một PR**. Giảng viên yêu cầu sửa thì **push thêm commit vào chính PR đó**, không mở PR mới. Việc sửa cũng phải xong trước hạn.
+5. Chỉ thêm file trong thư mục của mình. PR sửa thư mục của bạn khác hoặc sai đường dẫn sẽ bị trả lại.
+
+### 4. Tên dự án và thư mục nộp Tuần 1 của từng sinh viên
+Sinh viên không có tên trong bảng (chưa đăng ký đề tài) liên hệ giảng viên trước hạn nộp.
+
+| STT | MSSV | Họ và tên | Đề tài | Thư mục nộp Tuần 1 |
+|---|---|---|---|---|
+| 1 | dtc245200156 | Giàng Hồng Anh | 20 – Hệ thống thư viện đặt mượn sách phân tán | `Giàng Hồng Anh - dtc245200156/DuAn/DT20_HeThongThuVienDatMuonSachPhanTan/Tuan1/` |
+| 2 | dtc235200025 | Hoàng Tiến Anh | 10 – Hệ thống đấu giá trực tuyến | `Hoàng Tiến Anh - dtc235200025/DuAn/DT10_HeThongDauGiaTrucTuyen/Tuan1/` |
+| 3 | dtc245200107 | Hoàng Thị Kiều Anh | 08 – Hệ thống theo dõi bưu gửi | `Hoàng Thị Kiều Anh - dtc245200107/DuAn/DT08_HeThongTheoDoiBuuGui/Tuan1/` |
+| 4 | dtc245200851 | Lê Hải Anh | 09 – Hệ thống đặt lịch khám và quản lý hàng đợi | `Lê Hải Anh - dtc245200851/DuAn/DT09_HeThongDatLichKhamVaQuanLyHangDoi/Tuan1/` |
+| 5 | dtc245200615 | Trần Tuấn Anh | 10 – Hệ thống đấu giá trực tuyến | `Trần Tuấn Anh - dtc245200615/DuAn/DT10_HeThongDauGiaTrucTuyen/Tuan1/` |
+| 6 | dtc245200711 | Thào A Chả | 06 – Hệ thống giám sát cảm biến IoT | `Thào A Chả - dtc245200711/DuAn/DT06_HeThongGiamSatCamBienIot/Tuan1/` |
+| 7 | dtc245200041 | Sìn Văn Cương | 09 – Hệ thống đặt lịch khám và quản lý hàng đợi | `Sìn Văn Cương - dtc245200041/DuAn/DT09_HeThongDatLichKhamVaQuanLyHangDoi/Tuan1/` |
+| 8 | dtc245200607 | Sùng A Dà | 07 – Hệ thống hỗ trợ yêu cầu khách hàng | `Sùng A Dà - dtc245200607/DuAn/DT07_HeThongHoTroYeuCauKhachHang/Tuan1/` |
+| 9 | dtc245200226 | Hoàng Xuân Đoàn | 04 – Hệ thống đặt món và xử lý tại bếp | `Hoàng Xuân Đoàn - dtc245200226/DuAn/DT04_HeThongDatMonVaXuLyTaiBep/Tuan1/` |
+| 10 | dtc245200209 | Trần Thị Dung | 11 – Hệ thống gửi thông báo hàng loạt | `Trần Thị Dung - dtc245200209/DuAn/DT11_HeThongGuiThongBaoHangLoat/Tuan1/` |
+| 11 | dtc245200623 | Hoàng Lý Trần Dương | 20 – Hệ thống thư viện đặt mượn sách phân tán | `Hoàng Lý Trần Dương - dtc245200623/DuAn/DT20_HeThongThuVienDatMuonSachPhanTan/Tuan1/` |
+| 12 | dtc245200859 | Phạm Văn Dương | 02 – Hệ thống đăng ký học phần thời gian thực | `Phạm Văn Dương - dtc245200859/DuAn/DT02_HeThongDangKyHocPhanThoiGianThuc/Tuan1/` |
+| 13 | dtc245200988 | Lường Thị Giang | 12 – Hệ thống phê duyệt tài liệu phân tán | `Lường Thị Giang - dtc245200988/DuAn/DT12_HeThongPheDuyetTaiLieuPhanTan/Tuan1/` |
+| 14 | dtc241200006 | Lý Thị Hà | 12 – Hệ thống phê duyệt tài liệu phân tán | `Lý Thị Hà - dtc241200006/DuAn/DT12_HeThongPheDuyetTaiLieuPhanTan/Tuan1/` |
+| 15 | dtc245200767 | Lý Huy Hiệu | 05 – Hệ thống xử lý tệp bất đồng bộ | `Lý Huy Hiệu - dtc245200767/DuAn/DT05_HeThongXuLyTepBatDongBo/Tuan1/` |
+| 16 | dtc245200039 | Bùi Thị Ngọc Hoa | 11 – Hệ thống gửi thông báo hàng loạt | `Bùi Thị Ngọc Hoa - dtc245200039/DuAn/DT11_HeThongGuiThongBaoHangLoat/Tuan1/` |
+| 17 | dtc245200476 | Nguyễn Xuân Hợp | 09 – Hệ thống đặt lịch khám và quản lý hàng đợi | `Nguyễn Xuân Hợp - dtc245200476/DuAn/DT09_HeThongDatLichKhamVaQuanLyHangDoi/Tuan1/` |
+| 18 | dtc245200125 | Lô Quốc Khánh | 18 – Hệ thống đăng ký sự kiện và check-in | `Lô Quốc Khánh - dtc245200125/DuAn/DT18_HeThongDangKySuKienVaCheckIn/Tuan1/` |
+| 19 | dtc245200665 | Giáp Đăng Khoa | 09 – Hệ thống đặt lịch khám và quản lý hàng đợi | `Giáp Đăng Khoa - dtc245200665/DuAn/DT09_HeThongDatLichKhamVaQuanLyHangDoi/Tuan1/` |
+| 20 | dtc245200131 | Vương Quốc Khoa | 04 – Hệ thống đặt món và xử lý tại bếp | `Vương Quốc Khoa - dtc245200131/DuAn/DT04_HeThongDatMonVaXuLyTaiBep/Tuan1/` |
+| 21 | dtc245200287 | Phạm Bảo Lâm | 20 – Hệ thống thư viện đặt mượn sách phân tán | `Phạm Bảo Lâm - dtc245200287/DuAn/DT20_HeThongThuVienDatMuonSachPhanTan/Tuan1/` |
+| 22 | dtc245200680 | Hoàng Đức Lâm | 11 – Hệ thống gửi thông báo hàng loạt | `Hoàng Đức Lâm - dtc245200680/DuAn/DT11_HeThongGuiThongBaoHangLoat/Tuan1/` |
+| 23 | dtc245200571 | Thàng Xuân Lập | 15 – Hệ thống nộp bài và chấm bài tự động | `Thàng Xuân Lập - dtc245200571/DuAn/DT15_HeThongNopBaiVaChamBaiTuDong/Tuan1/` |
+| 24 | dtc245200363 | Giàng A Lênh | 16 – Hệ thống chat hỗ trợ trực tuyến | `Giàng A Lênh - dtc245200363/DuAn/DT16_HeThongChatHoTroTrucTuyen/Tuan1/` |
+| 25 | dtc245200858 | Dương Thị Khánh Linh | 08 – Hệ thống theo dõi bưu gửi | `Dương Thị Khánh Linh - dtc245200858/DuAn/DT08_HeThongTheoDoiBuuGui/Tuan1/` |
+| 26 | dtc245200327 | Nguyễn Doãn Thành Long | 15 – Hệ thống nộp bài và chấm bài tự động | `Nguyễn Doãn Thành Long - dtc245200327/DuAn/DT15_HeThongNopBaiVaChamBaiTuDong/Tuan1/` |
+| 27 | dtc245200349 | Lưu Quang Lực | 11 – Hệ thống gửi thông báo hàng loạt | `Lưu Quang Lực - dtc245200349/DuAn/DT11_HeThongGuiThongBaoHangLoat/Tuan1/` |
+| 28 | dtc245200198 | Nguyễn Khánh Ly | 03 – Hệ thống đặt vé sự kiện phân tán | `Nguyễn Khánh Ly - dtc245200198/DuAn/DT03_HeThongDatVeSuKienPhanTan/Tuan1/` |
+| 29 | dtc245200002 | Hà Đức Minh | 10 – Hệ thống đấu giá trực tuyến | `Hà Đức Minh - dtc245200002/DuAn/DT10_HeThongDauGiaTrucTuyen/Tuan1/` |
+| 30 | dtc245200413 | Nguyễn Thị Hồng Nhung | 12 – Hệ thống phê duyệt tài liệu phân tán | `Nguyễn Thị Hồng Nhung - dtc245200413/DuAn/DT12_HeThongPheDuyetTaiLieuPhanTan/Tuan1/` |
+| 31 | dtc245200592 | Thào A Pông | 17 – Hệ thống đặt chuyến xe | `Thào A Pông - dtc245200592/DuAn/DT17_HeThongDatChuyenXe/Tuan1/` |
+| 32 | dtc245200935 | Mã Dương Quốc | 11 – Hệ thống gửi thông báo hàng loạt | `Mã Dương Quốc - dtc245200935/DuAn/DT11_HeThongGuiThongBaoHangLoat/Tuan1/` |
+| 33 | dtc241200007 | Vàng Thị Sinh | 12 – Hệ thống phê duyệt tài liệu phân tán | `Vàng Thị Sinh - dtc241200007/DuAn/DT12_HeThongPheDuyetTaiLieuPhanTan/Tuan1/` |
+| 34 | dtc245200852 | Nguyễn Anh Sơn | 08 – Hệ thống theo dõi bưu gửi | `Nguyễn Anh Sơn - dtc245200852/DuAn/DT08_HeThongTheoDoiBuuGui/Tuan1/` |
+| 35 | dtc245200344 | Long Minh Thành | 10 – Hệ thống đấu giá trực tuyến | `Long Minh Thành - dtc245200344/DuAn/DT10_HeThongDauGiaTrucTuyen/Tuan1/` |
+| 36 | dtc245200501 | Dương Văn Thịnh | 10 – Hệ thống đấu giá trực tuyến | `Dương Văn Thịnh - dtc245200501/DuAn/DT10_HeThongDauGiaTrucTuyen/Tuan1/` |
+| 37 | dtc245200184 | Nguyễn Tiến Thịnh | 04 – Hệ thống đặt món và xử lý tại bếp | `Nguyễn Tiến Thịnh - dtc245200184/DuAn/DT04_HeThongDatMonVaXuLyTaiBep/Tuan1/` |
+| 38 | dtc245200850 | Đường Thị Tiến | 11 – Hệ thống gửi thông báo hàng loạt | `Đường Thị Tiến - dtc245200850/DuAn/DT11_HeThongGuiThongBaoHangLoat/Tuan1/` |
+| 39 | dtc245200016 | Đặng Quốc Trung | 09 – Hệ thống đặt lịch khám và quản lý hàng đợi | `Đặng Quốc Trung - dtc245200016/DuAn/DT09_HeThongDatLichKhamVaQuanLyHangDoi/Tuan1/` |
+| 40 | dtc245200120 | Nguyễn Duy Trường | 08 – Hệ thống theo dõi bưu gửi | `Nguyễn Duy Trường - dtc245200120/DuAn/DT08_HeThongTheoDoiBuuGui/Tuan1/` |
+| 41 | dtc245200019 | Diệp Quang Trường | 10 – Hệ thống đấu giá trực tuyến | `Diệp Quang Trường - dtc245200019/DuAn/DT10_HeThongDauGiaTrucTuyen/Tuan1/` |
+| 42 | dtc245200758 | Hoàng Văn Tuấn | 20 – Hệ thống thư viện đặt mượn sách phân tán | `Hoàng Văn Tuấn - dtc245200758/DuAn/DT20_HeThongThuVienDatMuonSachPhanTan/Tuan1/` |
+| 43 | dtc245200250 | Phan Quang Tùng | 18 – Hệ thống đăng ký sự kiện và check-in | `Phan Quang Tùng - dtc245200250/DuAn/DT18_HeThongDangKySuKienVaCheckIn/Tuan1/` |
+| 44 | dtc245200211 | Trịnh Ngọc Tường | 15 – Hệ thống nộp bài và chấm bài tự động | `Trịnh Ngọc Tường - dtc245200211/DuAn/DT15_HeThongNopBaiVaChamBaiTuDong/Tuan1/` |
+| 45 | dtc245200078 | Bế Thị Thu Uyên | 12 – Hệ thống phê duyệt tài liệu phân tán | `Bế Thị Thu Uyên - dtc245200078/DuAn/DT12_HeThongPheDuyetTaiLieuPhanTan/Tuan1/` |
+| 46 | dtc245200682 | Đàm Văn Việt | 09 – Hệ thống đặt lịch khám và quản lý hàng đợi | `Đàm Văn Việt - dtc245200682/DuAn/DT09_HeThongDatLichKhamVaQuanLyHangDoi/Tuan1/` |
+| 47 | dtc245200309 | Phan Thế Vinh | 05 – Hệ thống xử lý tệp bất đồng bộ | `Phan Thế Vinh - dtc245200309/DuAn/DT05_HeThongXuLyTepBatDongBo/Tuan1/` |
+| 48 | dtc245200194 | Lý A Vinh | 01 – Hệ thống xử lý đơn hàng và thông báo trạng thái phân tán | `Lý A Vinh - dtc245200194/DuAn/DT01_HeThongXuLyDonHangVaThongBaoTrangThaiPhanTan/Tuan1/` |
+| 49 | dtc245200014 | Giàng Minh Vũ | 18 – Hệ thống đăng ký sự kiện và check-in | `Giàng Minh Vũ - dtc245200014/DuAn/DT18_HeThongDangKySuKienVaCheckIn/Tuan1/` |
+| 50 | dtc241200004 | Phạm Long Vũ | 19 – Hệ thống tra cứu dữ liệu học tập bằng GraphQL | `Phạm Long Vũ - dtc241200004/DuAn/DT19_HeThongTraCuuDuLieuHocTapBangGraphQL/Tuan1/` |
+| 51 | dtc245200849 | Nguyễn Hoàng Giang | 20 – Hệ thống thư viện đặt mượn sách phân tán | `Nguyễn Hoàng Giang - dtc245200849/DuAn/DT20_HeThongThuVienDatMuonSachPhanTan/Tuan1/` |
+| 52 | dtc245200124 | Nguyễn Mạnh Cường | 01 – Hệ thống xử lý đơn hàng và thông báo trạng thái phân tán | `Nguyễn Mạnh Cường - dtc245200124/DuAn/DT01_HeThongXuLyDonHangVaThongBaoTrangThaiPhanTan/Tuan1/` |
