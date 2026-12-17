@@ -5,4 +5,6 @@
 - PR cũ #287 đã merge và closed lúc 13:36:35 ngày 17/12/2026 giờ Việt Nam; không còn mở để đóng.
 - Bộ ảnh nộp lại trong anh/: CD1, CD2, PT1, PT2, PT3a/b, PT4a/b, HTTP; tất cả PNG ≤ 1 MB, có lệnh/kết quả/đường dẫn MSSV/commit.
 - Đã build và chạy lại 19 kiểm tra chính, 4 kiểm tra broker thành công. README nhúng ảnh vào bảng đối chiếu.
-- Đang hoàn thiện commit và kiểm tra phạm vi; chỉ ghi đã push/mở PR sau khi nhận biên nhận thực tế.
+- Đã push nhánh nộp lại và mở [PR #339](https://github.com/PTUDPTK23/CNTTK23E/pull/339) vào main repo lớp; đã xác nhận open, không draft.
+- Đã kiểm tra qua API GitHub: 9 commit mới; 85 file thay đổi chỉ thuộc Bai6; không bin/obj. Biên nhận tại evidence/resubmission-receipt.json.
+- Commit mã nguồn/kiểm thử trong ảnh: 6e21638; các commit sau ghi nhận ảnh, log và báo cáo.
