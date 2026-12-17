@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "fnywup2NPjI=",
+  "success": true,
+  "projectFilePath": "E:\\CNTTK23E\\Lý A Vinh - dtc245200194\\TaskQueueDemo\\src\\MessageSender\\MessageSender.csproj",
+  "expectedPackageFiles": [
+    "E:\\NuGet\\Packages\\rabbitmq.client\\7.2.2\\rabbitmq.client.7.2.2.nupkg.sha512",
+    "E:\\NuGet\\Packages\\system.threading.ratelimiting\\8.0.0\\system.threading.ratelimiting.8.0.0.nupkg.sha512"
+  ],
+  "logs": []
+}
