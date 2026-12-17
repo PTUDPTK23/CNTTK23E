@@ -23,13 +23,13 @@ Solution co 4 project: `EduSubmit.Contracts`, `Submission.Api`, `Grading.Worker`
 
 | Ca | Thao tac | Du doan | Ket qua | Anh |
 |---|---|---|---|---|
-| CD1 | Tat worker, POST 3 bai | API 202, Ready 3 | Chay that sau khi bat RabbitMQ | [CD1](anh/CD1-dtc245200226-COMMIT.png) |
-| CD2 | Bat worker, theo doi queue | Ready giam, Unacked tang roi ve 0 | 3 bai duoc cham | [CD2](anh/CD2-dtc245200226-COMMIT.png) |
-| PT1 | POST thieu answerText | 400, khong vao queue | 400 validation | [PT1](anh/PT1-dtc245200226-COMMIT.png) |
-| PT2 | POST JSON hong `{ abc` | 400, khong vao queue | 400 parse body | [PT2](anh/PT2-dtc245200226-COMMIT.png) |
-| PT3a | Tat RabbitMQ, POST | 500 BrokerUnreachableException | Broker khong san sang | [PT3a](anh/PT3a-dtc245200226-COMMIT.png) |
-| PT3b | Bat lai RabbitMQ, POST | 202 va queue nhan viec | Broker phuc hoi | [PT3b](anh/PT3b-dtc245200226-COMMIT.png) |
-| PT4a | Worker sap giua luc cham | Unacked 1 roi Ready 1 | Broker giao lai | [PT4a](anh/PT4a-dtc245200226-COMMIT.png) |
-| PT4b | Bat worker khac | Worker moi nhan co GIAO LAI | Ack sau khi cham xong | [PT4b](anh/PT4b-dtc245200226-COMMIT.png) |
+| CD1 | Tat worker, POST 3 bai | API 202, Ready 3 | Chay that sau khi bat RabbitMQ | [CD1](anh/CD1-dtc245200226-52425b2.png) |
+| CD2 | Bat worker, theo doi queue | Ready giam, Unacked tang roi ve 0 | 3 bai duoc cham | [CD2](anh/CD2-dtc245200226-52425b2.png) |
+| PT1 | POST thieu answerText | 400, khong vao queue | 400 validation | [PT1](anh/PT1-dtc245200226-52425b2.png) |
+| PT2 | POST JSON hong `{ abc` | 400, khong vao queue | 400 parse body | [PT2](anh/PT2-dtc245200226-52425b2.png) |
+| PT3a | Tat RabbitMQ, POST | 500 BrokerUnreachableException | Broker khong san sang | [PT3a](anh/PT3a-dtc245200226-52425b2.png) |
+| PT3b | Bat lai RabbitMQ, POST | 202 va queue nhan viec | Broker phuc hoi | [PT3b](anh/PT3b-dtc245200226-52425b2.png) |
+| PT4a | Worker sap giua luc cham | Unacked 1 roi Ready 1 | Broker giao lai | [PT4a](anh/PT4a-dtc245200226-52425b2.png) |
+| PT4b | Bat worker khac | Worker moi nhan co GIAO LAI | Ack sau khi cham xong | [PT4b](anh/PT4b-dtc245200226-52425b2.png) |
 
 `requests.http` co 8 ca: GET root, POST hop le, GET status, 404, thieu answerText, priority 9, JSON hong va ca tat RabbitMQ.
