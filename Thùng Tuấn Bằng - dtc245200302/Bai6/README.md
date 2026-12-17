@@ -1,6 +1,6 @@
 # Bài 6 — Hàng đợi RabbitMQ và Worker Service
 
-Sinh viên: **dtc235200025 — Hoàng Tiến Anh**. Môn Phát triển ứng dụng phân tán.
+Sinh viên: **dtc245200302-Thùng Tuấn Bằng**. Môn Phát triển ứng dụng phân tán.
 Thực hiện theo `Bai6_Hang-doi-RabbitMQ-Worker_Bai-giang.pdf`, gồm PI 6.2, PI 6.3, luyện tập Priority và BT1–BT4.
 
 ## Nội dung và kết quả kiểm tra
