@@ -23,12 +23,11 @@ app.MapPost("/api/submissions", async (
     CancellationToken cancellationToken) =>
 {
     if (string.IsNullOrWhiteSpace(request.AssignmentId) ||
-        string.IsNullOrWhiteSpace(request.StudentId) ||
-        string.IsNullOrWhiteSpace(request.AnswerText))
+        string.IsNullOrWhiteSpace(request.StudentId))
     {
         return Results.BadRequest(new
         {
-            error = "AssignmentId, StudentId va AnswerText la bat buoc."
+            error = "AssignmentId va StudentId la bat buoc."
         });
     }
 
