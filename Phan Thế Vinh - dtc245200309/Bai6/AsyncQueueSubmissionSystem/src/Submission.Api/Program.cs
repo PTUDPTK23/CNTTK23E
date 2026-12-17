@@ -13,6 +13,18 @@ builder.Services.AddHostedService<GradingResultListener>();
 
 var app = builder.Build();
 
+app.MapGet("/", () => Results.Ok(new
+{
+    service = "Submission.Api",
+    status = "Running",
+    endpoints = new[]
+    {
+        "GET /health",
+        "POST /api/submissions",
+        "GET /api/submissions/{id}"
+    }
+}));
+
 app.MapGet("/health", async (
     RabbitMqSubmissionService rabbitMq,
     IOptions<RabbitMqOptions> options,

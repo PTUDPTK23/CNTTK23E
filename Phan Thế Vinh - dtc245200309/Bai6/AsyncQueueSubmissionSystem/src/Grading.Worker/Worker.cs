@@ -53,6 +53,9 @@ public sealed class Worker : BackgroundService
 
                 await channel.BasicQosAsync(prefetchSize: 0, prefetchCount: 1, global: false, cancellationToken: stoppingToken);
 
+                var workerName = Environment.GetEnvironmentVariable("WORKER_NAME") ?? "W1";
+                var delaySeconds = int.TryParse(Environment.GetEnvironmentVariable("GRADING_DELAY_SECONDS"), out var d) && d > 0 ? d : 2;
+
                 var consumer = new AsyncEventingBasicConsumer(channel);
                 consumer.ReceivedAsync += async (_, ea) =>
                 {
@@ -62,19 +65,27 @@ public sealed class Worker : BackgroundService
                         var job = JsonSerializer.Deserialize<GradingJobMessage>(json);
                         if (job is null)
                         {
-                            _logger.LogWarning("Received null grading job payload. Sending NACK (requeue: false).");
+                            _logger.LogWarning("[{Worker}] Received null grading job payload. Sending NACK (requeue: false).", workerName);
                             await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: false, cancellationToken: stoppingToken);
                             return;
                         }
 
+                        if (string.IsNullOrWhiteSpace(job.AnswerText))
+                        {
+                            throw new InvalidOperationException($"Submission {job.SubmissionId} has empty AnswerText.");
+                        }
+
+                        var redeliveredTag = ea.Redelivered ? " GIAO LAI" : string.Empty;
                         _logger.LogInformation(
-                            "Grading Submission {SubmissionId} (Student: {StudentId}, Priority: {Priority})...",
+                            "[{Worker}] Nhan #{SubmissionId} (priority={Priority}){Redelivered}, cham {Delay}s...",
+                            workerName,
                             job.SubmissionId,
-                            job.StudentId,
-                            job.Priority);
+                            job.Priority,
+                            redeliveredTag,
+                            delaySeconds);
 
                         // Simulate grading workload
-                        await Task.Delay(2000, stoppingToken);
+                        await Task.Delay(TimeSpan.FromSeconds(delaySeconds), stoppingToken);
 
                         var score = Math.Clamp(60 + (job.AnswerText.Length % 41), 0, 100);
                         var result = new GradingResultMessage(
@@ -104,9 +115,12 @@ public sealed class Worker : BackgroundService
                         await channel.BasicAckAsync(ea.DeliveryTag, multiple: false, cancellationToken: stoppingToken);
 
                         _logger.LogInformation(
-                            "Completed & ACKed Submission {SubmissionId} (Score: {Score})",
+                            "[{Worker}] Da cham submission {SubmissionId}: score={Score}, student={StudentId}, priority={Priority}",
+                            workerName,
                             job.SubmissionId,
-                            score);
+                            score,
+                            job.StudentId,
+                            job.Priority);
                     }
                     catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
                     {
@@ -114,8 +128,8 @@ public sealed class Worker : BackgroundService
                     }
                     catch (Exception ex)
                     {
-                        _logger.LogError(ex, "Error grading submission. Sending NACK (requeue: false).");
-                        await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: false, cancellationToken: stoppingToken);
+                        // Leave message unacked on error so Unacked=1 is observable before channel closes
+                        _logger.LogError(ex, "[{Worker}] Loi xu ly submission (chua ack).", workerName);
                     }
                 };
 
