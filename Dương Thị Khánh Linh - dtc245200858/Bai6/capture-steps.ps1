@@ -20,5 +20,6 @@ if($CaptureDesktop){
   Add-Type -AssemblyName System.Drawing
   Add-Type -AssemblyName System.Windows.Forms
   $names=@('buoc1-rabbitmq-ready','buoc2-build','taskqueue-sender-worker','edusubmit-202-ready','edusubmit-worker-cham','edusubmit-3-worker-bt2','edusubmit-giao-lai-bt3')
-  foreach($n in $names){$bounds=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds;$bmp=[System.Drawing.Bitmap]::new($bounds.Width,$bounds.Height);$g=[System.Drawing.Graphics]::FromImage($bmp);$g.CopyFromScreen($bounds.Location,[System.Drawing.Point]::Empty,$bounds.Size);$bmp.Save((Join-Path $evidence ($n+'.png')),[System.Drawing.Imaging.ImageFormat]::Png);$g.Dispose();$bmp.Dispose()}
+  foreach($n in $names){Read-Host ("Stage desktop for " + $n + ", then press Enter to capture") | Out-Null;$bounds=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds;$bmp=[System.Drawing.Bitmap]::new($bounds.Width,$bounds.Height);$g=[System.Drawing.Graphics]::FromImage($bmp);$g.CopyFromScreen($bounds.Location,[System.Drawing.Point]::Empty,$bounds.Size);$bmp.Save((Join-Path $evidence ($n+'.png')),[System.Drawing.Imaging.ImageFormat]::Png);$g.Dispose();$bmp.Dispose()}
 }
+
