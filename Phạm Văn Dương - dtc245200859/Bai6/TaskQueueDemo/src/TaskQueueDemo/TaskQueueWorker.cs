@@ -35,24 +35,15 @@ public sealed class TaskQueueWorker : BackgroundService
             arguments: null,
             cancellationToken: stoppingToken);
 
-        await channel.BasicQosAsync(
-            prefetchSize: 0,
-            prefetchCount: 1,
-            global: false,
-            cancellationToken: stoppingToken);
+        await channel.BasicQosAsync(0, 1, false, stoppingToken);
 
         var consumer = new AsyncEventingBasicConsumer(channel);
         consumer.ReceivedAsync += async (_, eventArgs) =>
         {
-            WorkItem? workItem = null;
-
             try
             {
-                workItem = JsonSerializer.Deserialize<WorkItem>(eventArgs.Body.Span);
-                if (workItem is null)
-                {
-                    throw new JsonException("Thong diep rong.");
-                }
+                var workItem = JsonSerializer.Deserialize<WorkItem>(eventArgs.Body.Span)
+                    ?? throw new JsonException("Thong diep rong.");
 
                 logger.LogInformation(
                     "[Worker] dang xu ly {Name} ({DurationMs} ms)",
@@ -61,45 +52,23 @@ public sealed class TaskQueueWorker : BackgroundService
 
                 await Task.Delay(workItem.DurationMs, stoppingToken);
 
-                logger.LogInformation(
-                    "[Worker] da lam xong {Name}; bay gio moi ACK",
-                    workItem.Name);
-
-                // ACK chi duoc gui sau khi phan viec da hoan tat.
-                await channel.BasicAckAsync(
-                    deliveryTag: eventArgs.DeliveryTag,
-                    multiple: false,
-                    cancellationToken: CancellationToken.None);
+                // Chi ACK sau khi xu ly xong.
+                await channel.BasicAckAsync(eventArgs.DeliveryTag, false, CancellationToken.None);
+                logger.LogInformation("[Worker] da lam xong {Name}; ACK", workItem.Name);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
-                // Khong ACK khi ung dung dang dung; RabbitMQ se dua thong diep tro lai queue.
+                // Khong ACK khi ung dung dang dung.
             }
             catch (Exception exception)
             {
-                logger.LogError(exception, "[Worker] xu ly thong diep that bai; NACK va requeue");
-
-                await channel.BasicNackAsync(
-                    deliveryTag: eventArgs.DeliveryTag,
-                    multiple: false,
-                    requeue: true,
-                    cancellationToken: CancellationToken.None);
+                logger.LogError(exception, "[Worker] xu ly that bai; NACK va requeue");
+                await channel.BasicNackAsync(eventArgs.DeliveryTag, false, true, CancellationToken.None);
             }
         };
 
-        await channel.BasicConsumeAsync(
-            queue: QueueName,
-            autoAck: false,
-            consumer: consumer,
-            cancellationToken: stoppingToken);
-
+        await channel.BasicConsumeAsync(QueueName, false, consumer, stoppingToken);
         logger.LogInformation("[Worker] dang cho thong diep tai queue {QueueName}", QueueName);
         await Task.Delay(Timeout.InfiniteTimeSpan, stoppingToken);
     }
-
-    private sealed record WorkItem(
-        Guid Id,
-        string Name,
-        int DurationMs,
-        DateTimeOffset CreatedAt);
 }

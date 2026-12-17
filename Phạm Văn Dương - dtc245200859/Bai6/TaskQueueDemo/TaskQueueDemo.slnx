@@ -1,4 +1,3 @@
 <Solution>
-  <Project Path="src/Producer/Producer.csproj" />
-  <Project Path="src/Worker/Worker.csproj" />
+  <Project Path="src/TaskQueueDemo/TaskQueueDemo.csproj" />
 </Solution>
