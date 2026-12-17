@@ -2,6 +2,21 @@
 
 **Lưu Quang Lực · dtc245200349 · CNTTK23E**
 
+## Kết quả nộp lại ngày 17/12/2026
+
+Ảnh chụp tại commit `8af195ae`. Các số trong bảng thuộc hàng đợi `edusubmit.grading.jobs`. RabbitMQ Bài 6 dùng cổng quản trị 25674 vì 15672 đang dành cho NotifyLab.
+
+| Ca | Thao tác | Dự đoán | Kết quả và giải thích | Ảnh |
+|---|---|---|---|---|
+| CD1 | Gửi bài có priority 3 | API nhận, worker chấm | POST trả 202 cho bài 1001. W1 chấm 6 điểm. GET sớm trước khi POST hoàn tất trả 404. | ![CD1](anh/CD1.png) |
+| CD2 | Xem Queues sau khi chấm | Hết việc | Ready 0, Unacked 0 sau ACK. | ![CD2](anh/CD2.png) |
+| PT1 | Bật BAI6_LAB=1, bỏ answerText | 202, việc bị giữ | API nhận bài 1002. Worker báo thiếu answerText và không ACK nên Unacked 1. | ![PT1](anh/PT1.png) |
+| PT2 | Dừng bai6-luc rồi POST hợp lệ ở chế độ thử nghiệm | Không kết nối được | HTTP 500, BrokerUnreachableException. Đã bật lại broker. | ![PT2](anh/PT2.png) |
+| PT3 | Đặt GRADING_DELAY_SECONDS=120 rồi dừng W1 trước ACK. Bật W2 | Broker giao lại | Bài 1005 chuyển từ Unacked 1 sang Ready 1. W2 in GIAO LAI, chấm 6 điểm và ACK. Cả hai bộ đếm về 0. | ![PT3a](anh/PT3a.png) ![PT3b](anh/PT3b.png) |
+| PT4 | Dừng W2, gửi ba bài rồi bật lại | Ba bài chờ được xử lý | Ba POST trả 202. Khi không có consumer, Ready 3. W2 chấm các bài 1006, 1007, 1008, mỗi bài 6 điểm. Ready và Unacked về 0. | ![PT4a](anh/PT4a.png) ![PT4b](anh/PT4b.png) |
+
+Sau PT2, dừng worker PT1 và chạy W1 với BAI6_LAB=0 để từ chối bài thiếu dữ liệu trước khi đo PT3. Các bảng và log trong thư mục evidence thuộc đợt thử trước, có mã bài riêng.
+
 ## Chạy trên Windows
 
 Mở Docker Desktop, dùng .NET SDK 10 và PowerShell trong thư mục Bai6. RabbitMQ.Client 7.2.2. Broker 4.1 riêng dùng cổng 25673 và [trang quản trị](http://localhost:25674) cổng 25674 (guest / guest) để tránh trùng NotifyLab.
