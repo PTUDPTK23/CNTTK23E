@@ -49,19 +49,7 @@ app.MapPost("/api/submissions", async (
         Priority: request.Priority
     );
 
-    try
-    {
-        await publisher.PublishGradingJobAsync(job, cancellationToken);
-    }
-    catch (Exception ex)
-    {
-        logger.LogError(ex, "Khong the gui submission {SubmissionId} vao RabbitMQ.", submissionId);
-        store.UpdateStatus(submissionId, "PublishFailed");
-        return Results.Problem(
-            title: "Khong the ket noi RabbitMQ de gui bai cham.",
-            detail: ex.Message,
-            statusCode: StatusCodes.Status503ServiceUnavailable);
-    }
+    await publisher.PublishGradingJobAsync(job, cancellationToken);
 
     var statusUrl = $"/api/submissions/{submissionId}";
     var response = new SubmissionAcceptedResponse(
