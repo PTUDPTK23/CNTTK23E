@@ -95,6 +95,23 @@ Trong Management UI, chụp queue trước khi dừng worker (`Ready=0`, `Unacke
 
 Một queue với nhiều consumer là competing consumers: mỗi message chỉ tới một consumer. `Notification.Worker` có thể lấy mất job của `Grading.Worker`. Nếu cả grading và notification cần nhận sự kiện, Grading.Worker publish `SubmissionGraded` vào fanout exchange, rồi tạo queue riêng cho từng subscriber và bind từng queue vào exchange đó.
 
+## Ảnh minh chứng cần nộp
+
+Lưu ảnh trong thư mục [`anh/`](anh/README.md), định dạng PNG/JPG và mỗi ảnh không quá 1 MB. Ảnh phải chụp thao tác cùng kết quả; phần terminal hoặc cửa sổ làm việc cần nhìn thấy MSSV và mã commit ngắn (`git rev-parse --short HEAD`). Không dùng ảnh minh họa thay cho kết quả chạy thật.
+
+| Mã ảnh | Nội dung cần chụp | Tệp | Trạng thái |
+|---|---|---|---|
+| CD1 | Chạy API/worker và kết quả xử lý submission | `anh/CD1.png` | Chưa có ảnh |
+| CD2 | REST Client gửi request và phản hồi HTTP | `anh/CD2.png` | Chưa có ảnh |
+| PT1 | Thao tác phá thử BT1 và kết quả priority hợp lệ/không hợp lệ | `anh/PT1.png` | Chưa có ảnh |
+| PT2 | Ba worker phân công 10 submission, thấy mã bài và worker trong log | `anh/PT2.png` | Chưa có ảnh |
+| PT3a | BT3 trước khi dừng worker: Ready=0, Unacked=1 | `anh/PT3a.png` | Chưa có ảnh |
+| PT3b | BT3 sau khi worker mất kết nối: Ready=1, Unacked=0 và log giao lại | `anh/PT3b.png` | Chưa có ảnh |
+| PT4a | BT4: hai consumer cùng queue, thể hiện một số job bị Notification.Worker nhận | `anh/PT4a.png` | Chưa có ảnh |
+| PT4b | Giải thích cách sửa BT4 bằng exchange và queue riêng cho từng subscriber | `anh/PT4b.png` | Chưa có ảnh |
+
+Các tệp ảnh chưa được tạo trong môi trường này vì RabbitMQ/Docker chưa chạy; bảng trên là danh sách cần chụp sau khi chạy thao tác thật.
+
 ## REST requests
 
 Mở `requests.http` bằng REST Client trong VS Code. Tệp có health GET, POST hợp lệ, priority 3/9, status, 404, answer rỗng, JSON lỗi và ca RabbitMQ tắt. Khi broker không truy cập được, POST hợp lệ trả 500 với thông báo an toàn; submission chưa publish được sẽ bị xóa khỏi store RAM.
