@@ -1,0 +1,76 @@
+@baseUrl = http://localhost:5000
+
+### 1. Health / GET /
+# Mong đợi: 200 OK, JSON có service "Submission.Api" và queue "edusubmit.grading.jobs"
+GET {{baseUrl}}/
+
+### 2. Nop bai hop le, priority mac dinh 1
+# Mong đợi: 202 Accepted, status "Processing", statusUrl "/api/submissions/{id}"
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV001",
+  "answerText": "Bai lam mau co do dai du de duoc cham diem binh thuong."
+}
+
+### 3. Xem trang thai theo submissionId (thay ID bang gia tri tra ve o ca 2)
+# Mong đợi: 200 OK, JSON {"submissionId":1001,"status":"Processing"}
+GET {{baseUrl}}/api/submissions/1001
+
+### 4. ID khong ton tai
+# Mong đợi: 404 Not Found
+GET {{baseUrl}}/api/submissions/999999
+
+### 5. Thieu answerText
+# Mong đợi: 400 Bad Request (validation dau vao chan truoc khi publish vao hang doi)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV002"
+}
+
+### 6. JSON sai cu phap
+# Mong đợi: 400 Bad Request, body parser tu choi, khong vao hang doi
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 7. BT1: priority 3 hop le
+# Mong đợi: 202 Accepted, worker nhan va in priority=3
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV003",
+  "answerText": "Bai lam BT1 voi uu tien khan cap.",
+  "priority": 3
+}
+
+### 8. BT1: priority 9 khong hop le
+# Mong đợi: 400 Bad Request, error "priority chi nhan 1 (thuong), 2 (cao), 3 (khan)."
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV004",
+  "answerText": "Bai lam khong hop le.",
+  "priority": 9
+}
+
+### 9. Tat RabbitMQ roi goi API (ghi chu ca loi)
+# Mong đợi: 503 Service Unavailable ("RabbitMQ khong san sang.") va API log BrokerUnreachableException
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV005",
+  "answerText": "Thu khi broker khong san sang."
+}
