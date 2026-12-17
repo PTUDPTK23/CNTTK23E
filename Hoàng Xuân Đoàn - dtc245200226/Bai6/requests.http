@@ -1,0 +1,59 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiem tra API
+GET {{baseUrl}}/
+
+### 2. Nop bai hop le - 202 Processing
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245200226",
+  "answerText": "Bai lam RabbitMQ voi Worker Service. Cau tra loi dai hon 80 ky tu de nhan diem 10.",
+  "priority": 3
+}
+
+### 3. Hoi trang thai sau 202
+GET {{baseUrl}}/api/submissions/1001
+
+### 4. Hoi trang thai khong ton tai - 404
+GET {{baseUrl}}/api/submissions/9999
+
+### 5. Thieu answerText - 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245200226",
+  "priority": 1
+}
+
+### 6. Priority 9 - 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245200226",
+  "answerText": "Noi dung bai lam",
+  "priority": 9
+}
+
+### 7. JSON hong - 400, khong vao hang doi
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 8. Tat RabbitMQ roi chay ca nay - mong doi 500 BrokerUnreachableException
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245200226",
+  "answerText": "Kiem tra khi broker khong san sang",
+  "priority": 1
+}
