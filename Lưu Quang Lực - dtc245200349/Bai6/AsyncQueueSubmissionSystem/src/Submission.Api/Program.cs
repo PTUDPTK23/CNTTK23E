@@ -27,6 +27,11 @@ app.MapPost("/api/submissions", async (SubmitAssignmentRequest request, RabbitMq
     catch (Exception ex) when (ex is BrokerUnreachableException or OperationCanceledException
         or IOException or TimeoutException or OperationInterruptedException or PublishException)
     {
+        if (lab && ex is BrokerUnreachableException)
+        {
+            app.Logger.LogError(ex, "BrokerUnreachableException");
+            return Results.Problem("BrokerUnreachableException", statusCode: 500);
+        }
         return Results.Problem("Chua xac nhan duoc viec gui den RabbitMQ.", statusCode: 503);
     }
     statuses[id] = "Processing";
