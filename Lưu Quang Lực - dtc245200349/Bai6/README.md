@@ -113,3 +113,14 @@ Chỉ chạy `dotnet run --project AsyncQueueSubmissionSystem/src/Notification.W
 - [Build demo](evidence/build.txt) và [build EduSubmit](evidence/edu-build.txt)
 - [Log các tiến trình và HTTP](evidence/run.txt) có tiền tố tên tiến trình. Lỗi 406 và phản hồi 400, 404, 503 là các ca chủ động thử.
 - Các ca HTTP chạy bằng trình kiểm thử với dữ liệu tương đương requests.http. Trên máy thử, broker được tạo bằng docker run với cùng ánh xạ cổng như compose.yaml.
+## Ba câu giải thích
+
+1. **Vì sao trả 202 thay vì trả điểm ngay?** Broker xác nhận đã nhận việc. API trả mã lượt nộp và địa chỉ tra cứu trước khi biết kết quả chấm. Khi worker dừng, API vẫn tiếp nhận được nếu RabbitMQ hoạt động.
+2. **Ready và Unacked khác nhau thế nào?** Ready đếm việc chờ giao. Unacked đếm việc đã giao nhưng chưa được xác nhận. Nếu worker mất kết nối trước ACK, broker có thể giao lại. Cần chống chấm trùng theo mã bài khi lưu kết quả.
+3. **Vì sao thêm worker giúp chia tải nhưng không gửi được bản sao cho mọi dịch vụ?** Các consumer cùng queue cạnh tranh từng việc. Muốn thông báo và kiểm toán đều nhận kết quả thì phát sự kiện qua fanout tới hai queue riêng.
+
+## Thực hành nộp lại
+
+Trong PowerShell đặt `$env:BAI6_LAB="1"` ở cả API và worker để tái hiện PT1 và PT2. Khi thiếu answerText, API vẫn gửi việc, worker báo lỗi và giữ việc chưa ACK. Khi RabbitMQ tắt và kết nối mới thất bại, API trả 500 BrokerUnreachableException. Chỉ dùng chế độ này trong thử nghiệm. Chạy thường kiểm tra đầu vào và trả 400 hoặc 503 tương ứng. Bảng EduSubmit ở trên ghi lần chạy thường.
+
+Chạy `./CD1.ps1` với PowerShell 7 sau khi build, khi chưa mở API và worker. Dùng `Get-Job | Receive-Job -Keep` trong phiên đó để xem log. Đóng phiên thử nghiệm trước khi khởi động API mới.
