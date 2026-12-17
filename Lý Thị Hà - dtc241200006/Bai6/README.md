@@ -11,8 +11,14 @@
 
 ```text
 Bai6/
-├── README.md                                  # Báo cáo giải thích, sơ đồ, phá thử, BT1–BT4, ôn tập & thảo luận
-├── Screenshot 2026-12-17 *.png                # Bộ ảnh minh chứng chạy thực tế (RabbitMQ 15672, TaskQueueDemo, EduSubmit)
+├── README.md                                  # Báo cáo giải thích, sơ đồ, bảng phá thử có ảnh, BT1–BT4, ôn tập & thảo luận
+├── anh/                                       # Ảnh minh chứng chấm điểm (≤ 1 MB, có thao tác + kết quả + đường dẫn MSSV + commit ngắn)
+│   ├── CD1.png                                # Chạy đúng 1: Terminal Submission.Api + Grading.Worker + 202 Accepted
+│   ├── CD2.png                                # Chạy đúng 2: Trang quản trị RabbitMQ 15672 (tab Queues: Ready, Unacked)
+│   ├── PT1.png                                # Phá thử 1: Gửi thiếu answerText
+│   ├── PT2.png                                # Phá thử 2: Tắt RabbitMQ rồi POST (500 BrokerUnreachableException)
+│   ├── PT3a.png / PT3b.png                    # Phá thử 3: Tắt Worker giữa lúc chấm (Unacked 1 -> Ready 1, Worker khác in GIAO LAI)
+│   └── PT4a.png / PT4b.png                    # Phá thử 4: Tắt Worker, nộp 3 bài (Ready 3), bật lại Worker (Ready 3 -> 0)
 ├── TaskQueueDemo/                             # Phần 2: Demo hàng đợi cơ bản + Luyện tập PI 6.2
 │   ├── .gitignore
 │   ├── TaskQueueDemo.slnx
@@ -227,17 +233,22 @@ Khi bật đồng thời 3 tiến trình `Grading.Worker` (`WORKER_NAME=W1`, `W2
 | `docker restart` broker khi đang có tin chờ | Tin `Persistent = true` trên hàng đợi `durable` còn; tin không bền mất | Tin `Persistent = true` **còn nguyên**; tin không đặt `Persistent` bị **mất** | Chỉ thông điệp bền nằm trong hàng đợi bền mới được RabbitMQ ghi xuống đĩa |
 | Tắt RabbitMQ rồi chạy `MessageSender` | Không kết nối được cổng 5672 và ném ngoại lệ | Ném `BrokerUnreachableException` | Producer phụ thuộc broker đang chạy mới có thể publish tin nhắn |
 
-### 5.2. Phá thử `AsyncQueueSubmissionSystem` – EduSubmit (Slide 59)
+### 5.2. Bảng Phá thử bắt buộc `AsyncQueueSubmissionSystem` – EduSubmit (PT1–PT4 có ảnh minh chứng)
 
-| Thao tác | Dự đoán (trước khi chạy) | Kết quả thật | Giải thích |
-| :--- | :--- | :--- | :--- |
-| **`POST /api/submissions` thiếu `answerText`** *(Bắt buộc)* | Nếu API không kiểm tra đầu vào sẽ trả `202` và làm worker lỗi/kẹt `Unacked`; nếu API đã validate sẽ trả `400 Bad Request` | **Bản gốc trên slide:** API trả `202`, worker ném lỗi trước `ACK` làm kẹt `Unacked = 1`.<br>**Bản đã hoàn thiện trong bài nộp này:** API trả ngay **`400 Bad Request`** (`{"error":"answerText khong duoc de trong."}`), không đưa rác vào hàng đợi | Bổ sung kiểm tra `string.IsNullOrWhiteSpace(request.AnswerText)` ở tầng API chặn dữ liệu xấu ngay từ cửa vào; đồng thời Worker cũng kiểm tra `AnswerText` và gọi `BasicNackAsync(..., requeue: false)` để phòng ngừa |
-| `POST /api/submissions` với `priority = 9` (BT1) | API từ chối vì `priority` ngoài khoảng `1..3` | Trả **`400 Bad Request`** (`{"error":"priority chi nhan 1 (thuong), 2 (cao), 3 (khan)."}`) | Đáp ứng ràng buộc hợp lệ mức ưu tiên BT1 trước khi publish |
-| `POST /api/submissions` với JSON hỏng `{ abc` | ASP.NET Core từ chối ngay khi giải mã body JSON | Trả **`400 Bad Request`**, không có thông điệp nào vào RabbitMQ | Minimal API tự động bắt lỗi deserialize JSON trước khi vào handler |
-| Tắt RabbitMQ rồi `POST /api/submissions` | API không kết nối được cổng 5672 nên báo lỗi máy chủ | Trả **`500 Internal Server Error`** (`BrokerUnreachableException`), không tạo bản ghi `Processing` ảo | Sự phụ thuộc ở bước nộp bài chuyển từ `Grading.Service` (Bài 5) sang broker RabbitMQ; do chỉ lưu `SubmissionStore` sau khi `PublishAsync` thành công nên không bị lệch trạng thái |
-| `docker pause` RabbitMQ rồi `POST /api/submissions` | Request bị treo chờ broker phản hồi rồi timeout | Treo đến khi hết giờ chờ kết nối (~40 giây) rồi lỗi | Container bị đóng băng ở mức tiến trình nên TCP không ngắt ngay; hệ thống thực tế cần đặt timeout/cancellation token khi publish |
-| Chạy `Notification.Worker` nghe chung `edusubmit.grading.jobs` (BT4) | Hai dịch vụ tranh nhau tin nhắn của cùng một hàng đợi | `Notification.Worker` lấy mất một phần bài nộp (ví dụ 2–3/4 bài), các bài đó kẹt `Processing` mãi mãi | Một hàng đợi chỉ phân phối mỗi tin cho đúng 1 consumer; cần tách sang Fanout Exchange + 2 queue riêng |
-| Đổi tên `GradingQueue` ở Worker khác với API | Không lỗi nhưng Worker không nhận được bài nào | Worker đứng chờ mãi; tab *Queues* trên `15672` hiện 2 hàng đợi tách biệt | Tên queue là khóa định tuyến của Default Exchange; gõ sai sẽ tạo hàng đợi trống mới |
+> Mọi ảnh trong thư mục `Bai6/anh/` đều được chụp toàn cửa sổ (`Win + Shift + S`), kích thước ≤ 1 MB, thể hiện rõ: **thao tác + kết quả + đường dẫn thư mục chứa MSSV `dtc241200006` + mã commit ngắn (`git rev-parse --short HEAD`)**.
+
+| Ca | Thao tác | Dự đoán (trước khi chạy) | Kết quả thật (khớp ảnh) | Giải thích | Ảnh minh chứng |
+| :--- | :--- | :--- | :--- | :--- | :---: |
+| **PT1** | Gửi `POST /api/submissions` **thiếu `answerText`** (Ca 8 trong `requests.http`) | Bản gốc không validate sẽ trả `202` làm worker lỗi kẹt `Unacked = 1`; bản đã thêm validate ở `Submission.Api` sẽ chặn ngay với `400 Bad Request` | API trả **`400 Bad Request`** với JSON `{"error":"answerText khong duoc de trong."}`, không đẩy thông điệp rác vào hàng đợi RabbitMQ | Kiểm tra `string.IsNullOrWhiteSpace(request.AnswerText)` ngay tại cửa vào `Submission.Api` ngăn dữ liệu hỏng làm lỗi worker và kẹt `Unacked = 1` (đồng thời `Grading.Worker` cũng có nhánh `BasicNackAsync(..., requeue: false)` phòng hờ) | ![PT1](anh/PT1.png) |
+| **PT2** | Tắt RabbitMQ (`docker stop edusubmit-rabbitmq`) rồi gửi `POST /api/submissions` (Ca 12) | API không kết nối được cổng `5672` của broker và báo lỗi `500` | API trả **`500 Internal Server Error`** kèm ngoại lệ `RabbitMQ.Client.Exceptions.BrokerUnreachableException` (`Connection failed, host 127.0.0.1:5672`) | Sự phụ thuộc ở bước nhận bài chuyển từ dịch vụ chấm bài (Bài 5) sang broker RabbitMQ; do chỉ lưu `SubmissionStore` sau khi publish thành công nên không sinh bản ghi `Processing` ảo | ![PT2](anh/PT2.png) |
+| **PT3** | Chạy `Grading.Worker` (`W1`) với delay chậm (`GRADING_DELAY_SECONDS=30`), nộp bài để thấy `Unacked = 1`, sau đó bấm `Ctrl+C` tắt `W1` giữa lúc đang chấm rồi bật worker khác (`W2`) | Khi `W1` tắt trước lúc gọi `BasicAckAsync`, RabbitMQ trả thông điệp từ `Unacked` về `Ready = 1` và giao lại cho `W2` kèm cờ `(GIAO LAI)` | **Trước khi tắt `W1` (`PT3a`):** `edusubmit.grading.jobs` có `Unacked = 1`, `W1` đang chấm chưa ACK.<br>**Sau khi tắt `W1` và bật `W2` (`PT3b`):** tin quay về `Ready = 1` rồi `W2` nhận lại với log **`(GIAO LAI)`**, chấm xong và gửi `ACK` | Nhờ cấu hình `autoAck: false`, broker không xóa tin sớm; khi kết nối TCP của `W1` đóng đột ngột, RabbitMQ tự động giao lại (*at-least-once delivery*) để không mất bài của sinh viên | ![PT3a](anh/PT3a.png)<br>![PT3b](anh/PT3b.png) |
+| **PT4** | Tắt hết `Grading.Worker`, gửi 3 bài nộp hợp lệ (`Ca 2, 3, 4`), kiểm tra tab Queues trên `15672`, sau đó bật lại `Grading.Worker` | Khi worker tắt, API vẫn trả `202` và `Ready = 3`; khi bật worker lại, worker lấy hết 3 bài ra chấm và `Ready` giảm từ `3` về `0` | **Khi tắt Worker (`PT4a`):** API vẫn trả `202 Accepted` cho cả 3 bài; tab Queues hiện `edusubmit.grading.jobs` có **`Ready = 3, Unacked = 0`**.<br>**Khi bật lại Worker (`PT4b`):** `Grading.Worker` lần lượt chấm đủ cả 3 bài và gửi `ACK`, hàng đợi về **`Ready = 0, Unacked = 0`** | Hàng đợi bền (`durable: true`) kết hợp thông điệp bền (`Persistent = true`) giúp tách rời thời gian giữa API và Worker: dịch vụ chấm bài tạm tắt không làm gián đoạn việc nộp bài | ![PT4a](anh/PT4a.png)<br>![PT4b](anh/PT4b.png) |
+
+**Các ca phá thử bổ sung đã kiểm chứng thêm:**
+- `POST /api/submissions` với `priority = 9` (BT1 – Ca 5) → **`400 Bad Request`** (`{"error":"priority chi nhan 1 (thuong), 2 (cao), 3 (khan)."}`).
+- `POST /api/submissions` với JSON hỏng `{ abc` (Ca 10) → **`400 Bad Request`** ngay tại Minimal API, không vào hàng đợi.
+- `Notification.Worker` nghe chung `edusubmit.grading.jobs` (BT4) → giành mất một phần tin nhắn khiến các bài đó kẹt `Processing` (cần Fanout Exchange ở Bài 7).
+- Đổi sai tên `GradingQueue` ở Worker → Worker chờ mãi, tab Queues trên `15672` xuất hiện 2 hàng đợi khác nhau.
 
 ### 5.3. Kết quả kiểm thử tự động thực tế trên máy (đã build & chạy `Submission.Api`)
 
@@ -312,65 +323,31 @@ Khi bật đồng thời 3 tiến trình `Grading.Worker` (`WORKER_NAME=W1`, `W2
 
 ---
 
-## 7. Ảnh minh chứng chạy thực tế
+## 7. Ảnh minh chứng chạy đúng (`CD1`, `CD2`)
 
-### 7.1. Khởi động và đăng nhập RabbitMQ Management (`http://localhost:15672`)
+> *(Các ảnh phá thử `PT1`, `PT2`, `PT3a/PT3b`, `PT4a/PT4b` đã được nhúng trực tiếp vào cột **Ảnh minh chứng** tại [Mục 5.2](#52-bảng-phá-thử-bắt-buộc-asyncqueuesubmissionsystem--edusubmit-pt1pt4-có-ảnh-minh-chứng)).*
 
-- **Màn hình đăng nhập RabbitMQ Management UI (Docker `rabbitmq:3-management`, cổng `15672`):**
+### 7.1. `CD1.png` – Chạy đúng `Submission.Api` + `Grading.Worker` (và `202 Accepted` + `Da cham`)
 
-  ![Dang nhap RabbitMQ Management](./Screenshot%202026-12-17%20103527.png)
+![CD1](anh/CD1.png)
 
-- **Đăng nhập thành công với tài khoản `guest` / `guest`, tab `Queues and Streams` ban đầu chưa có hàng đợi (`All queues (0)`):**
+### 7.2. `CD2.png` – Trang quản trị RabbitMQ Management (`http://localhost:15672/#/queues`) hiển thị `Ready` & `Unacked`
 
-  ![RabbitMQ Management ban dau](./Screenshot%202026-12-17%20103708.png)
+![CD2](anh/CD2.png)
 
-### 7.2. Phần 2 – `TaskQueueDemo` (Slide 35 & Luyện tập PI 6.2)
+### 7.3. Ảnh minh chứng bổ sung (Phần 2 – `TaskQueueDemo` & kiểm chứng `RabbitMQ Management`)
 
-- **Slide 35 – Gửi 5 việc bằng `MessageSender -- 5` (khi chưa bật `TaskProcessor`) → hàng đợi `demo.task.queue` (`D` durable) hiển thị `Ready = 5, Unacked = 0, Total = 5`:**
+- **`TaskQueueDemo` – Slide 35 (`MessageSender -- 5` khi tắt `TaskProcessor` → `demo.task.queue` hiện `Ready = 5`):**
 
   ![TaskQueueDemo Ready = 5](./Screenshot%202026-12-17%20103830.png)
 
-- **Luyện tập PI 6.2 – Gửi 3 việc ưu tiên cao (`MessageSender -- 3 gap 3`), `TaskProcessor` nhận `(uu tien 3)` và rút thời gian xử lý còn `1s` rồi gửi `ACK`:**
+- **`TaskQueueDemo` – Luyện tập PI 6.2 (`MessageSender -- 3 gap 3` → `TaskProcessor` nhận `(uu tien 3)` xử lý `1s`):**
 
   ![TaskQueueDemo uu tien 3](./Screenshot%202026-12-17%20104129.png)
 
-- **Kiểm chứng đủ 3 nhánh ACK/NACK – `tam-thoi` bị `NACK (requeue=true)` rồi giao lại `(GIAO LAI)` và `ACK`; tin nhắn JSON hỏng (`-- hong`) bị `NACK va bo (requeue=false)`:**
+- **`TaskQueueDemo` – Đủ 3 nhánh ACK/NACK (`tam-thoi` → `NACK requeue=true` → `(GIAO LAI)` → `ACK`; `-- hong` → `NACK requeue=false`):**
 
   ![TaskQueueDemo tam-thoi va JSON hong](./Screenshot%202026-12-17%20104254.png)
-
-### 7.3. Phần 3 – `AsyncQueueSubmissionSystem` / EduSubmit (Slide 56, BT1, BT3 & Tiêu chí 1)
-
-- **Tiêu chí 1 – `POST /api/submissions` trả ngay `HTTP/1.1 202 Accepted`, header `Location: /api/submissions/1001` và JSON `status: "Processing"`, `priority: 1`:**
-
-  ![EduSubmit 202 Accepted](./Screenshot%202026-12-17%20104514.png)
-
-- **Gửi lần lượt bài nộp khi tắt `Grading.Worker` (từ `Ready = 2` lên `Ready = 3`):**
-
-  ![EduSubmit Ready = 2](./Screenshot%202026-12-17%20104650.png)
-
-- **Slide 56 – Tắt `Grading.Worker`, gửi 3 bài nộp qua `POST /api/submissions` → hàng đợi `edusubmit.grading.jobs` (`D` durable) hiện `Ready = 3, Unacked = 0, Total = 3`:**
-
-  ![EduSubmit Ready = 3](./Screenshot%202026-12-17%20104734.png)
-
-- **Tiêu chí 1 – `Grading.Worker` nhận bài, chấm điểm và gửi `ACK` (`Da cham submission 1001: score=10, student=dtc241200006, priority=1 -> ACK (tong=1)`):**
-
-  ![Grading.Worker cham bai va ACK](./Screenshot%202026-12-17%20105028.png)
-
-- **BT3 (Terminal `Grading.Worker` cấu hình `delay=30s`, `prefetch=1`) – Worker đang giữ bài `#1005` để chấm, chưa gửi `ACK`:**
-
-  ![BT3 Worker dang cham 30s](./Screenshot%202026-12-17%20105243.png)
-
-- **BT3 (RabbitMQ Management lúc Worker đang chấm, chưa `ACK`) – `edusubmit.grading.jobs` hiển thị `Ready = 0, Unacked = 1, Total = 1`:**
-
-  ![BT3 Unacked = 1](./Screenshot%202026-12-17%20105225.png)
-
-- **Sau khi `Grading.Worker` xử lý xong và gọi `BasicAckAsync` → `edusubmit.grading.jobs` trở về `Ready = 0, Unacked = 0, Total = 0` (`incoming: 0.20/s`, `deliver/get: 0.20/s`):**
-
-  ![EduSubmit sau khi ACK ve 0](./Screenshot%202026-12-17%20105425.png)
-
-- **Gửi thêm bài mới khi Worker đang nhận (`incoming: 0.20/s`, `deliver/get: 0.20/s`, `Unacked = 1`):**
-
-  ![EduSubmit Unacked = 1 khi dang xu ly](./Screenshot%202026-12-17%20105608.png)
 
 ---
 
