@@ -1,13 +1,26 @@
-# Bài 6 – Phần 3: EduSubmit
+# Bai 6 - Phan 3: EduSubmit
 
-Phần này áp dụng RabbitMQ vào hệ thống nộp bài:
+## Ba cau giai thich
 
-`Submission.Api nhận JSON → publish SubmissionJob → trả HTTP 202`  
-`Grading.Worker nhận job → chấm theo tốc độ riêng → publish GradingResult`.
+1. `Submission.Api` chi tiep nhan JSON, publish `SubmissionJob` vao RabbitMQ va tra `202 Accepted`, khong cho qua trinh cham bai ket thuc.
+2. `Grading.Worker` doc job voi `autoAck=false`, cham theo toc do rieng va chi ACK sau khi da xu ly xong va phat `GradingResult`.
+3. `EduSubmit.Contracts` giu hop dong JSON va ten queue dung chung giua API va worker, giup hai tien trinh doc duoc cung mot thong diep.
 
-API còn lắng nghe queue kết quả để cập nhật trạng thái trong bộ nhớ. Vì vậy có thể gọi GET sau khi worker chấm xong.
+## Cau truc 4 project cua Bai 6
 
-## 1. Chạy RabbitMQ
+```text
+Bai6/
+├── TaskQueueDemo/                         # Producer va Worker trong mot project
+│   └── src/TaskQueueDemo/
+└── EduSubmit/
+    ├── src/EduSubmit.Contracts/
+    ├── src/Submission.Api/
+    └── src/Grading.Worker/
+```
+
+Solution EduSubmit giu ten theo bai giang: `AsyncQueueSubmissionSystem.slnx`.
+
+## Chay RabbitMQ
 
 ```powershell
 docker run -d --hostname rabbit --name rabbitmq `
@@ -15,47 +28,39 @@ docker run -d --hostname rabbit --name rabbitmq `
   rabbitmq:3-management
 ```
 
-## 2. Build
+## Build va chay EduSubmit
 
-Chạy trong `C:\Code_demo\Bai6\EduSubmit`:
+Chay trong `C:\Code_demo\Bai6\EduSubmit`:
 
 ```powershell
 dotnet build AsyncQueueSubmissionSystem.slnx
-```
-
-## 3. Chạy đúng ba cửa sổ
-
-Cửa sổ 1 – worker chấm bài:
-
-```powershell
 dotnet run --project .\src\Grading.Worker
-```
-
-Cửa sổ 2 – API nhận và xếp việc:
-
-```powershell
 dotnet run --project .\src\Submission.Api --urls http://localhost:5000
 ```
 
-Cửa sổ 3 – gửi bài, API phải trả `202 Accepted`:
+Mo `requests.http` bang REST Client hoac dung PowerShell. API dung `202 Accepted`; sau khoang hai giay, GET lai submission se co `status: graded`, `score` va `feedback`.
+
+## Bang pha thu va anh minh chung
+
+Moi anh phai cho thay thao tac, ket qua, duong dan co `Pham Van Duong - dtc245200859/Bai6` va dong lenh `git rev-parse --short HEAD`.
+
+| Ma | Ca pha thu | Ket qua mong doi | Anh |
+| --- | --- | --- | --- |
+| CD1 | TaskQueueDemo Producer/Worker | JSON duoc xu ly, ACK sau khi xong | ![CD1](../anh/CD1.png) |
+| CD2 | EduSubmit API + Grading.Worker | POST 202, sau do graded | ![CD2](../anh/CD2.png) |
+| PT1 | GET health check | HTTP 200 | ![PT1](../anh/PT1.png) |
+| PT2 | POST body rong | HTTP 400 | ![PT2](../anh/PT2.png) |
+| PT3a | POST bai hop le | HTTP 202 Accepted | ![PT3a](../anh/PT3a.png) |
+| PT3b | GET bai sau khi worker cham | `status: graded` | ![PT3b](../anh/PT3b.png) |
+| PT4a | POST thieu du lieu | HTTP 400 | ![PT4a](../anh/PT4a.png) |
+| PT4b | GET ID khong ton tai | HTTP 404 | ![PT4b](../anh/PT4b.png) |
+
+## Kiem tra Git
 
 ```powershell
-$body = @{
-  assignmentId = 1
-  studentCode = "SV001"
-  repositoryUrl = "https://github.com/example/edusubmit"
-  answerText = "RabbitMQ cho phép API xep bai vao hang doi de worker cham bai o nen."
-} | ConvertTo-Json
-
-$accepted = Invoke-RestMethod -Method Post `
-  -Uri http://localhost:5000/api/submissions `
-  -ContentType "application/json" `
-  -Body $body
-
-$accepted
-Invoke-RestMethod -Uri "http://localhost:5000/api/submissions/$($accepted.submissionId)"
+cd "C:\Code_demo\CNTTK23E-fork\Phạm Văn Dương - dtc245200859\Bai6"
+git rev-parse --short HEAD
+git status --short
 ```
 
-`POST /api/submissions` không chờ chấm bài. Worker tự xử lý, chỉ ACK job sau khi đã phát kết quả chấm. Gọi lại URL trong `Location` sau khoảng hai giây để thấy `status: graded`, `score` và `feedback`.
-
-Có thể dùng thêm `requests.http` trong thư mục này với REST Client của VS Code/Visual Studio để gửi cùng các request trên.
+Khong dua `bin/` va `obj/` vao commit; `.gitignore` o goc Bai6 da loai tru hai thu muc nay.
