@@ -1,12 +1,8 @@
-# Bài 6 – Phần 2: TaskQueueDemo
+# Bai 6 - Phan 2: TaskQueueDemo
 
-Ví dụ này minh họa đúng luồng hàng đợi trong bài giảng:
+TaskQueueDemo gom Producer va Worker trong mot project: Producer mo connection/channel, khai bao queue va gui thong diep JSON; Worker nhan, xu ly va chi ACK sau khi lam xong.
 
-`Producer mở connection/channel → khai báo queue → gửi JSON → Worker nhận → xử lý → ACK sau khi xong`.
-
-## 1. Chạy RabbitMQ
-
-Nếu máy chưa có RabbitMQ, chạy container theo lệnh thực hành:
+## Chay RabbitMQ
 
 ```powershell
 docker run -d --hostname rabbit --name rabbitmq `
@@ -14,28 +10,16 @@ docker run -d --hostname rabbit --name rabbitmq `
   rabbitmq:3-management
 ```
 
-RabbitMQ mặc định dùng `guest/guest` tại `localhost:5672`.
+RabbitMQ su dung `guest/guest` tai `localhost:5672`.
 
-## 2. Build
+## Build va chay
 
-Chạy trong `C:\Code_demo\Bai6\TaskQueueDemo`:
+Chay trong `Bai6/TaskQueueDemo`:
 
 ```powershell
 dotnet build TaskQueueDemo.slnx
+dotnet run --project .\src\TaskQueueDemo -- worker
+dotnet run --project .\src\TaskQueueDemo -- producer 5
 ```
 
-## 3. Thực hành
-
-Mở terminal 1:
-
-```powershell
-dotnet run --project .\src\Worker
-```
-
-Mở terminal 2:
-
-```powershell
-dotnet run --project .\src\Producer -- 5
-```
-
-Tham số `5` là số thông điệp JSON cần gửi. Worker dùng `prefetch=1`, `autoAck=false` và chỉ `BasicAckAsync` sau `Task.Delay` mô phỏng xử lý hoàn tất. Nếu xử lý lỗi, thông điệp được `NACK` và đưa lại queue.
+Worker dung `prefetch=1`, `autoAck=false` va chi `BasicAckAsync` sau khi xu ly xong. Neu xu ly loi, thong diep duoc NACK va requeue.
