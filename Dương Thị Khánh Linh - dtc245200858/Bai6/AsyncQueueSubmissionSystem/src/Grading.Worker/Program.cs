@@ -4,6 +4,7 @@ using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 var worker=Environment.GetEnvironmentVariable("WORKER_NAME")??"W1";
 var delay=int.TryParse(Environment.GetEnvironmentVariable("GRADING_DELAY_SECONDS"),out var d)?d:2;
+var autoAck=string.Equals(Environment.GetEnvironmentVariable("GRADING_AUTO_ACK"),"true",StringComparison.OrdinalIgnoreCase);
 var factory=new ConnectionFactory{HostName=Environment.GetEnvironmentVariable("RabbitMq_HostName")??"localhost"};
 await using var connection=await factory.CreateConnectionAsync();await using var channel=await connection.CreateChannelAsync();
 await channel.QueueDeclareAsync(MessagingNames.GradingQueue,true,false,false,null);await channel.BasicQosAsync(0,1,false);
@@ -15,4 +16,6 @@ consumer.ReceivedAsync+=async (_,ea)=>{
  var length=job.AnswerText.Trim().Length;var score=length>=80?10:length>=40?8:length>=12?6:3;
  await Task.Delay(TimeSpan.FromSeconds(delay));Console.WriteLine($"[{worker}] Da cham submission {job.SubmissionId}: score={score}, student={job.StudentId}, priority={job.Priority}{(ea.Redelivered?", GIAO LAI":"")}");await channel.BasicAckAsync(ea.DeliveryTag,false);
 };
-await channel.BasicConsumeAsync(MessagingNames.GradingQueue,false,consumer);Console.WriteLine($"[{worker}] Dang cho bai...");await Task.Delay(Timeout.Infinite);
+await channel.BasicConsumeAsync(MessagingNames.GradingQueue,autoAck,consumer);Console.WriteLine($"[{worker}] Dang cho bai... autoAck={autoAck}");await Task.Delay(Timeout.Infinite);
+
+

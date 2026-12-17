@@ -2,62 +2,67 @@
 
 **Sinh viên:** Dương Thị Khánh Linh · **MSSV:** dtc245200858 · **Lớp:** CNTTK23E
 
-Tài liệu bài giảng: `E:\Bai6_Hang-doi-RabbitMQ-Worker_Bai-giang.pdf`. Nội dung dưới đây thực hiện yêu cầu bài tập và ghi riêng các kết quả môi trường kiểm chứng.
+Tài liệu đối chiếu: `E:\Bai6_Hang-doi-RabbitMQ-Worker_Bai-giang.pdf`, bài giảng TS. Dương Thu Mây. Yêu cầu kiểm tra bổ sung của sinh viên (đặc biệt thiếu `answerText` phải trả 400) được áp dụng khi có ví dụ scaffold trong slide chưa kiểm tra trường này.
 
-## Chạy nhanh
+## Chạy
 
-Cần .NET 10 SDK và RabbitMQ Management. Có thể chạy RabbitMQ bằng Docker: `docker run --name edusubmit-rabbitmq --rm -p 5672:5672 -p 15672:15672 rabbitmq:3-management` (guest/guest). Mở solution từng phần và chạy worker/API theo project. API lắng nghe `http://localhost:5000`; requests nằm tại `AsyncQueueSubmissionSystem/requests.http`.
+Yêu cầu .NET 10 SDK và Docker Desktop. RabbitMQ Management: `docker run --name edusubmit-rabbitmq --rm -p 5672:5672 -p 15672:15672 rabbitmq:3-management` (guest/guest). Mở `TaskQueueDemo/TaskQueueDemo.slnx` hoặc `AsyncQueueSubmissionSystem/AsyncQueueSubmissionSystem.slnx`. API chạy tại `http://localhost:5000`; ca REST ở `AsyncQueueSubmissionSystem/requests.http`.
 
 ## Phần 1 — TaskQueueDemo
 
-`Messaging.Contracts` định nghĩa `demo.task.queue` và `TaskMessage`. `MessageSender` gửi JSON UTF-8 persistent vào default exchange. Không tham số gửi 5 việc; `tam-thoi` mô phỏng lỗi tạm, `hong` gửi JSON hỏng; tham số số thứ hai nhận priority 1..3. `TaskProcessor` dùng QoS/prefetch và manual acknowledgement: dữ liệu lỗi bị nack bỏ, lỗi tạm được requeue lần đầu, xử lý xong ack.
+`Messaging.Contracts` định nghĩa `QueueNames.TaskQueue = "demo.task.queue"` và `TaskMessage`. `MessageSender` gửi JSON UTF-8 persistent vào default exchange; chạy mặc định gửi 5 việc, đối số `tam-thoi` thử nack/requeue, `hong` gửi JSON hỏng, số thứ hai nhận priority 1..3. `TaskProcessor` là `BackgroundService`, dùng QoS/prefetch 1 và manual ack: JSON lỗi bị nack bỏ, lỗi tạm ở lần giao đầu nack requeue, xử lý thành công mới ack. Khi dừng host, worker ghi tổng việc đã xử lý và nack.
 
-Ví dụ: `dotnet run --project TaskQueueDemo/src/MessageSender -- tam-thoi 2`.
+Kiểm chứng thật: RabbitMQ 3-management chạy trong Docker; gửi 5 việc khi chưa có consumer cho `Ready=5`, `Unacked=0`. Bật worker thì cả 5 được xử lý, ACK và queue về 0. Gửi `tam-thoi 2` ghi nhận một redelivery rồi xử lý thành công. Gửi `hong` bị loại, không requeue. Log kiểm chứng: `anh/taskqueue-sender-worker.txt`.
 
 ## Phần 2 — EduSubmit
 
-API xác thực payload, cấp ID tăng từ 1001, lưu trạng thái và enqueue grading job. Worker chấm theo độ dài `AnswerText.Trim()` với các ngưỡng 80/40/12 ký tự tương ứng 10/8/6 điểm, dưới 12 là 3 điểm. `requests.http` gồm các ca hợp lệ, priority sai, thiếu answerText, JSON sai, trạng thái có/không có.
+API cấp ID từ 1001, lưu trạng thái ban đầu trong `ConcurrentDictionary`, publish `GradingJobMessage` persistent vào `edusubmit.grading.jobs`. Worker chấm theo `AnswerText.Trim().Length`: từ 80 ký tự: 10; từ 40: 8; từ 12: 6; ngắn hơn: 3. Chỉ ACK sau khi chấm xong. `GRADING_AUTO_ACK=true` chỉ dùng để tái hiện phá thử; mặc định là `false`. Worker chỉ in điểm, không gửi kết quả ngược về API; theo phạm vi Bài 6, trạng thái vẫn là `Processing` sau khi chấm. Luồng cập nhật kết quả thuộc phần mở rộng/Bài 7.
 
 ### Vì sao trả 202 Accepted?
 
-Request được nhận và xếp hàng nhưng công việc chấm chưa hoàn tất. `200 OK` thường biểu thị xử lý đồng bộ đã có kết quả; `201 Created` phù hợp khi endpoint đã tạo tài nguyên có thể định danh như kết quả cuối cùng. Ở đây phản hồi 202 kèm Location/statusUrl để client hỏi trạng thái.
+API đã nhận và xếp việc nhưng chưa có kết quả chấm tại thời điểm trả lời. `200 OK` biểu thị tác vụ đã xử lý và có kết quả; `201 Created` phù hợp khi tài nguyên đã được tạo hoàn tất. `202 Accepted` kèm `Location`/`statusUrl` báo client hỏi trạng thái sau.
 
-### Luồng xử lý
+### Luồng 5 bước
 
 ```text
 Sinh viên -> Submission.Api -> RabbitMQ -> Grading.Worker -> ACK
-     1             2                3              4          5
+   POST       cấp ID, 202      publish       nhận và chấm     broker xóa
 ```
 
-`Ready` là số message đang chờ consumer nhận. `Unacked` là message đã giao cho worker nhưng chưa ACK/NACK; khi xử lý lâu, Unacked tăng. Management UI: `http://localhost:15672`.
+`Ready` là số message đang chờ consumer; `Unacked` là message đã giao nhưng chưa ACK/NACK. Khi worker bận, Unacked tăng; khi worker tắt trước ACK, broker đưa message trở lại Ready và worker khác có thể nhận với cờ `Redelivered`. RabbitMQ Management: `http://localhost:15672`.
 
-### BT2 — competing consumers
+### BT2 — 3 competing consumers, 10 bài chạy thật
 
-| Worker | Bài được xử lý | Số bài |
+| Worker | Submission được chấm | Số bài |
 |---|---|---:|
-| W1 | Phân phối động từ hàng đợi | Chia sẻ tổng cộng 10 |
-| W2 | Phân phối động từ hàng đợi | Chia sẻ tổng cộng 10 |
-| W3 | Phân phối động từ hàng đợi | Chia sẻ tổng cộng 10 |
+| W1 | 1002, 1005, 1008 | 3 |
+| W2 | 1001, 1004, 1007, 1010 | 4 |
+| W3 | 1003, 1006, 1009 | 3 |
+| **Tổng** | **1001–1010, không trùng** | **10** |
 
-Ba worker cùng consume một queue nên mỗi message được giao cho một consumer tại một thời điểm (competing consumers); RabbitMQ phân phối theo consumer sẵn sàng/QoS, vì vậy không thể khẳng định trước mỗi worker nhận đúng số lượng cố định. Chạy 3 worker với `WORKER_NAME=W1/W2/W3`, gửi 10 bài rồi ghi lại số thực tế vào bảng.
+RabbitMQ giao từng message cho một consumer sẵn sàng; các worker cạnh tranh cùng một queue nên không cố định worker nào nhận bài nào. Kết quả xác nhận tổng Ready/Unacked cuối là 0/0, ba consumer. Log đầy đủ: `anh/edusubmit-3-worker-bt2.txt`.
 
 ### BT4 — Notification.Worker
 
-Nếu Notification.Worker cùng nghe queue grading, nó sẽ cạnh tranh nhận message với Grading.Worker; mỗi bài có thể chỉ tới một trong hai worker, khiến một số bài không được chấm. Muốn cả hai dịch vụ nhận bản sao sự kiện, Bài 7 có thể dùng fanout exchange với queue riêng cho từng consumer.
+Nếu Notification.Worker cùng nghe queue grading, nó cạnh tranh với Grading.Worker; mỗi message chỉ được giao cho một bên nên có bài không được chấm. Muốn cả hai dịch vụ nhận bản sao sự kiện, dùng fanout exchange với queue riêng cho từng consumer (Bài 7).
 
-### Phá thử
+### Phá thử (kết quả trên Docker/RabbitMQ thật)
 
 | Thao tác | Dự đoán | Kết quả thật | Giải thích |
 |---|---|---|---|
-| POST thiếu `answerText` | 400 | Chưa chạy (RabbitMQ/Docker CLI không khả dụng trong phiên) | API validate trước khi publish. |
-| Gửi JSON hỏng | 400 | Chưa chạy | JSON parse lỗi được chuyển thành Bad Request. |
-| Tắt RabbitMQ rồi POST hợp lệ | 500 | Chưa chạy | Publisher không kết nối được broker (`BrokerUnreachableException`). |
-| Khai báo cùng queue bằng `durable:false` sau khi đã durable | Channel lỗi | Chưa chạy | RabbitMQ báo PRECONDITION_FAILED do thuộc tính queue không khớp. |
-| `autoAck:true`, dừng worker khi đang xử lý | Mất message đã giao | Chưa chạy | Broker coi message đã xác nhận trước khi xử lý xong. |
+| POST thiếu `answerText` | 400 | **400 Bad Request** | API validate trước khi publish; không tạo job. |
+| Gửi JSON hỏng | 400 | **400 Bad Request** | Lỗi parse được trả Bad Request; không vào queue. |
+| Dừng RabbitMQ rồi POST hợp lệ | 500 | **500 Internal Server Error**, `AlreadyClosedException` trong lần thử khi API đã có kết nối | API không thể mở channel/publish; sau kiểm tra đã chạy lại container. |
+| Khai báo queue durable hiện có bằng `durable:false` | Lỗi channel/400 | **400 Bad Request**, `inequivalent arg 'durable'` | RabbitMQ không cho đổi thuộc tính queue đã tồn tại. |
+| `autoAck=true`, dừng worker giữa lúc chấm | Message bị mất | **Đã tái hiện**: POST trả 202, queue Ready=0/Unacked=0 khi worker đang chấm; dừng worker không có redelivery | Broker xem message hoàn tất ngay khi giao vì đã auto-ack. |
+| `autoAck=false`, dừng W1 trước ACK | Message quay lại queue | **Đã tái hiện**: W1 nhận, W2 ghi `GIAO LAI`, chấm và ACK; cuối Ready=0/Unacked=0 | Manual ACK giữ message cho tới khi worker xác nhận. |
+| Dừng Grading.Worker rồi POST hợp lệ | 202, Ready tăng | **202**, queue có `Ready=1`, `Unacked=0`; bật W1 lại thì chấm submission 1014 | Broker giữ durable/persistent job đến khi consumer xử lý. |
 
-## Minh chứng ảnh
+REST log: `anh/edusubmit-rest-verification.txt`; broker dừng: `anh/broker-off-verification.txt`; worker auto-ack: `anh/autoack-worker.log`; redelivery: `anh/redelivery-W1.log`, `anh/redelivery-W2.log`.
 
-Trong môi trường headless, ảnh chưa được chụp. Chạy `./capture-steps.ps1` trên desktop hoặc dùng `Win + Shift + S`, lưu đúng tên dưới `anh/`:
+## Minh chứng
+
+Log build, queue, REST và worker nằm trong `./anh/*.txt`. Môi trường tự động không chụp được các cửa sổ desktop; chạy `./capture-steps.ps1 -CaptureDesktop` và làm theo lời nhắc để chụp từng màn hình, hoặc dùng `Win + Shift + S`, lưu đúng tên:
 
 - ![RabbitMQ Ready](./anh/buoc1-rabbitmq-ready.png)
 - ![Build](./anh/buoc2-build.png)
@@ -66,3 +71,4 @@ Trong môi trường headless, ảnh chưa được chụp. Chạy `./capture-st
 - ![Worker chấm](./anh/edusubmit-worker-cham.png)
 - ![Ba worker BT2](./anh/edusubmit-3-worker-bt2.png)
 - ![Giao lại BT3](./anh/edusubmit-giao-lai-bt3.png)
+
