@@ -46,10 +46,10 @@ Mỗi ảnh cần cho thấy thao tác, kết quả, đường dẫn `Thào A Ch
 
 | Mã | Nội dung cần chụp | Dự đoán | Kết quả quan sát | Minh chứng |
 |---|---|---|---|---|
-| CD1 | Hai solution và bốn project khởi chạy; API, worker và RabbitMQ sẵn sàng | Các tiến trình khởi động, worker nghe queue | Chưa chụp: Docker daemon chưa chạy | `anh/CD1.png` — chưa có |
-| CD2 | Gửi request hợp lệ, thấy `202`, sau đó worker nhận và ACK | API trả `202`; worker ghi submission ID và hoàn tất | Chưa chụp: chưa restore/chạy được ứng dụng | `anh/CD2.png` — chưa có |
-| PT1 | Gửi `priority: 9` | API trả `400`, không publish message | Chưa chạy | `anh/PT1.png` — chưa có |
-| PT2 | Dừng RabbitMQ rồi POST bài hợp lệ | API trả `503`; không nhận bài | Chưa chạy | `anh/PT2.png` — chưa có |
+| CD1 | Build bốn project ứng dụng | Bốn project ứng dụng build thành công | Đã build từng project riêng: 0 warning, 0 error; chưa chạy worker/broker | `anh/CD1.png` — chưa có |
+| CD2 | Gửi request hợp lệ, thấy `202`, sau đó worker nhận và ACK | API trả `202`; worker ghi submission ID và hoàn tất | Chưa đạt: broker không chạy, POST hợp lệ trả `503` | `anh/CD2.png` — chưa có |
+| PT1 | Gửi `priority: 9` | API trả `400`, không publish message | Đã quan sát HTTP `400` | `anh/PT1.png` — chưa có |
+| PT2 | Dừng RabbitMQ rồi POST bài hợp lệ | API trả `503`; không nhận bài | Đã quan sát HTTP `503` khi RabbitMQ không khả dụng | `anh/PT2.png` — chưa có |
 | PT3a | Đặt `GRADING_DELAY_SECONDS=10`, đợi worker nhận bài rồi dừng worker trước ACK | Message chuyển từ Unacked về Ready khi kết nối đóng | Chưa chạy | `anh/PT3a.png` — chưa có |
 | PT3b | Khởi động lại worker sau PT3a | Worker ghi `GIAO LAI`, chấm xong ACK; Ready và Unacked về 0 | Chưa chạy | `anh/PT3b.png` — chưa có |
 | PT4a | Chạy hai `Grading.Worker` cùng queue rồi gửi nhiều bài | Mỗi message được một worker xử lý; hai worker chia nhau công việc | Chưa chạy | `anh/PT4a.png` — chưa có |
