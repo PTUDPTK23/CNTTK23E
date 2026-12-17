@@ -1,0 +1,43 @@
+﻿@base = http://localhost:5000
+
+### Dịch vụ
+GET {{base}}/
+
+### Bài hợp lệ, mặc định priority=1 (202)
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"Cau tra loi day du cho bai tap."}
+
+### Bài hợp lệ priority=3 (202)
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":2,"studentId":"SV002","answerText":"Tra loi muc uu tien cao." ,"priority":3}
+
+### Priority sai (400)
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"Noi dung","priority":9}
+
+### Trạng thái bài đầu tiên (200 Processing)
+GET {{base}}/api/submissions/1001
+
+### Không tìm thấy (404)
+GET {{base}}/api/submissions/9999
+
+### Thiếu answerText (400)
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001"}
+
+### JSON hỏng (400)
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,
+
+# Tắt RabbitMQ: POST hợp lệ gây lỗi 500 do BrokerUnreachableException.
+# Tắt Grading.Worker: POST vẫn 202, queue Ready tăng.
