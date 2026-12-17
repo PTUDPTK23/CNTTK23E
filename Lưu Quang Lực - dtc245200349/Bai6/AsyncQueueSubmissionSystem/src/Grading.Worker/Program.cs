@@ -20,6 +20,13 @@ consumer.ReceivedAsync += async (_, e) =>
     GradingJobMessage? job;
     try { job = JsonSerializer.Deserialize<GradingJobMessage>(e.Body.Span); }
     catch (JsonException) { job = null; }
+    // Chỉ giữ việc chưa ACK trong thí nghiệm PT1.
+    if (Environment.GetEnvironmentVariable("BAI6_LAB") == "1" &&
+        job != null && string.IsNullOrWhiteSpace(job.AnswerText))
+    {
+        Console.Error.WriteLine($"[{name}] Loi #{job.SubmissionId}: thieu answerText, chua ACK");
+        return;
+    }
     if (job is null || string.IsNullOrWhiteSpace(job.AnswerText))
     {
         await channel.BasicNackAsync(e.DeliveryTag, false, false);
