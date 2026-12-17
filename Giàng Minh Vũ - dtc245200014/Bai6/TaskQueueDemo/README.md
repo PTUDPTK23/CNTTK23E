@@ -15,7 +15,7 @@ MessageSender
 
 Solution là TaskQueueDemo.slnx. Hợp đồng TaskMessage và QueueNames.TaskQueue nằm trong src/Messaging.Contracts.
 
-> Bản PDF Bai6_Hang-doi-RabbitMQ-Worker_Bai-giang.pdf không có trong thư mục Bai6 lúc triển khai. Phần này được thực hiện theo yêu cầu Phần 2, trang 26–42, được chép trong đề bài; không khẳng định đã đối chiếu nguyên văn từng slide. Các phần rút gọn được hoàn thiện để chạy được đều nêu ở mục “Diễn giải và hoàn thiện”.
+> Bản PDF được gửi riêng trong Downloads, không nằm trong thư mục Bai6. Trong lượt rà soát này, tài liệu được đọc để đối chiếu phần TaskQueueDemo và bài luyện tập cuối mục; phần EduSubmit phía sau không thuộc phạm vi dự án này. Các phần mã rút gọn được hoàn thiện để chạy được đều nêu ở mục “Diễn giải và hoàn thiện”.
 
 ## Điều kiện và trạng thái môi trường đã kiểm tra
 
@@ -118,7 +118,7 @@ Giữ cả hai chạy, rồi gửi ít nhất 5 message từ cửa sổ producer
 dotnet run --project .\src\MessageSender -- 5
 ~~~
 
-Prefetch=1 giới hạn mỗi worker tối đa một delivery chưa ACK, giúp phân phối công bằng hơn. Log worker cho biết ai nhận message. Kiểm tra Ready/Unacked đều bằng 0 rồi dừng từng worker bằng Ctrl+C.
+Prefetch=1 giới hạn mỗi worker tối đa một delivery chưa ACK, giúp phân phối công bằng hơn. Log worker cho biết ai nhận message, priority và bộ đếm hoàn tất riêng của từng worker. Kiểm tra Ready/Unacked đều bằng 0 rồi dừng từng worker bằng Ctrl+C.
 
 ### 4. Retry và message sai định dạng
 
@@ -186,7 +186,7 @@ dotnet run --project .\src\MessageSender -- 5 --RabbitMQ:Port=5673
 - **JSON/bytes:** TaskMessage được serialize thành JSON, mã hóa UTF-8 khi publish, rồi giải mã UTF-8 và deserialize khi nhận. ContentType là application/json.
 - **Default exchange:** exchange rỗng định tuyến trực tiếp tới queue có tên bằng routing key; tại đây routing key là demo.task.queue.
 - **Persistent và MessageId:** producer đặt persistent=true và MessageId=TaskId. Điều này không thay thế publisher confirms hoặc đảm bảo ứng dụng xử lý đúng một lần. ID mẫu bắt đầu lại từ TASK-0001 ở mỗi lần chạy; ứng dụng thật cần ID duy nhất.
-- **Worker:** BackgroundService nhận sự kiện ReceivedAsync, dùng autoAck=false và chỉ ACK sau xử lý. QoS/prefetch được đặt sau QueueDeclare, trước BasicConsume.
+- **Worker:** BackgroundService nhận sự kiện ReceivedAsync, dùng autoAck=false và chỉ ACK sau xử lý. QoS/prefetch được đặt sau QueueDeclare, trước BasicConsume. Mỗi worker log Priority và tổng số lần xử lý hoàn tất trong vòng đời của chính tiến trình đó.
 - **ACK/NACK:** thành công → ACK đúng delivery tag với multiple=false; lỗi xử lý tạm thời → NACK requeue=true tối đa 3 lần trong vòng đời tiến trình, lần kế tiếp NACK false; JSON hỏng hoặc thiếu trường → NACK false.
 - **Recovery và dừng:** connection bật AutomaticRecoveryEnabled, NetworkRecoveryInterval 10 giây. Dừng trước ACK khiến broker giao lại message chưa settle.
 - **At-least-once:** worker có thể hoàn tất xử lý nhưng dừng trước khi ACK tới broker, vì vậy cùng message có thể chạy lại. Consumer thực tế nên idempotent theo TaskId. Mẫu này không tuyên bố exactly-once. Bộ đếm retry lưu trong bộ nhớ; worker restart giữa các lần retry sẽ đặt lại bộ đếm. Giới hạn bền vững qua restart cần delivery count hoặc retry/dead-letter topology bền vững, ngoài phạm vi queue cơ bản.
@@ -200,6 +200,7 @@ Các kết quả chưa chạy được ghi rõ, không suy diễn thành quan s�
 | Gửi 5 khi chưa có worker | Ready=5, Unacked=0, Total=5 | **Đã quan sát:** API/CLI hiển thị 5, 0, 5 | Queue durable, chưa có consumer. |
 | Một worker xử lý hết 5 | Ready=0, Unacked=0, Total=0 | **Đã quan sát:** W1 ACK đủ 5 TaskId; queue 0, 0, 0 | ACK xác nhận hoàn thành. |
 | Hai worker, prefetch=1, gửi 5 | Cả hai nhận việc, tổng ACK=5 | **Đã quan sát:** W2 nhận 3, W1 nhận 2; queue 0, 0, 0 | Broker quyết định phân phối thực tế. |
+| Bài luyện PI 6.2: Priority và bộ đếm từng worker | In Priority và tăng bộ đếm khi hoàn tất | **Đã quan sát sau rà soát:** PI-W1 nhận 3/hoàn tất 3; PI-W2 nhận 2/hoàn tất 2 | Bộ đếm theo process, không phải số liệu bền vững. |
 | TEMP-FAIL-ONCE | NACK requeue một lần, sau đó ACK | **Đã quan sát:** retry 1/3, requeue=True, rồi ACK | Lỗi mô phỏng có chủ ý. |
 | TEMP-FAIL-ALWAYS | Tối đa 3 lần requeue, lần thứ tư loại khỏi queue | **Đã quan sát:** 3 lần requeue; lần 4 NACK false; queue về 0 | Giới hạn trong bộ nhớ worker hiện tại. |
 | Publish JSON hỏng | NACK requeue=false | **Đã quan sát:** not json bị NACK false; queue 0 | Chưa có DLQ nên message bị loại. |
@@ -226,7 +227,7 @@ Các kết quả chưa chạy được ghi rõ, không suy diễn thành quan s�
 - Dùng API async tương thích RabbitMQ.Client 7.2.2: CreateConnectionAsync, CreateChannelAsync, ReceivedAsync, BasicAckAsync và BasicNackAsync.
 - Bổ sung solution/project references, appsettings, kiểm tra tham số, log, dispose connection/channel và báo lỗi kết nối.
 - Bổ sung kiểm tra JSON/null/TaskId/TaskName; payload hỏng bị NACK false.
-- Thêm retry giới hạn trong bộ nhớ tiến trình và ca TEMP-FAIL-ONCE để kiểm chứng requeue; bộ đếm reset khi process restart như đã ghi rõ.
+- Hoàn thiện bài luyện PI 6.2: log Priority và đếm số tác vụ hoàn tất theo worker. Thêm retry giới hạn trong bộ nhớ tiến trình và ca TEMP-FAIL-ONCE để kiểm chứng requeue; bộ đếm reset khi process restart như đã ghi rõ.
 - Tuần tự hóa ACK/NACK trên channel dùng chung; cancellation trước ACK để message được giao lại.
 - Bảng phá thử phân biệt kết quả đã quan sát và chưa chạy.
 

@@ -23,6 +23,7 @@ public sealed class QueueWorker(
     private readonly ConcurrentDictionary<string, int> _retryCounts = new();
     private readonly ConcurrentDictionary<string, byte> _failedOnce = new();
     private readonly SemaphoreSlim _channelGate = new(1, 1);
+    private long _completedCount;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -78,7 +79,8 @@ public sealed class QueueWorker(
             return;
         }
 
-        logger.LogInformation("Worker {Worker}: nhận {TaskId} | {TaskName}", _workerName, message.TaskId, message.TaskName);
+        logger.LogInformation("Worker {Worker}: nhận {TaskId} | {TaskName} | priority={Priority}",
+            _workerName, message.TaskId, message.TaskName, message.Priority);
         try
         {
             if (message.TaskName.StartsWith("TEMP-FAIL-ALWAYS", StringComparison.OrdinalIgnoreCase))
@@ -90,10 +92,15 @@ public sealed class QueueWorker(
                 throw new InvalidOperationException("Lỗi tạm thời mô phỏng (lần đầu).");
 
             await Task.Delay(TimeSpan.FromSeconds(_delaySeconds), stoppingToken);
-            _retryCounts.TryRemove(retryKey, out _);
-            _failedOnce.TryRemove(retryKey, out _);
-            logger.LogInformation("Worker {Worker}: xử lý xong {TaskId}; gửi ACK", _workerName, message.TaskId);
-            await TrySettleAsync(channel, delivery.DeliveryTag, ack: true, requeue: false, stoppingToken);
+            if (await TrySettleAsync(channel, delivery.DeliveryTag, ack: true, requeue: false, stoppingToken))
+            {
+                _retryCounts.TryRemove(retryKey, out _);
+                _failedOnce.TryRemove(retryKey, out _);
+                var completedCount = Interlocked.Increment(ref _completedCount);
+                logger.LogInformation(
+                    "Worker {Worker}: xử lý xong {TaskId} | priority={Priority}; ACK; tổng hoàn tất của worker={Count}",
+                    _workerName, message.TaskId, message.Priority, completedCount);
+            }
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
         {
@@ -109,7 +116,7 @@ public sealed class QueueWorker(
         }
     }
 
-    private async Task TrySettleAsync(IChannel channel, ulong deliveryTag, bool ack, bool requeue, CancellationToken token)
+    private async Task<bool> TrySettleAsync(IChannel channel, ulong deliveryTag, bool ack, bool requeue, CancellationToken token)
     {
         try
         {
@@ -127,17 +134,19 @@ public sealed class QueueWorker(
             }
             if (!ack)
                 logger.LogWarning("Worker {Worker}: NACK delivery={Tag}, requeue={Requeue}", _workerName, deliveryTag, requeue);
+            return true;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
             // Channel đóng khi host dừng: broker sẽ giao lại delivery chưa ACK.
+            return false;
         }
         catch (Exception exception)
         {
             logger.LogWarning(exception, "Worker {Worker}: settle delivery={Tag} thất bại; channel đóng sẽ khiến broker giao lại",
                 _workerName, deliveryTag);
+            return false;
         }
     }
 }
-
 
