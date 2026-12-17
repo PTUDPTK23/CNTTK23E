@@ -5,6 +5,8 @@
 
 ## Thành phần
 
+Có 4 project ứng dụng chạy độc lập (API, worker, sender, processor) và 2 project thư viện hợp đồng dùng chung.
+
 | Solution | Project | Vai trò |
 |---|---|---|
 | `AsyncQueueSubmissionSystem.slnx` | `Submission.Api` | Nhận bài, kiểm tra dữ liệu, gửi tác vụ chấm vào RabbitMQ và trả `202 Accepted`. |
@@ -12,6 +14,7 @@
 | `AsyncQueueSubmissionSystem.slnx` | `EduSubmit.Contracts` | Chia sẻ message và DTO giữa API và worker. |
 | `TaskQueueDemo.slnx` | `MessageSender` | Gửi message mẫu vào hàng đợi. |
 | `TaskQueueDemo.slnx` | `TaskProcessor` | Worker mẫu dùng `BackgroundService`, manual ACK và prefetch. |
+| `TaskQueueDemo.slnx` | `Messaging.Contracts` | Chia sẻ message giữa sender và processor. |
 
 ## Giải thích (3 câu)
 
