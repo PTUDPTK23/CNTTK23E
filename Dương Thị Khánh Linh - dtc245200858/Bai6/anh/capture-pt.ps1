@@ -55,6 +55,19 @@ function Wait-Queue([scriptblock]$condition, [int]$seconds = 30) {
   }
   throw "RabbitMQ queue condition timed out after $seconds seconds"
 }
+function Restore-Broker {
+  docker start edusubmit-rabbitmq | Out-Host
+  if ($LASTEXITCODE -ne 0) {
+    docker run --name edusubmit-rabbitmq --rm -d -p 5672:5672 -p 15672:15672 rabbitmq:3-management | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw 'Khong the tao lai container edusubmit-rabbitmq.' }
+  }
+  for ($i = 0; $i -lt 60; $i++) {
+    docker exec edusubmit-rabbitmq rabbitmq-diagnostics -q ping *> $null
+    if ($LASTEXITCODE -eq 0) { return }
+    Start-Sleep -Seconds 1
+  }
+  throw 'RabbitMQ container da chay nhung broker chua san sang sau 60 giay.'
+}
 function Capture([string]$name) {
   Show-Header $name
   $path = Join-Path $evidence ($name + '.png')
@@ -118,8 +131,7 @@ try {
       $status = Submit '{"assignmentId":2,"studentId":"PT2-SV","answerText":"Bai nop khi broker dung."}'
       if ($status -ne 500) { throw "PT2 can 500, nhan $status." }
       Capture 'PT2'
-      docker start edusubmit-rabbitmq | Out-Host
-      if ($LASTEXITCODE -ne 0) { throw 'Khong the khoi dong lai RabbitMQ.' }
+      Restore-Broker
       $brokerStopped = $false
       Write-Host 'RabbitMQ da khoi dong lai.' -ForegroundColor Green
     }
@@ -169,5 +181,5 @@ try {
 } finally {
   foreach ($worker in $workers) { if ($worker -and -not $worker.HasExited) { Stop-Process -Id $worker.Id -Force -ErrorAction SilentlyContinue } }
   Remove-Item Env:WORKER_NAME, Env:GRADING_DELAY_SECONDS, Env:GRADING_AUTO_ACK -ErrorAction SilentlyContinue
-  if ($brokerStopped) { docker start edusubmit-rabbitmq | Out-Host }
+  if ($brokerStopped) { Restore-Broker }
 }
