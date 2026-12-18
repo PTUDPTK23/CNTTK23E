@@ -13,6 +13,14 @@ dotnet run --project .\MessageSender -- "Bai 6 task"
 dotnet run --project .\TaskProcessor
 ```
 
+## Kiểm thử
+
+```powershell
+dotnet build .\Bai6.slnx
+```
+
+Mở `requests.http` bằng REST Client và chạy lần lượt các ca; mỗi request có dòng `# Mong đợi:` để đối chiếu kết quả.
+
 ## Chạy đúng
 
 `CD1.png` chụp terminal API và Grading.Worker đang chạy:
