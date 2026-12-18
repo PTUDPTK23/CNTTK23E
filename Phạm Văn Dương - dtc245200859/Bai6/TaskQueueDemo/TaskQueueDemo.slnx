@@ -1,4 +1,0 @@
-<Solution>
-  <Project Path="src/Producer/Producer.csproj" />
-  <Project Path="src/Worker/Worker.csproj" />
-</Solution>
