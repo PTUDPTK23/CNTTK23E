@@ -4,11 +4,11 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-valid = {"assignmentId": 6, "studentId": "dtc235200025", "answerText": "Bai thu"}
+valid = {"assignmentId": 6, "studentId": "dtc245200302", "answerText": "Bai thu"}
 cases = [
     ("GET", "/", None, 200),
     ("GET", "/api/submissions/999999", None, 404),
-    ("POST", "/api/submissions", {"assignmentId": 6, "studentId": "dtc235200025"}, 400),
+    ("POST", "/api/submissions", {"assignmentId": 6, "studentId": "dtc245200302"}, 400),
     ("POST", "/api/submissions", "{ abc", 400),
     ("POST", "/api/submissions", dict(valid, priority=9), 400),
     ("POST", "/api/submissions", dict(valid, studentId=""), 400),

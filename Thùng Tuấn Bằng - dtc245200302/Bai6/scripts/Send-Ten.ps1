@@ -3,8 +3,8 @@ $ErrorActionPreference = 'Stop'
 $results = foreach ($index in 1..10) {
     $body = @{
         assignmentId = 6
-        studentId = 'dtc235200025'
-        answerText = "Bai thu $index - Hoang Tien Anh - RabbitMQ chia viec cho ba worker."
+        studentId = 'dtc245200302'
+        answerText = "Bai thu $index -Thung Tuan Bang- RabbitMQ chia viec cho ba worker."
         priority = 1
     } | ConvertTo-Json
     $watch = [Diagnostics.Stopwatch]::StartNew()

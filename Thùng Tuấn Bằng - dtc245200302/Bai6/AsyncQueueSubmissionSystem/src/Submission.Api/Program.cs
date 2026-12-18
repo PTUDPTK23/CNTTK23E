@@ -9,7 +9,7 @@ builder.Logging.AddConsole();
 builder.Services.AddSingleton<SubmissionStore>();
 builder.Services.AddSingleton<RabbitMqPublisher>();
 var app = builder.Build();
-app.MapGet("/", () => Results.Ok(new { service = "EduSubmit - Bai 6", studentId = "dtc235200025", studentName = "Hoàng Tiến Anh" }));
+app.MapGet("/", () => Results.Ok(new { service = "EduSubmit - Bai 6", studentId = "dtc245200302", studentName = "Thùng Tuấn Bằng" }));
 app.MapGet("/api/submissions/{id:int}", (int id, SubmissionStore store) =>
     store.Get(id) is { } status ? Results.Ok(status) : Results.NotFound());
 app.MapPost("/api/submissions", async (SubmitAssignmentRequest request, SubmissionStore store, RabbitMqPublisher publisher, ILogger<Program> logger, CancellationToken ct) =>
@@ -50,10 +50,10 @@ public sealed class RabbitMqPublisher(IConfiguration configuration)
         var token = timeout.Token;
         var factory = new ConnectionFactory { HostName = configuration["RabbitMQ:HostName"] ?? "localhost", RequestedConnectionTimeout = TimeSpan.FromSeconds(5) };
         await using var connection = await factory.CreateConnectionAsync(token);
-        await using var channel = await connection.CreateChannelAsync(new CreateChannelOptions(true, true), token);
-        await channel.QueueDeclareAsync(MessagingNames.GradingQueue, true, false, false, cancellationToken: token);
-        await channel.BasicPublishAsync(string.Empty, MessagingNames.GradingQueue, true,
-            new BasicProperties { Persistent = true, ContentType = "application/json", MessageId = job.SubmissionId.ToString() },
-            JsonSerializer.SerializeToUtf8Bytes(job), token);
+        await using var channel = await connection.CreateChannelAsync(new CreateChannelOptions(publisherConfirmationsEnabled: true, publisherConfirmationTrackingEnabled: true), token);
+        await channel.QueueDeclareAsync(queue: MessagingNames.GradingQueue, durable: true, exclusive: false, autoDelete: false, arguments: null, cancellationToken: token);
+        await channel.BasicPublishAsync(exchange: string.Empty, routingKey: MessagingNames.GradingQueue, mandatory: true,
+            basicProperties: new BasicProperties { Persistent = true, DeliveryMode = DeliveryModes.Persistent, ContentType = "application/json", MessageId = job.SubmissionId.ToString() },
+            body: JsonSerializer.SerializeToUtf8Bytes(job), cancellationToken: token);
     }
 }

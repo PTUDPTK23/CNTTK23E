@@ -14,14 +14,14 @@ if ((!broken && args.Length > 0 && (!int.TryParse(args[0], out count) || count <
 }
 var factory = new ConnectionFactory { HostName = Environment.GetEnvironmentVariable("RabbitMQ__HostName") ?? "localhost" };
 await using var connection = await factory.CreateConnectionAsync("MessageSender");
-await using var channel = await connection.CreateChannelAsync(new CreateChannelOptions(true, true));
-await channel.QueueDeclareAsync(QueueNames.TaskQueue, true, false, false);
+await using var channel = await connection.CreateChannelAsync(new CreateChannelOptions(publisherConfirmationsEnabled: true, publisherConfirmationTrackingEnabled: true));
+await channel.QueueDeclareAsync(queue: QueueNames.TaskQueue, durable: true, exclusive: false, autoDelete: false, arguments: null);
 for (var i = 1; i <= (broken ? 1 : count); i++)
 {
     var task = new TaskMessage($"TASK-{Guid.NewGuid():N}-{i:0000}", $"{(args.Length > 1 ? args[1] : "Cham bai")} {i}", priority, DateTimeOffset.UtcNow);
     var body = Encoding.UTF8.GetBytes(broken ? "{ day-khong-phai-json" : JsonSerializer.Serialize(task));
-    await channel.BasicPublishAsync(string.Empty, QueueNames.TaskQueue, true,
-        new BasicProperties { Persistent = true, ContentType = "application/json", MessageId = task.TaskId }, body);
+    await channel.BasicPublishAsync(exchange: string.Empty, routingKey: QueueNames.TaskQueue, mandatory: true,
+        basicProperties: new BasicProperties { Persistent = true, DeliveryMode = DeliveryModes.Persistent, ContentType = "application/json", MessageId = task.TaskId }, body: body);
     Console.WriteLine($"Da gui {task.TaskId}: {task.TaskName}, priority={priority}, {body.Length} byte");
 }
 Console.WriteLine("Da gui, khong cho worker xu ly.");

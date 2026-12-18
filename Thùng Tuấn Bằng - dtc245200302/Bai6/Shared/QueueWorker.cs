@@ -20,8 +20,8 @@ public sealed class QueueWorker(IConfiguration config, ILogger<QueueWorker> log,
         };
         await using var connection = await factory.CreateConnectionAsync(name, stoppingToken);
         await using var channel = await connection.CreateChannelAsync(cancellationToken: stoppingToken);
-        await channel.QueueDeclareAsync(queue, true, false, false, cancellationToken: stoppingToken);
-        await channel.BasicQosAsync(0, ushort.Parse(config["Worker:PrefetchCount"] ?? "1"), false, stoppingToken);
+        await channel.QueueDeclareAsync(queue: queue, durable: true, exclusive: false, autoDelete: false, arguments: null, cancellationToken: stoppingToken);
+        await channel.BasicQosAsync(prefetchSize: 0, prefetchCount: ushort.Parse(config["Worker:PrefetchCount"] ?? "1"), global: false, cancellationToken: stoppingToken);
         var done = 0;
         var nacks = 0;
         var consumer = new AsyncEventingBasicConsumer(channel);
@@ -42,7 +42,7 @@ public sealed class QueueWorker(IConfiguration config, ILogger<QueueWorker> log,
                 if (mode.Kind == "task" && text.StartsWith("tam-thoi") && !ea.Redelivered)
                 {
                     nacks++;
-                    await channel.BasicNackAsync(ea.DeliveryTag, false, true, stoppingToken);
+                    await channel.BasicNackAsync(deliveryTag: ea.DeliveryTag, multiple: false, requeue: true, cancellationToken: stoppingToken);
                     log.LogWarning("[{Worker}] {Id} loi tam thoi -> nack requeue=true", name, id);
                     return;
                 }
@@ -54,7 +54,7 @@ public sealed class QueueWorker(IConfiguration config, ILogger<QueueWorker> log,
                 }
                 else if (mode.Kind == "notification") log.LogInformation("[Notification] Ghi nhat ky: submission {Id} cua {Student}", id, student);
                 else log.LogInformation("[{Worker}] Xong {Id} -> ack", name, id);
-                await channel.BasicAckAsync(ea.DeliveryTag, false, stoppingToken);
+                await channel.BasicAckAsync(deliveryTag: ea.DeliveryTag, multiple: false, cancellationToken: stoppingToken);
                 done++;
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { /* Closing connection requeues unacked delivery. */ }
@@ -62,17 +62,17 @@ public sealed class QueueWorker(IConfiguration config, ILogger<QueueWorker> log,
             {
                 nacks++;
                 log.LogWarning(ex, "[{Worker}] Thong diep hong -> nack requeue=false", name);
-                await channel.BasicNackAsync(ea.DeliveryTag, false, false, stoppingToken);
+                await channel.BasicNackAsync(deliveryTag: ea.DeliveryTag, multiple: false, requeue: false, cancellationToken: stoppingToken);
             }
             catch (Exception ex)
             {
                 nacks++;
                 log.LogError(ex, "[{Worker}] Loi tam thoi -> nack requeue=true", name);
                 await Task.Delay(1000, stoppingToken);
-                if (channel.IsOpen) await channel.BasicNackAsync(ea.DeliveryTag, false, true, stoppingToken);
+                if (channel.IsOpen) await channel.BasicNackAsync(deliveryTag: ea.DeliveryTag, multiple: false, requeue: true, cancellationToken: stoppingToken);
             }
         };
-        await channel.BasicConsumeAsync(queue, false, consumer, stoppingToken);
+        await channel.BasicConsumeAsync(queue: queue, autoAck: false, consumer: consumer, cancellationToken: stoppingToken);
         log.LogInformation("[{Worker}] Dang lang nghe {Queue}; Ctrl+C de dung", name, queue);
         try { await Task.Delay(Timeout.Infinite, stoppingToken); }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }

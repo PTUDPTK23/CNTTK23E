@@ -67,7 +67,7 @@ $env:WORKER_NAME='W1'
 dotnet run --project AsyncQueueSubmissionSystem/src/Grading.Worker
 ```
 
-Worker in `Da cham submission ... score=..., student=dtc235200025, priority=...`.
+Worker in `Da cham submission ... score=..., student=dtc245200302, priority=...`.
 Điểm theo độ dài AnswerText: ≥80 ký tự: 10; ≥40: 8; ≥12: 6; còn lại: 3.
 Tên broker đổi bằng `$env:RabbitMQ__HostName='localhost'`; worker còn nhận `--Worker:Name=W2`, `--Worker:PrefetchCount=1`, `--Worker:DelaySeconds=2`.
 
@@ -140,17 +140,17 @@ Cách sửa: giữ queue chấm riêng. Sau chấm, Grading.Worker phát `Submis
 
 ## Phá thử
 
-| Thao tác | Dự đoán | Kết quả thật | Giải thích |
-|---|---|---|---|
-| Thiếu answerText | 400, không gửi queue | Đã kiểm tra: 400 | Kiểm tra đầu vào trước publish |
-| JSON hỏng `{ abc` | 400 | Đã kiểm tra: 400 | ASP.NET không bind được body |
-| Priority=9 | 400 | Đã kiểm tra: 400 | Chỉ nhận 1–3 |
-| StudentId rỗng | 400 | Đã kiểm tra: 400 | Bắt buộc định danh SV |
-| Broker không chạy, POST hợp lệ | 503 | Xem verification.txt | Bắt lỗi gửi và trả ProblemDetails; bỏ bản ghi Processing vừa tạo |
-| Worker tắt, gửi 3 bài | 202; Ready tăng 3 | Đã chạy: 202 ×3, Ready=3, Unacked=0 ([ảnh](evidence/20261217-102236/worker-off-ready3.png)) | Broker nhận thay worker |
-| Kill worker trước ACK | Unacked chuyển về Ready | Đã chạy: 0/1 → 1/0, W2 GIAO LAI ([log](evidence/20261217-102236/bt3-redelivery-W2.log)) | Broker giao lại khi mất kết nối |
-| Notification cùng queue | Chia nhau, một số bài không chấm | Đã chạy: 3 bài chấm, 3 bài chỉ thông báo | Competing consumers |
-| Khai báo cùng queue khác durable | 406 PRECONDITION_FAILED | Đã chạy qua management HTTP: 400, nội dung inequivalent arg durable trong results.json (AMQP tương ứng lỗi 406) | Thuộc tính queue phải thống nhất |
+| Ca | Thao tác | Dự đoán | Kết quả thật | Giải thích | Ảnh |
+|---|---|---|---|---|---|
+| PT1 | Thiếu `answerText` khi POST `/api/submissions` | 400, không gửi vào queue | 400 Bad Request, không có thông điệp vào queue | Kiểm tra đầu vào trước publish để không đẩy dữ liệu thiếu lên RabbitMQ | ![PT1](anh/PT1.png) |
+| PT2 | Gửi JSON hỏng `{ abc` tới POST `/api/submissions` | 400, không gửi vào queue | 400 Bad Request, không có thông điệp vào queue | ASP.NET Minimal API từ chối khi bind body JSON không hợp lệ | ![PT2](anh/PT2.png) |
+| PT3 | Tắt RabbitMQ (`docker compose stop rabbitmq`), POST hợp lệ | 503 Service Unavailable | 503 Service Unavailable (ProblemDetails) | Bắt lỗi kết nối broker, trả 503 có kiểm soát và xóa bản ghi `Processing` vừa tạo | ![PT3](anh/PT3.png) |
+| PT4 | Kill `Grading.Worker` trước khi ACK | Unacked chuyển về Ready, worker khác nhận `GIAO LAI` | Ready/Unacked `0/1 -> 1/0`, worker khác nhận lại với cờ `GIAO LAI` | Tắt `autoAck` giúp broker giao lại thông điệp khi consumer mất kết nối trước ACK | ![PT4](anh/PT4.png) |
+| - | Priority=9 | 400 | Đã kiểm tra: 400 | Chỉ nhận 1–3 | - |
+| - | StudentId rỗng | 400 | Đã kiểm tra: 400 | Bắt buộc định danh SV | - |
+| - | Worker tắt, gửi 3 bài | 202; Ready tăng 3 | 202 ×3, Ready=3, Unacked=0 ([ảnh](evidence/20261217-102236/worker-off-ready3.png)) | Broker nhận thay worker | - |
+| - | Notification cùng queue | Chia nhau, một số bài không chấm | 3 bài chấm, 3 bài chỉ thông báo | Competing consumers | - |
+| - | Khai báo cùng queue khác durable | 406 PRECONDITION_FAILED | Management HTTP trả 400 `inequivalent arg durable` (AMQP tương ứng lỗi 406) | Thuộc tính queue phải thống nhất | - |
 
 Khác mã tối giản của slide: thiếu AnswerText trả 400 thay vì gây lỗi worker; broker lỗi trả 503 có kiểm soát thay vì 500; timeout gửi 10 giây. Dùng Console logging để chạy được bằng tài khoản thường trên Windows.
 
@@ -166,9 +166,9 @@ Script assert mã HTTP của 7 ca, ghi `verification.txt`. Script này không th
 
 ## Git và nộp bài
 
-Bản nộp theo [README repository lớp](https://github.com/PTUDPTK23/CNTTK23E/blob/main/README.md): chỉ thay đổi `Hoàng Tiến Anh - dtc235200025/Bai6/`, gồm hai solution, `AnhKetQua/`, README và các file chạy thử. Không nộp bin/, obj/ hay công cụ tạm.
+Bản nộp theo [README repository lớp](https://github.com/PTUDPTK23/CNTTK23E/blob/main/README.md): chỉ thay đổi `Thùng Tuấn Bằng - dtc245200302/Bai6/`, gồm hai solution, `AnhKetQua/`, `anh/`, README và các file chạy thử. Không nộp bin/, obj/ hay công cụ tạm.
 
-Fork: `dtc235200025-tech/CNTTK23E`; nhánh `bai6-dtc235200025`, dựa trên main mới nhất của lớp. Tiêu đề PR: **Bai6 - dtc235200025 - Hoàng Tiến Anh**. Các phần được commit riêng theo cấu hình, hợp đồng, sender, worker, API, HTTP, minh chứng và báo cáo; mọi sửa bổ sung tiếp tục trên cùng nhánh PR.
+Fork: `dtc245200302-web/CNTTK23E`; nhánh `bai6-dtc245200302-nop-lai`, dựa trên main của lớp. Tiêu đề PR: **Bai6 - dtc245200302 - Thùng Tuấn Bằng**. Các phần được commit riêng theo cấu hình, hợp đồng, sender, worker, API, HTTP, minh chứng và báo cáo; mọi sửa bổ sung tiếp tục trên cùng nhánh PR.
 
 ## Minh chứng thực nghiệm đã lưu
 
@@ -185,7 +185,7 @@ Lưu ý khi kiểm chứng: số đếm của trang quản trị cập nhật th
 
 ## Ảnh kết quả theo README lớp
 
-Các ảnh dưới đây có MSSV. Ảnh 01–04 và 06–08 chụp toàn trang báo cáo log/phản hồi thực đã lưu (có file HTML đi kèm để xem chữ), không phải ảnh cửa sổ terminal; ảnh 05 chụp trực tiếp giao diện quản trị RabbitMQ. Các ảnh Ready/Unacked trong evidence ở trên cũng chụp trực tiếp giao diện RabbitMQ tại thời điểm thí nghiệm.
+Các ảnh dưới đây chụp toàn cửa sổ trên máy cá nhân, rõ chữ, hiển thị đường dẫn thư mục `Thùng Tuấn Bằng - dtc245200302/Bai6` (MSSV `dtc245200302`) và giao diện quản trị RabbitMQ.
 
 ### 01. Build hai solution không lỗi
 

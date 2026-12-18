@@ -129,9 +129,9 @@ def sender(*args):
     assert result.returncode == 0, result.stderr
 
 
-def post(priority=1, text='Hoang Tien Anh - xu ly bat dong bo bang RabbitMQ va Worker Service.'):
+def post(priority=1, text='Thung Tuan Bang - xu ly bat dong bo bang RabbitMQ va Worker Service.'):
     before = time.monotonic()
-    code, body, headers = request('/api/submissions', dict(assignmentId=6, studentId='dtc235200025', answerText=text, priority=priority))
+    code, body, headers = request('/api/submissions', dict(assignmentId=6, studentId='dtc245200302', answerText=text, priority=priority))
     elapsed = round((time.monotonic() - before) * 1000, 2)
     assert code == 202 and body['status'] == 'Processing', (code, body)
     assert headers.get('Location') == body['statusUrl']
@@ -164,7 +164,7 @@ try:
 
     api = start('submission-api', 'Submission.Api')
     code, body, _ = request('/')
-    assert code == 200 and body['studentName'] == 'Hoàng Tiến Anh', body
+    assert code == 200 and body['studentName'] == 'Thùng Tuấn Bằng', body
     print('Worker stopped: three accepted jobs', flush=True)
     backlog = [post(3), post(), post()]
     wait(lambda: queue_is(3, 0, 0))
@@ -229,8 +229,8 @@ try:
     stop(n)
 
     print('Testing invalid HTTP bodies against live RabbitMQ', flush=True)
-    invalid = [({'assignmentId': 6, 'studentId': 'dtc235200025'}, 400), ('{ abc', 400),
-               ({'assignmentId': 6, 'studentId': 'dtc235200025', 'answerText': 'test', 'priority': 9}, 400)]
+    invalid = [({'assignmentId': 6, 'studentId': 'dtc245200302'}, 400), ('{ abc', 400),
+               ({'assignmentId': 6, 'studentId': 'dtc245200302', 'answerText': 'test', 'priority': 9}, 400)]
     for body, expected in invalid:
         code, response, _ = request('/api/submissions', body)
         assert code == expected, (code, response)
