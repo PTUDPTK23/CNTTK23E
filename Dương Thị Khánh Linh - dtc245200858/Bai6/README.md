@@ -18,6 +18,15 @@ Kiểm chứng thật: RabbitMQ 3-management chạy trong Docker; gửi 5 việc
 
 API cấp ID từ 1001, lưu trạng thái ban đầu trong `ConcurrentDictionary`, publish `GradingJobMessage` persistent vào `edusubmit.grading.jobs`. Worker chấm theo `AnswerText.Trim().Length`: từ 80 ký tự: 10; từ 40: 8; từ 12: 6; ngắn hơn: 3. Chỉ ACK sau khi chấm xong. `GRADING_AUTO_ACK=true` chỉ dùng để tái hiện phá thử; mặc định là `false`. Worker chỉ in điểm, không gửi kết quả ngược về API; theo phạm vi Bài 6, trạng thái vẫn là `Processing` sau khi chấm. Luồng cập nhật kết quả thuộc phần mở rộng/Bài 7.
 
+
+### Cơ chế tin cậy RabbitMQ trong mã nguồn
+
+| Thành phần | Queue durable | Message persistent | Prefetch | Xác nhận |
+|---|---|---|---|---|
+| TaskQueueDemo sender/worker | `QueueDeclareAsync(durable: true)` | `BasicProperties.Persistent = true` | `Worker:PrefetchCount`, mặc định 1 | `autoAck: false`; JSON lỗi NACK bỏ, lỗi tạm NACK requeue, thành công ACK |
+| EduSubmit API/worker | API và worker cùng khai báo `edusubmit.grading.jobs` durable | Publisher đặt `Persistent = true` | `BasicQosAsync(0, 1, false)` | Worker mặc định `autoAck=false`, ACK sau khi chấm; `GRADING_AUTO_ACK=true` chỉ bật khi làm PT5 |
+
+Các thiết lập này tách việc gửi/nhận, giữ job khi worker ngừng, giới hạn số job đang xử lý chưa ACK và cho broker giao lại nếu worker bị dừng giữa chừng.
 ### Vì sao trả 202 Accepted?
 
 API đã nhận và xếp việc nhưng chưa có kết quả chấm tại thời điểm trả lời. `200 OK` biểu thị tác vụ đã xử lý và có kết quả; `201 Created` phù hợp khi tài nguyên đã được tạo hoàn tất. `202 Accepted` kèm `Location`/`statusUrl` báo client hỏi trạng thái sau.
@@ -48,22 +57,26 @@ Nếu Notification.Worker cùng nghe queue grading, nó cạnh tranh với Gradi
 
 ### Phá thử (kết quả trên Docker/RabbitMQ thật)
 
-| Thao tác | Dự đoán | Kết quả thật | Giải thích |
-|---|---|---|---|
-| POST thiếu `answerText` | 400 | **400 Bad Request** | API validate trước khi publish; không tạo job. |
-| Gửi JSON hỏng | 400 | **400 Bad Request** | Lỗi parse được trả Bad Request; không vào queue. |
-| Dừng RabbitMQ rồi POST hợp lệ | 500 | **500 Internal Server Error**, `AlreadyClosedException` trong lần thử khi API đã có kết nối | API không thể mở channel/publish; sau kiểm tra đã chạy lại container. |
-| Khai báo queue durable hiện có bằng `durable:false` | Lỗi channel/400 | **400 Bad Request**, `inequivalent arg 'durable'` | RabbitMQ không cho đổi thuộc tính queue đã tồn tại. |
-| `autoAck=true`, dừng worker giữa lúc chấm | Message bị mất | **Đã tái hiện**: POST trả 202, queue Ready=0/Unacked=0 khi worker đang chấm; dừng worker không có redelivery | Broker xem message hoàn tất ngay khi giao vì đã auto-ack. |
-| `autoAck=false`, dừng W1 trước ACK | Message quay lại queue | **Đã tái hiện**: W1 nhận, W2 ghi `GIAO LAI`, chấm và ACK; cuối Ready=0/Unacked=0 | Manual ACK giữ message cho tới khi worker xác nhận. |
-| Dừng Grading.Worker rồi POST hợp lệ | 202, Ready tăng | **202**, queue có `Ready=1`, `Unacked=0`; bật W1 lại thì chấm submission 1014 | Broker giữ durable/persistent job đến khi consumer xử lý. |
+| Ca | Thao tác | Dự đoán | Kết quả thật | Giải thích | Ảnh |
+|---|---|---|---|---|---|
+| PT1 | POST thiếu `answerText` | 400 | **400 Bad Request** | API validate trước khi publish, không tạo job. | ![PT1](./anh/PT1.png) |
+| PT2 | Gửi JSON hỏng | 400 | **400 Bad Request** | Lỗi parse không vào queue. | ![PT2](./anh/PT2.png) |
+| PT3 | Dừng RabbitMQ rồi POST hợp lệ | 500 | **500 Internal Server Error**, `AlreadyClosedException` với API đã có kết nối | API không mở được channel/publish; broker được khởi động lại sau thử nghiệm. | ![PT3](./anh/PT3.png) |
+| PT4 | Khai báo queue durable hiện có bằng `durable:false` | Lỗi channel/400 | **400 Bad Request**, `inequivalent arg 'durable'` | RabbitMQ không cho đổi thuộc tính queue đã tồn tại. | ![PT4](./anh/PT4.png) |
+| PT5 | `autoAck=true`, dừng worker giữa lúc chấm | Message bị mất | **Cần chụp lại**: lần chụp tự động bị màn hình đen; `anh/autoack-worker.log` chỉ xác nhận worker bật autoAck, chưa đủ chứng minh trạng thái Ready/Unacked. | Broker xác nhận ngay khi giao vì auto-ack. | ![PT5](./anh/PT5.png) |
+| PT6 | `autoAck=false`, dừng W1 trước ACK | Message quay lại queue | **Đã tái hiện**: W2 ghi `GIAO LAI`, chấm và ACK; cuối Ready=0/Unacked=0 | Manual ACK giữ message tới khi xử lý xong. | ![PT6](./anh/PT6.png) |
+| PT7 | Dừng Grading.Worker rồi POST hợp lệ | 202, Ready tăng | **202**, Ready=1/Unacked=0; bật W1 lại chấm submission 1014 | Durable/persistent job chờ consumer trở lại. | ![PT7](./anh/PT7.png) |
 
-REST log: `anh/edusubmit-rest-verification.txt`; broker dừng: `anh/broker-off-verification.txt`; worker auto-ack: `anh/autoack-worker.log`; redelivery: `anh/redelivery-W1.log`, `anh/redelivery-W2.log`.
+REST log: `anh/edusubmit-rest-verification.txt`; broker dừng: `anh/broker-off-verification.txt`; queue mismatch: `anh/durable-false-verification.txt`; auto-ack: `anh/autoack-worker.log`; redelivery: `anh/redelivery-W1.log`, `anh/redelivery-W2.log`.
 
 ## Minh chứng
 
-Log build, queue, REST và worker nằm trong `./anh/*.txt`. Môi trường tự động không chụp được các cửa sổ desktop; chạy `./capture-steps.ps1 -CaptureDesktop` và làm theo lời nhắc để chụp từng màn hình, hoặc dùng `Win + Shift + S`, lưu đúng tên:
+Log build, queue, REST và worker nằm trong `./anh/*.txt`. PT1, PT2 và PT4 hiện có ảnh thật. Các ảnh PT3, PT5–PT7, CD1 và CD2 còn phải chụp trên desktop Windows đang chạy ứng dụng; ảnh PT3/PT5 thử chụp từ desktop không khả dụng đã bị loại vì là ảnh đen. Chạy `./anh/capture-pt.ps1 PTn` cho PT1–PT7 khi RabbitMQ/API sẵn sàng, hoặc chạy `./anh/capture-cd.ps1 CD1` hoặc `./anh/capture-cd.ps1 CD2`; script lưu ảnh desktop vào `Bai6/anh/`. Có thể dùng `Win + Shift + S` thay thế. Với CD1 mở các terminal ứng dụng; với CD2 mở `http://localhost:15672/#/queues`.
 
+Danh sách placeholder cần hoàn tất trước khi nộp (ảnh thiếu không phải minh chứng):
+
+- ![CD1 — terminal các project đang chạy](./anh/CD1.png)
+- ![CD2 — RabbitMQ Queues với Ready/Unacked](./anh/CD2.png)
 - ![RabbitMQ Ready](./anh/buoc1-rabbitmq-ready.png)
 - ![Build](./anh/buoc2-build.png)
 - ![Task queue sender và worker](./anh/taskqueue-sender-worker.png)
@@ -71,4 +84,3 @@ Log build, queue, REST và worker nằm trong `./anh/*.txt`. Môi trường tự
 - ![Worker chấm](./anh/edusubmit-worker-cham.png)
 - ![Ba worker BT2](./anh/edusubmit-3-worker-bt2.png)
 - ![Giao lại BT3](./anh/edusubmit-giao-lai-bt3.png)
-
