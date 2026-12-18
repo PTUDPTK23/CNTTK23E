@@ -21,6 +21,8 @@ dotnet build .\Bai6.slnx
 
 Mở `requests.http` bằng REST Client và chạy lần lượt các ca; mỗi request có dòng `# Mong đợi:` để đối chiếu kết quả.
 
+Solution gồm đúng 4 project: `MessageSender`, `TaskProcessor`, `Submission.Api`, `Grading.Worker`. `.gitignore` .NET loại bỏ `bin/`, `obj/` khỏi Git.
+
 ## Chạy đúng
 
 `CD1.png` chụp terminal API và Grading.Worker đang chạy:
