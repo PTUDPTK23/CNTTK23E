@@ -9,6 +9,7 @@ import threading
 import time
 import urllib.request
 import urllib.error
+import ctypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,7 +44,7 @@ def start(project, name, legacy=False, delay=2):
     if project == 'Submission.Api':
         args += ['--urls', API]
     emit(f'PS> WORKER_NAME={name}; GRADING_DELAY_SECONDS={delay}; Lab__LegacyMissingAnswer={str(legacy).lower()}')
-    emit('PS> ' + ' '.join(args))
+    emit('PS> dotnet ' + str(dll.relative_to(ROOT)) + (' --urls '+API if project=='Submission.Api' else ''))
     f = open(OUT / (name + '.log'), 'w', encoding='utf-8')
     p = subprocess.Popen(args, env=dict(ENV, WORKER_NAME=name,
         GRADING_DELAY_SECONDS=str(delay), Lab__LegacyMissingAnswer=str(legacy).lower()),
@@ -84,7 +85,6 @@ def request(body=None, path='/api/submissions', raw=None):
     return status, value
 
 def metrics():
-    emit('PS> docker exec bai6-resubmit-rabbitmq rabbitmqctl list_queues name messages_ready messages_unacknowledged consumers')
     return command(['docker','exec','bai6-resubmit-rabbitmq','rabbitmqctl','list_queues',
                     'name','messages_ready','messages_unacknowledged','consumers'])
 
@@ -141,6 +141,34 @@ def main():
             page.wait_for_timeout(3500)
             page.screenshot(path=str(IMAGES/(name+'.png')))
             (OUT/(name+'.txt')).write_text('\n'.join(LOG),encoding='utf-8')
+            if os.environ.get('BAI6_NATIVE_CAPTURE') == 'true':
+                # Capture the actual console window, without rendering text into an image.
+                from PIL import ImageGrab
+                from ctypes import wintypes
+                (IMAGES/(name+'.png')).replace(IMAGES/(name+'-web.png'))
+                ctypes.windll.kernel32.SetConsoleTitleW('Bai6 Evidence - dtc245200211')
+                os.system('cls')
+                print('\n'.join(LOG), flush=True)
+                print('\nTHU MUC: '+str(ROOT), flush=True)
+                print('PS> git rev-parse --short HEAD\n'+SHA, flush=True)
+                handles=[]
+                @ctypes.WINFUNCTYPE(ctypes.c_bool, wintypes.HWND, wintypes.LPARAM)
+                def visit(hwnd, _):
+                    buf=ctypes.create_unicode_buffer(512)
+                    ctypes.windll.user32.GetWindowTextW(hwnd,buf,512)
+                    if 'Bai6 Evidence' in buf.value and ctypes.windll.user32.IsWindowVisible(hwnd):
+                        handles.append(hwnd)
+                    return True
+                ctypes.windll.user32.EnumWindows(visit,0)
+                if not handles:
+                    raise RuntimeError('Native console window not found')
+                hwnd=handles[-1]
+                ctypes.windll.user32.ShowWindow(hwnd,3)
+                ctypes.windll.user32.SetForegroundWindow(hwnd)
+                time.sleep(2)
+                r=wintypes.RECT()
+                ctypes.windll.user32.GetWindowRect(hwnd,ctypes.byref(r))
+                ImageGrab.grab(bbox=(max(0,r.left),max(0,r.top),r.right,r.bottom)).save(IMAGES/(name+'.png'))
             assert (IMAGES/(name+'.png')).stat().st_size <= 1_000_000
         def reset(title):
             LOG.clear();emit(title);emit('RabbitMq__Port=5679; RabbitMq__QueueName='+QUEUE)
