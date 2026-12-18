@@ -1,0 +1,16 @@
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\Ky2_year3\PTUD_PhanTan\bai6\.submission\Ho…ng Ti?n Anh - dtc235200025\Bai6
+info: QueuePractice.QueueWorker[0]
+      [Demo-W1] Dang lang nghe demo.task.queue; Ctrl+C de dung
+info: QueuePractice.QueueWorker[0]
+      [Demo-W1] Nhan TASK-b9cee4cc8b004f34a5a8a47c2f135888-0001 (priority=1) 
+info: QueuePractice.QueueWorker[0]
+      [Demo-W1] Xong TASK-b9cee4cc8b004f34a5a8a47c2f135888-0001 -> ack
+info: QueuePractice.QueueWorker[0]
+      [Demo-W1] Nhan TASK-a4a8a9b199a646179a0fb17d94e8899d-0002 (priority=1) 
+info: QueuePractice.QueueWorker[0]
+      [Demo-W1] Xong TASK-a4a8a9b199a646179a0fb17d94e8899d-0002 -> ack
