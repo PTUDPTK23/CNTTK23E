@@ -2,15 +2,18 @@
 @submissionId = thay-guid-sau-khi-post
 
 ### PT1 - health check
+# Mong doi: HTTP 200 va JSON cho biet Submission.Api dang running.
 GET {{baseUrl}}/
 
 ### PT2 - body rong, phai tra 400
+# Mong doi: HTTP 400 Bad Request vi request khong co du lieu bai nop.
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
 {}
 
 ### PT3a - JSON hop le, API phai tra 202
+# Mong doi: HTTP 202 Accepted, co submissionId va status queued.
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -22,9 +25,11 @@ Content-Type: application/json
 }
 
 ### PT3b - doc trang thai bang submissionId vua nhan
+# Mong doi: HTTP 200; sau khi worker xu ly co status graded, score va feedback.
 GET {{baseUrl}}/api/submissions/{{submissionId}}
 
 ### PT4a - thieu du lieu bat buoc, phai tra 400
+# Mong doi: HTTP 400 Bad Request va ma loi INVALID_SUBMISSION.
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -36,9 +41,11 @@ Content-Type: application/json
 }
 
 ### PT4b - ma bai nop khong ton tai, phai tra 404
+# Mong doi: HTTP 404 Not Found va ma loi SUBMISSION_NOT_FOUND.
 GET {{baseUrl}}/api/submissions/00000000-0000-0000-0000-000000000000
 
 ### PT5 - bai hop le ngan, van duoc xep viec va tra 202
+# Mong doi: HTTP 202 Accepted, bai duoc xep vao queue de worker cham nen.
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -51,4 +58,5 @@ Content-Type: application/json
 
 ### PT6 - xem lai bai da graded sau khi worker xu ly
 # Thay @submissionId bang ID trong response cua PT3a.
+# Mong doi: HTTP 200 va status graded sau khi Grading.Worker ACK message.
 GET {{baseUrl}}/api/submissions/{{submissionId}}
