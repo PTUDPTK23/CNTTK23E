@@ -2,11 +2,11 @@
 
 **Lưu Quang Lực · dtc245200349 · CNTTK23E**
 
-## Kết quả nộp lại ngày 17/12/2026
+## Bảng phá thử PT1–PT4 và kết quả chạy đúng
 
-Ảnh chụp tại commit `8af195ae`. Các số trong bảng thuộc hàng đợi `edusubmit.grading.jobs`. RabbitMQ Bài 6 dùng cổng quản trị 25674 vì 15672 đang dành cho NotifyLab.
+Ảnh chụp ngày 17/12/2026 tại commit `8af195ae`. Các số trong bảng thuộc hàng đợi `edusubmit.grading.jobs`. RabbitMQ Bài 6 dùng cổng quản trị 25674 vì 15672 đang dành cho NotifyLab.
 
-| Ca | Thao tác | Dự đoán | Kết quả và giải thích | Ảnh |
+| Ca | Thao tác | Dự đoán | Kết quả | Ảnh |
 |---|---|---|---|---|
 | CD1 | Gửi bài có priority 3 | API nhận, worker chấm | POST trả 202 cho bài 1001. W1 chấm 6 điểm. GET sớm trước khi POST hoàn tất trả 404. | ![CD1](anh/CD1.png) |
 | CD2 | Xem Queues sau khi chấm | Hết việc | Ready 0, Unacked 0 sau ACK. | ![CD2](anh/CD2.png) |
@@ -16,6 +16,12 @@
 | PT4 | Dừng W2, gửi ba bài rồi bật lại | Ba bài chờ được xử lý | Ba POST trả 202. Khi không có consumer, Ready 3. W2 chấm các bài 1006, 1007, 1008, mỗi bài 6 điểm. Ready và Unacked về 0. | ![PT4a](anh/PT4a.png) ![PT4b](anh/PT4b.png) |
 
 Sau PT2, dừng worker PT1 và chạy W1 với BAI6_LAB=0 để từ chối bài thiếu dữ liệu trước khi đo PT3. Các bảng và log trong thư mục evidence thuộc đợt thử trước, có mã bài riêng.
+
+## Kiểm tra cơ chế RabbitMQ trong mã nguồn
+
+- [MessageSender](TaskQueueDemo/src/MessageSender/Program.cs) và [RabbitMqPublisher](AsyncQueueSubmissionSystem/src/Submission.Api/RabbitMqPublisher.cs) khai báo queue bền (`durable: true`, `exclusive: false`, `autoDelete: false`), gửi thông điệp với `Persistent = true` và chờ publisher confirm. Queue bền giữ khai báo sau khi broker khởi động lại. Persistent yêu cầu lưu thông điệp bền vững.
+- [TaskProcessor](TaskQueueDemo/src/TaskProcessor/QueueWorker.cs) và [Grading.Worker](AsyncQueueSubmissionSystem/src/Grading.Worker/Program.cs) khai báo cùng thuộc tính với bên gửi. `BasicQosAsync` mặc định đặt prefetch 1 cho từng consumer. Khi một việc chưa ACK, consumer đó chưa nhận thêm việc. TaskProcessor từ chối cấu hình 0 vì giá trị đó bỏ giới hạn.
+- Với `autoAck: false`, worker gọi `BasicAckAsync` sau khi xử lý xong, chỉ xác nhận delivery tag hiện tại. Bản sửa ngày 18/12 ghi thêm dòng ACK sent sau khi gửi ACK. PT3 minh họa việc giao lại nếu mất kết nối trước ACK. TaskProcessor dùng NACK có requeue cho lỗi tạm lần đầu và không requeue cho JSON hỏng.
 
 ## Chạy trên Windows
 
@@ -130,7 +136,7 @@ Chỉ chạy `dotnet run --project AsyncQueueSubmissionSystem/src/Notification.W
 - Các ca HTTP chạy bằng trình kiểm thử với dữ liệu tương đương requests.http. Trên máy thử, broker được tạo bằng docker run với cùng ánh xạ cổng như compose.yaml.
 ## Ba câu giải thích
 
-1. **Vì sao trả 202 thay vì trả điểm ngay?** Broker xác nhận đã nhận việc. API trả mã lượt nộp và địa chỉ tra cứu trước khi biết kết quả chấm. Khi worker dừng, API vẫn tiếp nhận được nếu RabbitMQ hoạt động.
+1. **Vì sao POST trả 202 Accepted thay vì 200 OK?** Yêu cầu nộp bài gồm hai giai đoạn. API chờ RabbitMQ xác nhận đã nhận thông điệp rồi trả `202 Accepted` kèm `submissionId`, trạng thái `Processing` và đường dẫn tra cứu trong `Location`. Lúc đó việc chấm có thể chưa bắt đầu và vẫn có thể thất bại. `200 OK` biểu thị yêu cầu đã được thực hiện thành công, còn `202` diễn đạt rõ công việc đã được tiếp nhận và đang chờ xử lý. PT4 minh họa điều này bằng ba phản hồi 202 khi chưa có worker. Khi gọi GET theo Location, API trả 200 vì thao tác tra cứu đã hoàn tất, ngay cả khi trạng thái vẫn là Processing.
 2. **Ready và Unacked khác nhau thế nào?** Ready đếm việc chờ giao. Unacked đếm việc đã giao nhưng chưa được xác nhận. Nếu worker mất kết nối trước ACK, broker có thể giao lại. Cần chống chấm trùng theo mã bài khi lưu kết quả.
 3. **Vì sao thêm worker giúp chia tải nhưng không gửi được bản sao cho mọi dịch vụ?** Các consumer cùng queue cạnh tranh từng việc. Muốn thông báo và kiểm toán đều nhận kết quả thì phát sự kiện qua fanout tới hai queue riêng.
 
