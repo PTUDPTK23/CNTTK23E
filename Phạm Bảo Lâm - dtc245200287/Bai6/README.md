@@ -55,6 +55,19 @@ Client --POST--> Submission.Api --JSON persistent--> RabbitMQ queue
 
 Năm bước: (1) client gửi POST; (2) API kiểm tra request, cấp ID và publish message bền; (3) API trả 202 + status URL; (4) RabbitMQ giao việc cho worker đang rảnh; (5) worker chấm xong mới ACK để xóa message. Nếu worker tắt, RabbitMQ giữ message ở Ready cho đến khi consumer hoạt động lại.
 
+## Phá thử
+
+| Thao tác | Dự đoán | Kết quả thực tế | Giải thích |
+|---|---|---|---|
+| POST thiếu `answerText` | 400, không vào queue | HTTP 400 `assignmentId, studentId va answerText la bat buoc.` | API kiểm tra đầu vào trước khi publish |
+| Gửi priority = 9 | 400, không vào queue | HTTP 400 `priority chi nhan 1..3.` | Priority giới hạn 1–3 |
+| JSON sai `{ abc` | 400, không vào queue | HTTP 400 từ Minimal API | Body không giải mã được thành request |
+| GET ID 9999 | 404 | HTTP 404 `submission not found` | Store không tìm thấy ID |
+| Dừng Worker, gửi 3 bài | API trả 202; Ready = 3, Unacked = 0 | Đo thật: 3 request trả 202; queue `edusubmit.grading.jobs` có Ready 3, Consumers 0 | Producer và consumer tách thời gian |
+| Bật Worker lại | Ba bài được xử lý, queue về 0 | Đo thật: worker xử lý ID 1002–1004; Ready 0, Unacked 0 | ACK sau xử lý xóa message khỏi queue |
+| Dừng RabbitMQ rồi POST | API trả lỗi broker, không báo nhận bài | Đo thật: HTTP 503 `RabbitMQ unavailable`; worker ghi `[WARN]` và `[RETRY]` | Broker không sẵn sàng thì API không nhận job |
+| Khởi động lại RabbitMQ | API/Worker hồi phục; bài mới được xử lý | Đo thật: RabbitMQ healthy, GET `/` 200, POST 202; log `[RECOVERED]`; queue Ready 0, Unacked 0 | Automatic recovery kết nối lại consumer |
+
 ## Bài tập cuối chương
 
 - **BT1 (bắt buộc):** `Priority` được thêm cuối request và message, mặc định 1; API chấp nhận 1–3, trả 400 ngoài dải hoặc thiếu dữ liệu; worker ghi priority ra log. Hai ca priority 3/9 có trong `AsyncQueueSubmissionSystem/requests.http`.
@@ -70,5 +83,18 @@ Năm bước: (1) client gửi POST; (2) API kiểm tra request, cấp ID và pu
 - **BT4:** Nhiều consumer trên cùng một queue là competing consumers: mỗi message được giao cho một consumer, do đó `Notification.Worker` có thể lấy bài khỏi `Grading.Worker`. Nếu nhiều dịch vụ phải nhận cùng một sự kiện, phát `SubmissionGraded` qua fanout exchange và tạo một queue riêng cho mỗi dịch vụ.
 
 API/Worker hiện theo phạm vi bài giảng một chiều: worker ghi điểm ra log và ACK, còn endpoint trạng thái giữ `Processing`; lưu kết quả Graded vào API/CSDL là phần mở rộng.
+
+## Ảnh minh chứng
+
+| Ảnh | Nội dung |
+|---|---|
+| ![CD1 - Restore và build sạch](anh/CD1.png) | Restore và build hai solution |
+| ![CD2 - Docker, RabbitMQ, API, Worker](anh/CD2.png) | Trạng thái dịch vụ và client |
+| ![PT1 - Request hợp lệ và lỗi](anh/PT1.png) | POST hợp lệ và lỗi/thiếu dữ liệu |
+| ![PT2 - ID không tồn tại, định dạng sai](anh/PT2.png) | HTTP 400/404 |
+| ![PT3a - Queue tích lũy khi dừng Worker](anh/PT3a.png) | Worker dừng, queue Ready tăng |
+| ![PT3b - Worker xử lý queue](anh/PT3b.png) | Worker bật lại, xử lý việc tồn |
+| ![PT4a - RabbitMQ tạm dừng](anh/PT4a.png) | Log lỗi/kết nối lại |
+| ![PT4b - RabbitMQ phục hồi](anh/PT4b.png) | Hệ thống hoạt động ổn định sau phục hồi |
 
 
