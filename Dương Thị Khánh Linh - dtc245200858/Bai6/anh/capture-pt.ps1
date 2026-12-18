@@ -196,7 +196,8 @@ try {
       $null = Stop-ExistingGraders
       Show-Header 'PT4a - worker tat, 3 bai Ready'
       1..3 | ForEach-Object {
-        $status = Submit ('{"assignmentId":4,"studentId":"PT4-SV{0}","answerText":"Bai nop thu {0} khi worker da tat."}' -f $_)
+        $payload = @{ assignmentId = 4; studentId = "PT4-SV$_"; answerText = "Bai nop thu $_ khi worker da tat." } | ConvertTo-Json -Compress
+        $status = Submit $payload
         if ($status -ne 202) { throw "PT4 can 202 cho moi bai, nhan $status." }
       }
       $q = Wait-Queue { param($x) $x.messages_ready -eq 3 }
