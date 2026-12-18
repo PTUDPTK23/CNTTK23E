@@ -131,6 +131,15 @@ public sealed class GradingService(
                     catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
                     {
                     }
+                    catch (InvalidDataException exception)
+                        when (exception.Message.Contains(
+                            "missing answerText",
+                            StringComparison.Ordinal))
+                    {
+                        logger.LogError(
+                            exception,
+                            "Submission is missing answerText; leaving delivery unacked for PT1");
+                    }
                     catch (Exception exception)
                     {
                         logger.LogError(
