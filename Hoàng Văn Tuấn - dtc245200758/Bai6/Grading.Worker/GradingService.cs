@@ -71,6 +71,12 @@ public sealed class GradingService(
                     {
                         var job = JsonSerializer.Deserialize<SubmissionJob>(delivery.Body.Span)
                             ?? throw new InvalidDataException("Submission job body is empty.");
+                        if (delivery.Redelivered)
+                        {
+                            logger.LogWarning(
+                                "GIAO LAI submission {SubmissionId}",
+                                job.SubmissionId);
+                        }
                         if (job.Priority is < 1 or > 3)
                         {
                             throw new InvalidDataException(
