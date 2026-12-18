@@ -1,4 +1,4 @@
-﻿# Bài 6 – Hàng đợi RabbitMQ và Worker Service
+# Bài 6 – Hàng đợi RabbitMQ và Worker Service
 
 Solution này triển khai các bước thực hành trong bài giảng: TaskQueueDemo (producer/worker), EduSubmit (API trả `202`, worker chấm nền), BT1–BT4, tệp `requests.http` và bảng phá thử.
 
@@ -101,16 +101,17 @@ Lưu ảnh trong thư mục [`anh/`](anh/README.md), định dạng PNG/JPG và 
 
 | Mã ảnh | Nội dung cần chụp | Tệp | Trạng thái |
 |---|---|---|---|
-| CD1 | Chạy API/worker và kết quả xử lý submission | `anh/CD1.png` | Chưa có ảnh |
-| CD2 | REST Client gửi request và phản hồi HTTP | `anh/CD2.png` | Chưa có ảnh |
-| PT1 | Thao tác phá thử BT1 và kết quả priority hợp lệ/không hợp lệ | `anh/PT1.png` | Chưa có ảnh |
-| PT2 | Ba worker phân công 10 submission, thấy mã bài và worker trong log | `anh/PT2.png` | Chưa có ảnh |
-| PT3a | BT3 trước khi dừng worker: Ready=0, Unacked=1 | `anh/PT3a.png` | Chưa có ảnh |
-| PT3b | BT3 sau khi worker mất kết nối: Ready=1, Unacked=0 và log giao lại | `anh/PT3b.png` | Chưa có ảnh |
-| PT4a | BT4: hai consumer cùng queue, thể hiện một số job bị Notification.Worker nhận | `anh/PT4a.png` | Chưa có ảnh |
-| PT4b | Giải thích cách sửa BT4 bằng exchange và queue riêng cho từng subscriber | `anh/PT4b.png` | Chưa có ảnh |
+| CD1 | Chạy TaskQueueDemo và kết quả xử lý | `anh/CD1.png` | Có ảnh; MSSV, đường dẫn và commit hiển thị |
+| CD2 | REST Client gửi request và phản hồi HTTP | `anh/CD2.png` | Cần chụp lại; ảnh hiện tại không cho thấy request/response đầy đủ |
+| PT1 | Priority hợp lệ và không hợp lệ | `anh/PT1.png` | Có ảnh; MSSV, đường dẫn và commit hiển thị |
+| PT2 | Ba worker phân công 10 submission, thấy mã bài và worker trong log | `anh/PT2.png` | Cần chụp lại; ảnh hiện có chưa chứng minh đủ ba worker và 10 bài |
+| PT3 | Dừng worker khi đang xử lý và quan sát message được đưa lại vào queue | `anh/PT3.png` | Cần chụp lại; ảnh hiện tại chỉ cho thấy worker xử lý bình thường |
+| PT3a | Trước khi dừng worker: Ready=0, Unacked=1 | `anh/PT3a.png` | Chưa có ảnh |
+| PT3b | Sau khi worker mất kết nối: Ready=1, Unacked=0 và log giao lại | `anh/PT3b.png` | Chưa có ảnh |
+| PT4a | Hai consumer cùng queue, Notification.Worker nhận một số job | `anh/PT4a.png` | Có ảnh; đường dẫn MSSV và commit hiển thị |
+| PT4b | Giải thích cách sửa BT4 bằng exchange và queue riêng cho subscriber | `anh/PT4b.png` | Có ảnh; cần đảm bảo nội dung giải thích đọc rõ |
 
-Các tệp ảnh chưa được tạo trong môi trường này vì RabbitMQ/Docker chưa chạy; bảng trên là danh sách cần chụp sau khi chạy thao tác thật.
+Các ảnh được đánh dấu cần chụp lại/chưa có cần chụp trên máy chạy RabbitMQ, đồng thời hiển thị đường dẫn thư mục MSSV và mã commit ngắn trong cùng khung hình.
 
 ## REST requests
 

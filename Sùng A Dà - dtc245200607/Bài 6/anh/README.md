@@ -1,11 +1,5 @@
-# Ảnh minh chứng Bài 6
+﻿# Ảnh minh chứng Bài 6
 
-Đặt ảnh PNG/JPG cho các mục CD1, CD2, PT1, PT2, PT3a, PT3b, PT4a và PT4b tại thư mục này. Mỗi ảnh phải không quá 1 MB và thể hiện cả thao tác lẫn kết quả.
+Ảnh cần thể hiện thao tác và kết quả thật. Với ảnh nộp, chụp VS Code/terminal sao cho thấy đường dẫn chứa MSSV `dtc245200607` và mã commit ngắn (`git rev-parse --short HEAD`). Mỗi ảnh PNG/JPG không quá 1 MB. Không dùng ảnh minh họa thay kết quả chạy.
 
-Trước khi chụp, hiển thị MSSV `dtc245200607` và mã commit ngắn lấy bằng:
-
-```powershell
-git rev-parse --short HEAD
-```
-
-Không tạo ảnh mô phỏng. Hướng dẫn nội dung từng ảnh và trạng thái hiện tại nằm trong bảng **Ảnh minh chứng cần nộp** của README ở thư mục gốc.
+Danh sách ảnh và tình trạng hiện tại được cập nhật trong bảng **Ảnh minh chứng cần nộp** ở README thư mục gốc. Các ảnh cần chụp lại phải được tạo sau khi chạy đúng tình huống trên máy có RabbitMQ.
