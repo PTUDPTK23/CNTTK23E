@@ -33,7 +33,9 @@
 ## 4. Phá thử (có ảnh minh chứng)
 | Mã | Thao tác | Dự đoán | Kết quả thật | Giải thích | Ảnh minh chứng |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **PT1** | `POST` thiếu `answerText` | API từ chối `400 Bad Request` | `400 Bad Request` (`studentId va answerText la bat buoc.`) | Đã kiểm tra đầu vào ở `Submission.Api` trước khi đưa vào hàng đợi | ![PT1](../anh/PT1.png) |
-| **PT2** | `POST` JSON hỏng `{ abc` | API từ chối `400` | `400 Bad Request`, không vào hàng đợi | Minimal API tự động từ chối khi không parse được JSON body | ![PT2](../anh/PT2.png) ![PT2.2](../anh/PT2.2.png) |
-| **PT3** | Tắt RabbitMQ rồi `POST` | API lỗi không gửi được | `500 BrokerUnreachableException` | API phụ thuộc vào broker để đẩy việc vào hàng đợi | ![PT3a](../anh/PT3a.png) ![PT3b](../anh/PT3b.png) |
-| **PT4** | Đổi tên `GradingQueue` ở worker (hoặc tắt worker giữa chừng) | Worker không nhận được bài | Worker chờ mãi; trên trang 15672 xuất hiện 2 hàng đợi | Gõ khác tên queue khiến worker tạo và nghe một hàng đợi mới | ![PT4a](../anh/PT4a.png) ![PT4b](../anh/PT4b.png) |
+| **PT1** | `POST` thiếu `answerText` | `400 Bad Request` | `400 Bad Request` (`"studentId va answerText la bat buoc."`) | Kiểm tra đầu vào ở `Submission.Api` trước khi đẩy vào queue | ![PT1](../anh/PT1.png) |
+| **PT2** | `POST` với `priority=9` (ngoài `1..3`) | `400 Bad Request` | `400 Bad Request` (`"priority chi nhan 1 (thuong), 2 (cao), 3 (khan)."`) | Validation chặn giá trị `priority` không hợp lệ ở API | ![PT2](../anh/PT2.png) |
+| **PT3a** | `docker stop bulk_notification_rabbitmq` | Container chuyển sang `Exited` | `Exited (0)` | Broker bị dừng chủ động trước khi test lỗi kết nối | ![PT3a](../anh/PT3a.png) |
+| **PT3b** | `POST /api/submissions` khi broker đang tắt | API lỗi không gửi được | `500 Internal Server Error` (`BrokerUnreachableException`) | Không kết nối được `127.0.0.1:5672` để publish job | ![PT3b](../anh/PT3b.png) |
+| **PT4a** | `docker start` broker & gọi lại `POST` ngay | Broker lên lại, kiểm tra phản hồi | `Up 3 seconds`, `POST` vẫn `500 Internal Server Error` | Broker vừa khởi động lại / kết nối cũ chưa sẵn sàng | ![PT4a](../anh/PT4a.png) |
+| **PT4b** | Kiểm tra lại sau khi broker ổn định | Hệ thống phục hồi bình thường | `Up 2 minutes`, `POST` trả `202 Accepted` (`submissionId: 11`, `status: "Processing"`) | Kết nối hoạt động lại, bài nộp được tiếp nhận | ![PT4b](../anh/PT4b.png) |
