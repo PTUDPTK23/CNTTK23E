@@ -22,7 +22,7 @@ try:
         page=ctx.new_page();page.goto('http://localhost:5018')
         def capture(name):
             page.wait_for_timeout(18000)
-            page.locator('iframe').evaluate('(f)=>f.contentWindow.location.reload()')
+            page.locator('iframe').evaluate('(f)=>f.src=f.src')
             page.wait_for_timeout(5000)
             page.screenshot(path=str(lab['IMAGES']/(name+'.png')))
             page.screenshot(path=str(lab['IMAGES']/(name+'-web.png')))
