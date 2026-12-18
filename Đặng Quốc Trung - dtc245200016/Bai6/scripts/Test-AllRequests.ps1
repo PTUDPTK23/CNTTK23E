@@ -61,16 +61,25 @@ function Wait-Api {
 }
 
 function Wait-Rabbit {
-    for ($attempt=0; $attempt -lt 60; $attempt++) {
+    for ($attempt=0; $attempt -lt 90; $attempt++) {
         $old=$ErrorActionPreference; $ErrorActionPreference='Continue'
         & $docker exec edusubmit-rabbitmq rabbitmq-diagnostics -q ping 2>$null | Out-Null
         $ok=$LASTEXITCODE -eq 0; $ErrorActionPreference=$old
-        if($ok){return}; Start-Sleep -Seconds 1
+        if($ok){return $true}
+        Start-Sleep -Seconds 1
     }
-    throw 'RabbitMQ khong san sang.'
+    return $false
+}
+
+function Require-Rabbit {
+    $running = & $docker ps --filter 'name=^/edusubmit-rabbitmq$' --format '{{.Names}}'
+    if (-not $running -or -not (Wait-Rabbit)) {
+        throw 'RabbitMQ chua san sang. Hay khoi dong container truoc khi chay bo test.'
+    }
 }
 
 try {
+    Require-Rabbit
     $api = Start-Process -FilePath $apiExe -WorkingDirectory (Split-Path -Parent $apiExe) -WindowStyle Hidden `
         -RedirectStandardOutput $apiOut -RedirectStandardError $apiErr -PassThru
     $previousDelay=$env:GRADING_DELAY_SECONDS; $env:GRADING_DELAY_SECONDS='1'
@@ -104,10 +113,10 @@ try {
     & $docker stop edusubmit-rabbitmq | Out-Null
     Start-Sleep -Seconds 2
     Assert-Request 7 'RabbitMQ tat' POST '/api/submissions' '{"assignmentId":4,"studentId":"SV004","answerText":"Broker dang tat"}' 500 | Out-Null
-    & $docker start edusubmit-rabbitmq | Out-Null
 
     if($passed -ne 16){throw "Chi PASS $passed/16"}
     Write-Output 'REST_RESULT=16/16 PASS'
+    Write-Output 'RABBITMQ_STOPPED=Expected by test #7; restart container before the next suite.'
 }
 finally {
     if($worker -and -not $worker.HasExited){Stop-Process -Id $worker.Id -Force; Wait-Process -Id $worker.Id -ErrorAction SilentlyContinue}
