@@ -37,7 +37,8 @@ function Submit([string]$body) {
     $reader = [System.IO.StreamReader]::new($response.GetResponseStream())
     try { $content = $reader.ReadToEnd() } finally { $reader.Dispose() }
     $status = [int]$response.StatusCode
-    Write-Host "HTTP $status $content" -ForegroundColor Yellow
+    $summary = ($content -split '\r?\n' | Where-Object { $_.Trim() } | Select-Object -First 1).Trim()
+    Write-Host "HTTP $status $summary" -ForegroundColor Yellow
     return $status
   }
 }
@@ -56,14 +57,25 @@ function Wait-Queue([scriptblock]$condition, [int]$seconds = 30) {
   throw "RabbitMQ queue condition timed out after $seconds seconds"
 }
 function Restore-Broker {
-  docker start edusubmit-rabbitmq | Out-Host
-  if ($LASTEXITCODE -ne 0) {
-    docker run --name edusubmit-rabbitmq --rm -d -p 5672:5672 -p 15672:15672 rabbitmq:3-management | Out-Host
-    if ($LASTEXITCODE -ne 0) { throw 'Khong the tao lai container edusubmit-rabbitmq.' }
+  $state = docker inspect --format '{{.State.Running}}' edusubmit-rabbitmq 2>$null
+  $inspectExit = $LASTEXITCODE
+  if ($inspectExit -eq 0) {
+    if ("$state".Trim() -ne 'true') {
+      $startOutput = docker start edusubmit-rabbitmq 2>&1
+      $startExit = $LASTEXITCODE
+      if ($startExit -ne 0) { throw "Khong the bat lai container: $($startOutput -join ' ')" }
+      Write-Host ($startOutput -join ' ')
+    }
+  } else {
+    $runOutput = docker run --name edusubmit-rabbitmq --rm -d -p 5672:5672 -p 15672:15672 rabbitmq:3-management 2>&1
+    $runExit = $LASTEXITCODE
+    if ($runExit -ne 0) { throw "Khong the tao lai container: $($runOutput -join ' ')" }
+    Write-Host ($runOutput -join ' ')
   }
   for ($i = 0; $i -lt 60; $i++) {
-    docker exec edusubmit-rabbitmq rabbitmq-diagnostics -q ping *> $null
-    if ($LASTEXITCODE -eq 0) { return }
+    $pingOutput = docker exec edusubmit-rabbitmq rabbitmq-diagnostics -q ping 2>&1
+    $pingExit = $LASTEXITCODE
+    if ($pingExit -eq 0) { Write-Host 'RabbitMQ broker sẵn sàng.' -ForegroundColor Green; return }
     Start-Sleep -Seconds 1
   }
   throw 'RabbitMQ container da chay nhung broker chua san sang sau 60 giay.'
