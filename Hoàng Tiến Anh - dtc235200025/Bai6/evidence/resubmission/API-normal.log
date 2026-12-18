@@ -17,4 +17,4 @@ info: Microsoft.AspNetCore.Http.Result.AcceptedResult[3]
 info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
       Executed endpoint 'HTTP: POST /api/submissions'
 info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
-      Request finished HTTP/1.1 POST http://localhost:5000/api/submissions - 202 - application/json;+charset=utf-8 388.5713ms
+      Request finished HTTP/1.1 POST http://localhost:5000/api/submissions - 202 - application/json;+charset=utf-8 278.9400ms

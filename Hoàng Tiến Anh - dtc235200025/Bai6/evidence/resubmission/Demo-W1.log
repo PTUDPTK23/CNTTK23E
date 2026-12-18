@@ -7,10 +7,10 @@ info: Microsoft.Hosting.Lifetime[0]
 info: QueuePractice.QueueWorker[0]
       [Demo-W1] Dang lang nghe demo.task.queue; Ctrl+C de dung
 info: QueuePractice.QueueWorker[0]
-      [Demo-W1] Nhan TASK-b9cee4cc8b004f34a5a8a47c2f135888-0001 (priority=1) 
+      [Demo-W1] Nhan TASK-08bc5cced3314f53bbd4ac7b8c2f4ed2-0001 (priority=1) 
 info: QueuePractice.QueueWorker[0]
-      [Demo-W1] Xong TASK-b9cee4cc8b004f34a5a8a47c2f135888-0001 -> ack
+      [Demo-W1] Xong TASK-08bc5cced3314f53bbd4ac7b8c2f4ed2-0001 -> ack
 info: QueuePractice.QueueWorker[0]
-      [Demo-W1] Nhan TASK-a4a8a9b199a646179a0fb17d94e8899d-0002 (priority=1) 
+      [Demo-W1] Nhan TASK-2c88bbfd65994a5aac80811500aec0b8-0002 (priority=1) 
 info: QueuePractice.QueueWorker[0]
-      [Demo-W1] Xong TASK-a4a8a9b199a646179a0fb17d94e8899d-0002 -> ack
+      [Demo-W1] Xong TASK-2c88bbfd65994a5aac80811500aec0b8-0002 -> ack

@@ -17,7 +17,7 @@ info: Microsoft.AspNetCore.Http.Result.AcceptedResult[3]
 info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
       Executed endpoint 'HTTP: POST /api/submissions'
 info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
-      Request finished HTTP/1.1 POST http://localhost:5000/api/submissions - 202 - application/json;+charset=utf-8 394.1385ms
+      Request finished HTTP/1.1 POST http://localhost:5000/api/submissions - 202 - application/json;+charset=utf-8 267.0275ms
 info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
       Request starting HTTP/1.1 POST http://localhost:5000/api/submissions - application/json 125
 info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
@@ -69,4 +69,4 @@ fail: Microsoft.AspNetCore.Diagnostics.DeveloperExceptionPageMiddleware[1]
          at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|7_0(Endpoint endpoint, Task requestTask, ILogger logger)
          at Microsoft.AspNetCore.Diagnostics.DeveloperExceptionPageMiddlewareImpl.Invoke(HttpContext context)
 info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
-      Request finished HTTP/1.1 POST http://localhost:5000/api/submissions - 500 - text/plain;+charset=utf-8 43.3689ms
+      Request finished HTTP/1.1 POST http://localhost:5000/api/submissions - 500 - text/plain;+charset=utf-8 51.9306ms

@@ -3,8 +3,6 @@
 **Hoàng Tiến Anh — dtc235200025**, lớp CNTT K23E.
 Bản nộp lại theo [README repository lớp](https://github.com/PTUDPTK23/CNTTK23E/blob/main/README.md).
 
-> **Chờ ảnh minh chứng:** desktop hiện chụp ra màn hình đen. Đã chạy thử chức năng và lưu log thật; chưa có bộ ảnh CD1/CD2, PT1–PT4 đạt quy định. PR để Draft cho đến khi bổ sung ảnh cửa sổ thật.
-
 ## Cấu trúc và chạy bài
 
 | Project bắt buộc | Vai trò |
@@ -65,19 +63,19 @@ Remove-Item Env:ASPNETCORE_ENVIRONMENT -ErrorAction SilentlyContinue
 
 ## Bảng chạy đúng và phá thử
 
-Yêu cầu cho bộ ảnh cần bổ sung: chụp cửa sổ thật, viền vuông, PNG ≤1 MB, có thao tác, kết quả,
+Ảnh chụp cửa sổ thật, viền vuông, PNG ≤1 MB, có thao tác, kết quả,
 đường dẫn chứa MSSV và đầu ra `git rev-parse --short HEAD`.
-Mỗi ảnh sẽ hiển thị commit của bản mã chạy thí nghiệm; các commit bổ sung sau đó lưu ảnh và báo cáo.
+Tám ảnh được chụp ngày 2026-12-18 trên commit `70246de1` (đầu ra git hiện trong từng ảnh). Các commit sau lưu ảnh và báo cáo; mã thực thi tương ứng đã nằm trong commit này.
 Log, phản hồi HTTP và trạng thái queue được lưu trong [kết quả chạy](evidence/resubmission/results.json).
 
 | Ca | Thao tác | Dự đoán trước khi chạy | Kết quả quan sát | Ảnh |
 |---|---|---|---|---|
-| CD1 | Build hai solution, chạy MessageSender và TaskProcessor | Build 0 lỗi; mỗi việc được xử lý và ACK | Hai solution 0 lỗi/0 cảnh báo; sender gửi 2 việc, processor xử lý đủ; queue 0/0 | `anh/CD1.png` (chờ chụp) |
-| CD2 | Bật API, Grading.Worker; POST hợp lệ | HTTP 202 trước khi chấm xong; worker chấm rồi ACK | 202 Processing; log Da cham có MSSV; Ready=0, Unacked=0 | `anh/CD2.png` (chờ chụp) |
-| PT1 | Bật Lab__SlideFaults=true ở API/worker; POST thiếu answerText | API vẫn 202; worker lỗi, bỏ ACK nên Unacked=1 | 202, worker log thiếu nội dung; Ready=0, Unacked=1 | `anh/PT1.png` (chờ chụp) |
-| PT2 | Giữ API chế độ lỗi; docker compose stop rabbitmq; POST hợp lệ | HTTP 500, BrokerUnreachableException | Không publish được; 500, log BrokerUnreachableException; bật lại broker sau thử | `anh/PT2.png` (chờ chụp) |
-| PT3 | Tăng delay W1 lên 120 giây, POST; kill W1 trước ACK, bật W2 | Unacked=1 → Ready=1; W2 nhận GIAO LAI | Trước kill: 0/1; sau kill: 1/0; W2 nhận lại cùng ID, chấm và ACK về 0/0 | `anh/PT3a.png` (chờ chụp) `anh/PT3b.png` (chờ chụp) |
-| PT4 | Tắt worker; POST 3 bài; bật lại worker | 202 ×3, Ready=3; worker xử lý hết về 0 | Trước bật: Ready=3, Unacked=0; sau bật: đủ 3 dòng Da cham, Ready=Unacked=0 | `anh/PT4a.png` (chờ chụp) `anh/PT4b.png` (chờ chụp) |
+| CD1 | Build hai solution, chạy MessageSender và TaskProcessor | Build 0 lỗi; mỗi việc được xử lý và ACK | Hai solution 0 lỗi/0 cảnh báo; sender gửi 2 việc, processor xử lý đủ; queue 0/0 | ![CD1](anh/CD1.png) |
+| CD2 | Bật API, Grading.Worker; POST hợp lệ | HTTP 202 trước khi chấm xong; worker chấm rồi ACK | 202 Processing; log Da cham có MSSV; Ready=0, Unacked=0 | ![CD2](anh/CD2.png) |
+| PT1 | Bật Lab__SlideFaults=true ở API/worker; POST thiếu answerText | API vẫn 202; worker lỗi, bỏ ACK nên Unacked=1 | 202, worker log thiếu nội dung; Ready=0, Unacked=1 | ![PT1](anh/PT1.png) |
+| PT2 | Giữ API chế độ lỗi; docker compose stop rabbitmq; POST hợp lệ | HTTP 500, BrokerUnreachableException | Không publish được; 500, log BrokerUnreachableException; bật lại broker sau thử | ![PT2](anh/PT2.png) |
+| PT3 | Tăng delay W1 lên 120 giây, POST; kill W1 trước ACK, bật W2 | Unacked=1 → Ready=1; W2 nhận GIAO LAI | Trước kill: 0/1; sau kill: 1/0; W2 nhận lại cùng ID, chấm và ACK về 0/0 | ![PT3a](anh/PT3a.png) ![PT3b](anh/PT3b.png) |
+| PT4 | Tắt worker; POST 3 bài; bật lại worker | 202 ×3, Ready=3; worker xử lý hết về 0 | Trước bật: Ready=3, Unacked=0; sau bật: đủ 3 dòng Da cham, Ready=Unacked=0 | ![PT4a](anh/PT4a.png) ![PT4b](anh/PT4b.png) |
 
 Lệnh tăng thời gian để đủ chụp PT3a:
 

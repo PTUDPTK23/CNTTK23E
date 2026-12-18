@@ -1,10 +1,10 @@
 {
-  "started": "2026-12-18 13:16:09",
+  "started": "2026-12-18 13:37:57",
   "captures": [
     {
       "name": "CD1",
-      "commit": "022fde2d",
-      "screenshotCaptured": false,
+      "commit": "70246de1",
+      "screenshotCaptured": true,
       "queue": {
         "messages_ready": 0,
         "messages_unacknowledged": 0,
@@ -13,8 +13,8 @@
     },
     {
       "name": "CD2",
-      "commit": "022fde2d",
-      "screenshotCaptured": false,
+      "commit": "70246de1",
+      "screenshotCaptured": true,
       "queue": {
         "messages_ready": 0,
         "messages_unacknowledged": 0,
@@ -23,8 +23,8 @@
     },
     {
       "name": "PT1",
-      "commit": "022fde2d",
-      "screenshotCaptured": false,
+      "commit": "70246de1",
+      "screenshotCaptured": true,
       "queue": {
         "messages_ready": 0,
         "messages_unacknowledged": 1,
@@ -33,14 +33,14 @@
     },
     {
       "name": "PT2",
-      "commit": "022fde2d",
-      "screenshotCaptured": false,
+      "commit": "70246de1",
+      "screenshotCaptured": true,
       "queue": null
     },
     {
       "name": "PT3a",
-      "commit": "022fde2d",
-      "screenshotCaptured": false,
+      "commit": "70246de1",
+      "screenshotCaptured": true,
       "queue": {
         "messages_ready": 0,
         "messages_unacknowledged": 1,
@@ -49,8 +49,8 @@
     },
     {
       "name": "PT3b",
-      "commit": "022fde2d",
-      "screenshotCaptured": false,
+      "commit": "70246de1",
+      "screenshotCaptured": true,
       "queue": {
         "messages_ready": 0,
         "messages_unacknowledged": 0,
@@ -59,8 +59,8 @@
     },
     {
       "name": "PT4a",
-      "commit": "022fde2d",
-      "screenshotCaptured": false,
+      "commit": "70246de1",
+      "screenshotCaptured": true,
       "queue": {
         "messages_ready": 3,
         "messages_unacknowledged": 0,
@@ -69,8 +69,8 @@
     },
     {
       "name": "PT4b",
-      "commit": "022fde2d",
-      "screenshotCaptured": false,
+      "commit": "70246de1",
+      "screenshotCaptured": true,
       "queue": {
         "messages_ready": 0,
         "messages_unacknowledged": 0,
@@ -199,7 +199,7 @@
       "body": "Microsoft.AspNetCore.Http.BadHttpRequestException: Failed to read parameter \"SubmitAssignmentRequest request\" from the request body as JSON.\r\n ---> System.Text.Json.JsonException: 'a' is an invalid start of a property name. Expected a '\"'. Path: $ | LineNumber: 0 | BytePositionInLine: 2.\r\n ---> System.Text.Json.JsonReaderException: 'a' is an invalid start of a property name. Expected a '\"'. LineNumber: 0 | BytePositionInLine: 2.\r\n   at System.Text.Json.ThrowHelper.ThrowJsonReaderException(Utf8JsonReader& json, ExceptionResource resource, Byte nextByte, ReadOnlySpan`1 bytes)\r\n   at System.Text.Json.Utf8JsonReader.ReadSingleSegment()\r\n   at System.Text.Json.Utf8JsonReader.Read()\r\n   at System.Text.Json.Serialization.Converters.ObjectWithParameterizedConstructorConverter`1.ReadConstructorArgumentsWithContinuation(ReadStack& state, Utf8JsonReader& reader, JsonSerializerOptions options)\r\n   at System.Text.Json.Serialization.Converters.ObjectWithParameterizedConstructorConverter`1.OnTryRead(Utf8JsonReader& reader, Type typeToConvert, JsonSerializerOptions options, ReadStack& state, T& value)\r\n   at System.Text.Json.Serialization.JsonConverter`1.TryRead(Utf8JsonReader& reader, Type typeToConvert, JsonSerializerOptions options, ReadStack& state, T& value, Boolean& isPopulatedValue)\r\n   at System.Text.Json.Serialization.JsonConverter`1.ReadCore(Utf8JsonReader& reader, T& value, JsonSerializerOptions options, ReadStack& state)\r\n   --- End of inner exception stack trace ---\r\n   at System.Text.Json.ThrowHelper.ReThrowWithPath(ReadStack& state, JsonReaderException ex)\r\n   at System.Text.Json.Serialization.JsonConverter`1.ReadCore(Utf8JsonReader& reader, T& value, JsonSerializerOptions options, ReadStack& state)\r\n   at System.Text.Json.Serialization.Metadata.JsonTypeInfo`1.ContinueDeserialize[TReadBufferState,TStream](TReadBufferState& bufferState, JsonReaderState& jsonReaderState, ReadStack& readStack, T& value)\r\n   at System.Text.Json.Serialization.Metadata.JsonTypeInfo`1.DeserializeAsync[TReadBufferState,TStream](TStream utf8Json, TReadBufferState bufferState, CancellationToken cancellationToken)\r\n   at System.Text.Json.Serialization.Metadata.JsonTypeInfo`1.DeserializeAsObjectAsync(PipeReader utf8Json, CancellationToken cancellationToken)\r\n   at Microsoft.AspNetCore.Http.HttpRequestJsonExtensions.ReadFromJsonAsync(HttpRequest request, JsonTypeInfo jsonTypeInfo, CancellationToken cancellationToken)\r\n   at Microsoft.AspNetCore.Http.HttpRequestJsonExtensions.ReadFromJsonAsync(HttpRequest request, JsonTypeInfo jsonTypeInfo, CancellationToken cancellationToken)\r\n   at Microsoft.AspNetCore.Http.RequestDelegateFactory.<HandleRequestBodyAndCompileRequestDelegateForJson>g__TryReadBodyAsync|102_0(HttpContext httpContext, Type bodyType, String parameterTypeName, String parameterName, Boolean allowEmptyRequestBody, Boolean throwOnBadRequest, JsonTypeInfo jsonTypeInfo)\r\n   --- End of inner exception stack trace ---\r\n   at Microsoft.AspNetCore.Http.RequestDelegateFactory.Log.InvalidJsonRequestBody(HttpContext httpContext, String parameterTypeName, String parameterName, Exception exception, Boolean shouldThrow)\r\n   at Microsoft.AspNetCore.Http.RequestDelegateFactory.<HandleRequestBodyAndCompileRequestDelegateForJson>g__TryReadBodyAsync|102_0(HttpContext httpContext, Type bodyType, String parameterTypeName, String parameterName, Boolean allowEmptyRequestBody, Boolean throwOnBadRequest, JsonTypeInfo jsonTypeInfo)\r\n   at Microsoft.AspNetCore.Http.RequestDelegateFactory.<>c__DisplayClass102_2.<<HandleRequestBodyAndCompileRequestDelegateForJson>b__2>d.MoveNext()\r\n--- End of stack trace from previous location ---\r\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|7_0(Endpoint endpoint, Task requestTask, ILogger logger)\r\n   at Microsoft.AspNetCore.Diagnostics.DeveloperExceptionPageMiddlewareImpl.Invoke(HttpContext context)\r\n\r\nHEADERS\r\n=======\r\nConnection: close\r\nHost: localhost:5000\r\nUser-Agent: Python-urllib/3.13\r\nAccept-Encoding: identity\r\nContent-Type: application/json\r\nContent-Length: 5\r\n"
     }
   ],
-  "commit": "022fde2d",
+  "commit": "70246de1",
   "redeliveredSubmissionId": 1001,
   "backlogIds": [
     1002,

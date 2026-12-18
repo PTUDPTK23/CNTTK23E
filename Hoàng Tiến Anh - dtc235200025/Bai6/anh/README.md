@@ -1,10 +1,20 @@
-# Ảnh minh chứng cần bổ sung
+# Ảnh minh chứng Bài 6
 
-Chưa có ảnh đạt yêu cầu: desktop hiện trả màn hình đen, không dùng ảnh đen hay dựng ảnh từ log.
+Hoàng Tiến Anh — dtc235200025.
 
-Cần CD1.png, CD2.png, PT1.png, PT2.png, PT3a.png, PT3b.png, PT4a.png, PT4b.png.
-Ảnh phải chụp toàn cửa sổ, góc vuông, đọc rõ thao tác + kết quả + đường dẫn MSSV + commit ngắn, mỗi ảnh ≤1 MB.
+Tám ảnh toàn màn hình của terminal chạy thật cạnh RabbitMQ Management, viền cửa sổ vuông.
+Mỗi PNG dưới 1 MB, hiện thao tác, kết quả, đường dẫn có MSSV và `git rev-parse --short HEAD`.
 
-Mở desktop bình thường và PowerShell, chạy `../scripts/Capture-Resubmission.ps1` từ thư mục Bai6.
-Sau khi đủ ảnh, nhúng vào cột Ảnh bằng `![PT1](anh/PT1.png)` và chuyển PR từ Draft sang Ready.
-Log chạy thật nằm trong `../evidence/resubmission/`, với `screenshotCaptured=false` khi chưa chụp.
+| Ảnh | Nội dung |
+|---|---|
+| CD1.png | Build hai solution, MessageSender và TaskProcessor |
+| CD2.png | API 202, Grading.Worker Da cham, ACK và Queues 0/0 |
+| PT1.png | Thiếu answerText: 202, worker lỗi, Unacked=1 (chế độ thí nghiệm) |
+| PT2.png | Tắt broker: 500 và BrokerUnreachableException (chế độ thí nghiệm) |
+| PT3a.png | W1 đang chấm: Unacked=1 |
+| PT3b.png | Kill W1: Ready=1; W2 nhận GIAO LAI, chấm và ACK |
+| PT4a.png | Worker tắt, ba POST 202: Ready=3 |
+| PT4b.png | Bật worker, chấm đủ ba bài: Ready=0, Unacked=0 |
+
+Các ảnh được nhúng trực tiếp vào bảng trong [README](../README.md).
+Đối chiếu [log và kết quả chạy thật](../evidence/resubmission/results.json).
