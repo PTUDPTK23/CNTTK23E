@@ -89,8 +89,11 @@ public sealed class GradingService(
                             job.StudentId,
                             job.Priority);
 
+                        var delayMilliseconds =
+                            configuration.GetValue<int?>("RabbitMq:TestDelayMilliseconds")
+                            ?? Math.Min(job.AnswerText.Length * 20, 2000);
                         await Task.Delay(
-                            TimeSpan.FromMilliseconds(Math.Min(job.AnswerText.Length * 20, 2000)),
+                            TimeSpan.FromMilliseconds(delayMilliseconds),
                             stoppingToken);
                         var score = job.AnswerText.Trim().Length switch
                         {
