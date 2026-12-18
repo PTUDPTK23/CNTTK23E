@@ -1,0 +1,76 @@
+@baseUrl = http://localhost:5000
+
+### 1. Nộp bài hợp lệ
+# Mong đợi: 202 Accepted; response có submissionId và statusUrl.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "dtc245200501",
+  "answerText": "Bài làm thử nghiệm RabbitMQ",
+  "priority": 2
+}
+
+### 2. Tra cứu trạng thái (thay 1001 bằng submissionId vừa nhận)
+# Mong đợi: 200 OK; Processing trước khi worker xử lý, Completed sau khi nhận kết quả.
+GET {{baseUrl}}/api/submissions/1001
+
+### 3. Nộp thiếu answerText (ca phá thử PT1)
+# Mong đợi: 202 Accepted; worker ghi lỗi và message nằm ở trạng thái Unacked.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "dtc245200501",
+  "priority": 1
+}
+
+### 4. StudentId rỗng
+# Mong đợi: 400 Bad Request; studentId is required.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "",
+  "answerText": "Nội dung thử",
+  "priority": 1
+}
+
+### 5. AssignmentId không hợp lệ
+# Mong đợi: 400 Bad Request; assignmentId must be greater than zero.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 0,
+  "studentId": "dtc245200501",
+  "answerText": "Nội dung thử",
+  "priority": 1
+}
+
+### 6. Priority ngoài khoảng cho phép
+# Mong đợi: 400 Bad Request; priority must be between 1 and 3.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "dtc245200501",
+  "answerText": "Nội dung thử",
+  "priority": 4
+}
+
+### 7. Tắt RabbitMQ rồi nộp bài (ca phá thử PT2)
+# Mong đợi: 500 Internal Server Error; response ghi RabbitMQ unavailable và loại exception.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "dtc245200501",
+  "answerText": "Broker unavailable",
+  "priority": 1
+}
