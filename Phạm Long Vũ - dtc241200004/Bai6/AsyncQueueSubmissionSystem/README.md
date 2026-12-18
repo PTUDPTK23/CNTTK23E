@@ -32,12 +32,12 @@ Chuyển việc chấm bài trong **EduSubmit** sang xử lý bất đồng bộ
 ### BT2: Chạy 3 `Grading.Worker` cùng lúc, gửi 10 bài
 Mỗi thông điệp trong một hàng đợi chỉ được giao cho **đúng 1 worker** theo cơ chế **competing consumers** (nhờ `prefetchCount: 1`, worker nào xong trước sẽ nhận tiếp).
 
-| Worker | Bài đã chấm (điền mã bài sau khi chạy test) | Số bài |
+| Worker | Bài đã chấm | Ảnh minh chứng |
 | --- | --- | --- |
-| W1 | *(chạy 3 cửa sổ để điền)* | |
-| W2 | *(chạy 3 cửa sổ để điền)* | |
-| W3 | *(chạy 3 cửa sổ để điền)* | |
-| **Tổng** | **Không bài nào trùng** | **10** |
+| W1 | Xem ảnh `W1.png` (chia đều cùng W2, W3) | ![W1](../anh/W1.png) |
+| W2 | Xem ảnh `W2.png` (chia đều cùng W1, W3) | ![W2](../anh/W2.png) |
+| W3 | Xem ảnh `W3.png` (chia đều cùng W1, W2) | ![W3](../anh/W3.png) |
+| **Tổng** | **Không bài nào trùng** | **10 bài** |
 
 ### BT3: Tắt worker trước khi `ack`, bật lại quan sát giao lại
 - Khi chạy `W1` với `GRADING_DELAY_SECONDS=10` và gửi 1 bài: lúc đang chấm thấy `Ready = 0, Unacked = 1`.
@@ -57,7 +57,7 @@ Mỗi thông điệp trong một hàng đợi chỉ được giao cho **đúng 1
 | --- | --- | --- | --- | --- | --- |
 | **PT1** | `POST` thiếu `answerText` | API từ chối ngay nếu có kiểm tra đầu vào | `400 Bad Request` (`studentId va answerText la bat buoc.`) | Kiểm tra `IsNullOrWhiteSpace(request.AnswerText)` ở `Submission.Api` nên không đẩy rác vào hàng đợi | ![PT1](../anh/PT1.png) |
 | **PT2** | `POST` JSON hỏng `{ abc` | Minimal API báo lỗi cú pháp JSON | `400 Bad Request`, không vào hàng đợi | ASP.NET Core Minimal API tự từ chối khi deserialize body thất bại | ![PT2](../anh/PT2.png) |
-| **PT3** | Tắt `Grading.Worker` → nộp 3 bài → bật lại worker | Bài nằm chờ trong hàng đợi, bật lại thì tự chấm hết | PT3a: API trả `202`, `Ready = 3`; PT3b: bật worker chấm hết 3 bài (`Ready = 0`) | Tách rời thời gian: hàng đợi `durable: true` giữ việc khi worker tắt | ![PT3a](../anh/PT3a.png)<br>![PT3b](../anh/PT3b.png) |
+| **PT3** | Tắt `Grading.Worker` → nộp 3 bài → bật lại worker | Bài nằm chờ trong hàng đợi, bật lại thì tự chấm hết | PT3a: API trả `202`, `Ready = 3`; PT3b: bật worker chấm hết 3 bài (`Ready = 0`) | Tách rời thời gian: hàng đợi `durable: true` giữ việc khi worker tắt | ![PT3a1](../anh/PT3a1.png)<br>![PT3a2](../anh/PT3a2.png)<br>![PT3b1](../anh/PT3b1.png)<br>![PT3b2](../anh/PT3b2.png) |
 | **PT4** | Tắt RabbitMQ rồi `POST` → bật lại RabbitMQ rồi `POST` | Tắt RabbitMQ thì API không gửi được | PT4a: `500 BrokerUnreachableException`; PT4b: bật lại trả `202 Accepted` | Phụ thuộc chuyển từ worker sang message broker | ![PT4a](../anh/PT4a.png)<br>![PT4b](../anh/PT4b.png) |
 | *(Thêm)* | `POST` với `priority: 9` | API từ chối vì ngoài khoảng `1..3` | `400 Bad Request` (`priority chi nhan 1..3`) | Kiểm tra hợp lệ ở cửa vào API (BT1) | — |
 
