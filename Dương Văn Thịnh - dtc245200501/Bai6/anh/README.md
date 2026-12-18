@@ -1,0 +1,1 @@
+Thư mục lưu ảnh minh chứng tự chụp: CD1.png, CD2.png, PT1.png, PT2.png, PT3a.png, PT3b.png, PT4a.png, PT4b.png. Mỗi ảnh tối đa 1 MB và phải có thao tác, kết quả, đường dẫn bài có MSSV cùng mã commit ngắn. Không thay ảnh thật bằng ảnh giả hoặc placeholder.
