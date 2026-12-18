@@ -4,6 +4,15 @@
 2. Khi worker dừng hoặc lỗi, message chưa ACK được giao lại hoặc chuyển sang dead-letter queue; queue durable giữ job khi broker khởi động lại.
 3. API lưu trạng thái trong bộ nhớ và trả 202 sau khi publish xác nhận; kết quả chấm được gửi về API qua queue kết quả.
 
+## Chạy ứng dụng
+
+```powershell
+dotnet run --project .\Grading.Worker
+dotnet run --project .\Submission.Api --urls http://localhost:5000
+dotnet run --project .\MessageSender -- "Bai 6 task"
+dotnet run --project .\TaskProcessor
+```
+
 ## Chạy đúng
 
 `CD1.png` chụp terminal API và Grading.Worker đang chạy:
