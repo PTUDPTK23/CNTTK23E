@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('All', 'CD1')]
+    [ValidateSet('All', 'CD1', 'PT2')]
     [string]$Mode = 'All'
 )
 
@@ -81,7 +81,7 @@ function Wait-Http {
 function Get-QueueState {
     param([Parameter(Mandatory)][string]$Queue)
     $escaped = [Uri]::EscapeDataString($Queue)
-    $queueData = Invoke-RestMethod -Uri "http://localhost:15672/api/queues/%2F/$escaped" -Headers $headers
+    $queueData = Invoke-RestMethod -Uri "http://127.0.0.1:15672/api/queues/%2F/$escaped" -Headers $headers
     [pscustomobject]@{
         Ready = [int]$queueData.messages_ready
         Unacked = [int]$queueData.messages_unacknowledged
@@ -107,7 +107,7 @@ function Purge-Queue {
     param([string]$Queue)
     try {
         $escaped = [Uri]::EscapeDataString($Queue)
-        Invoke-RestMethod -Method Delete -Uri "http://localhost:15672/api/queues/%2F/$escaped/contents" -Headers $headers | Out-Null
+        Invoke-RestMethod -Method Delete -Uri "http://127.0.0.1:15672/api/queues/%2F/$escaped/contents" -Headers $headers | Out-Null
     }
     catch { }
 }
@@ -147,6 +147,10 @@ function Write-EvidenceLog {
     param([string]$Name, [string[]]$Lines)
     $path = Join-Path $runRoot "$Name-evidence.log"
     $prefix = @(
+        'MSSV: dtc245200016',
+        "COMMIT KIEM THU: $commit",
+        "THU MUC BAI LAM: $root",
+        '------------------------------------------------------------',
         "PS $root> Get-Location",
         $root,
         "PS $root> git rev-parse --short HEAD",
@@ -160,32 +164,38 @@ function Write-EvidenceLog {
 function Capture-Evidence {
     param([string]$Name, [string]$Title, [string[]]$Lines)
     $log = Write-EvidenceLog -Name $Name -Lines $Lines
-    & (Join-Path $PSScriptRoot 'Capture-Evidence.ps1') -Title $Title -LogPath $log `
-        -OutputPath (Join-Path $imageRoot "$Name.png")
+    $output = Join-Path $imageRoot "$Name.png"
+    if ($Name -eq 'PT2') {
+        & (Join-Path $PSScriptRoot 'Capture-Evidence.ps1') -Title $Title -LogPath $log -OutputPath $output
+    }
+    else {
+        $debugPorts = @{
+            CD1 = 9333; CD2 = 9334; PT1 = 9335; PT3a = 9336;
+            PT3b = 9337; PT4a = 9338; PT4b = 9339
+        }
+        & (Join-Path $PSScriptRoot 'Capture-CombinedRabbitMqEvidence.ps1') `
+            -Title $Title -LogPath $log -OutputPath $output -DebugPort $debugPorts[$Name]
+    }
 }
 
 function Start-RabbitMq {
-    $existing = & $docker ps -a --filter 'name=^/edusubmit-rabbitmq$' --format '{{.Names}}'
-    if ($existing) {
-        $running = & $docker ps --filter 'name=^/edusubmit-rabbitmq$' --format '{{.Names}}'
-        if (-not $running) {
-            & $docker start edusubmit-rabbitmq | Out-Null
-        }
-    }
-    else {
-        $created = $false
-        for ($attempt = 0; $attempt -lt 15 -and -not $created; $attempt++) {
-            $previousErrorAction = $ErrorActionPreference
-            $ErrorActionPreference = 'Continue'
-            & $docker run -d --name edusubmit-rabbitmq --rm `
-                -p '127.0.0.1:5672:5672' -p '127.0.0.1:15672:15672' rabbitmq:3-management `
-                2>$null | Out-Null
-            $runExitCode = $LASTEXITCODE
-            $ErrorActionPreference = $previousErrorAction
-            $created = $runExitCode -eq 0
-            if (-not $created) { Start-Sleep -Seconds 1 }
-        }
-        if (-not $created) { throw 'Khong tao duoc container RabbitMQ.' }
+    $running = & $docker ps --filter 'name=^/edusubmit-rabbitmq$' --format '{{.Names}}'
+    if (-not $running) {
+        $removeDeadline = [DateTime]::UtcNow.AddSeconds(180)
+        do {
+            $existing = & $docker ps -a --filter 'name=^/edusubmit-rabbitmq$' --format '{{.Names}}'
+            if (-not $existing) { break }
+            Start-Sleep -Seconds 2
+        } while ([DateTime]::UtcNow -lt $removeDeadline)
+        if ($existing) { throw 'Container RabbitMQ cu chua xoa xong.' }
+
+        $dockerRun = Start-Process -FilePath $docker -ArgumentList @(
+            'run', '-d', '--name', 'edusubmit-rabbitmq', '--rm',
+            '-p', '127.0.0.1:5672:5672', '-p', '127.0.0.1:15672:15672',
+            'rabbitmq:3-management'
+        ) -WindowStyle Hidden -Wait -PassThru
+        if ($dockerRun.ExitCode -ne 0) { throw 'Khong tao duoc container RabbitMQ.' }
+        Start-Sleep -Seconds 15
     }
     $pingExitCode = 1
     $deadline = [DateTime]::UtcNow.AddSeconds(90)
@@ -202,13 +212,47 @@ function Start-RabbitMq {
     $managementDeadline = [DateTime]::UtcNow.AddSeconds(30)
     do {
         try {
-            $overview = Invoke-RestMethod -Uri 'http://localhost:15672/api/overview' `
+            $overview = Invoke-RestMethod -Uri 'http://127.0.0.1:15672/api/overview' `
                 -Headers $headers -TimeoutSec 3
             if ($overview.rabbitmq_version) { return }
         }
         catch { Start-Sleep -Milliseconds 500 }
     } while ([DateTime]::UtcNow -lt $managementDeadline)
     throw 'RabbitMQ Management API khong san sang.'
+}
+
+function Invoke-Pt2Evidence {
+    $pt2Api = $null
+    try {
+        $pt2Api = Start-LoggedProcess -FilePath $apiExe -Name 'pt2-api'
+        Wait-Http -Uri 'http://localhost:5000/'
+        & $docker stop edusubmit-rabbitmq | Out-Null
+        Start-Sleep -Seconds 2
+        $pt2Response = Invoke-Submission -Body @{ assignmentId=63; studentId='PT2-SV'; answerText='RabbitMQ dang tat.' }
+        Start-Sleep -Seconds 1
+        $pt2Log = (Read-Log $pt2Api.Err) + [Environment]::NewLine + (Read-Log $pt2Api.Out)
+        foreach ($expectedText in @(
+            'BrokerUnreachableException',
+            'Connection failed, host 127.0.0.1:5672',
+            'SocketException (10061)'
+        )) {
+            if ($pt2Log -notmatch [regex]::Escape($expectedText)) {
+                throw "PT2 log thieu: $expectedText"
+            }
+        }
+        Capture-Evidence -Name 'PT2' -Title 'PT2 - tat RabbitMQ va POST nhan HTTP 500' -Lines @(
+            'THAO TAC: docker stop edusubmit-rabbitmq',
+            "PS> POST /api/submissions $($pt2Response.Json)",
+            "KET QUA: HTTP $($pt2Response.Status) $($pt2Response.Body)",
+            'KET QUA LOG THUC TE: BrokerUnreachableException',
+            'CHI TIET: Connection failed, host 127.0.0.1:5672',
+            'SocketException (10061): target machine actively refused it.'
+        )
+    }
+    finally {
+        Stop-LoggedProcess $pt2Api
+    }
+    Start-RabbitMq
 }
 
 $api = $null
@@ -218,6 +262,10 @@ $taskWorker = $null
 
 try {
     Start-RabbitMq
+    if ($Mode -eq 'PT2') {
+        Invoke-Pt2Evidence
+        return
+    }
 
     # CD1: MessageSender + TaskProcessor.
     Purge-Queue -Queue 'demo.task.queue'
@@ -276,22 +324,7 @@ try {
     Purge-Queue -Queue 'edusubmit.grading.jobs'
 
     # PT2: broker stopped -> HTTP 500 and BrokerUnreachableException.
-    $api = Start-LoggedProcess -FilePath $apiExe -Name 'pt2-api'
-    Wait-Http -Uri 'http://localhost:5000/'
-    & $docker stop edusubmit-rabbitmq | Out-Null
-    Start-Sleep -Seconds 2
-    $pt2Response = Invoke-Submission -Body @{ assignmentId=63; studentId='PT2-SV'; answerText='RabbitMQ dang tat.' }
-    Start-Sleep -Seconds 1
-    Capture-Evidence -Name 'PT2' -Title 'PT2 - tat RabbitMQ va POST nhan HTTP 500' -Lines @(
-        'THAO TAC: docker stop edusubmit-rabbitmq',
-        "PS> POST /api/submissions $($pt2Response.Json)",
-        "KET QUA: HTTP $($pt2Response.Status) $($pt2Response.Body)",
-        'API ERROR LOG:',
-        (Read-Log $api.Err).TrimEnd(),
-        (Read-Log $api.Out).TrimEnd()
-    )
-    Stop-LoggedProcess $api; $api = $null
-    Start-RabbitMq
+    Invoke-Pt2Evidence
 
     # PT3a/PT3b: kill worker before ACK and redeliver.
     Purge-Queue -Queue 'edusubmit.grading.jobs'

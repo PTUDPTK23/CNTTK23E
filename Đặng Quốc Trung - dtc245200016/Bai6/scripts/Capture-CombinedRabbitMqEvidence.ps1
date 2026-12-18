@@ -10,8 +10,10 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName System.Windows.Forms
+if (-not ('CombinedEvidenceWindow' -as [type])) {
 Add-Type @'
 using System;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 public static class CombinedEvidenceWindow {
@@ -21,6 +23,7 @@ public static class CombinedEvidenceWindow {
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hWnd);
     [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
+    [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
     public static IntPtr Find(string fragment) {
         IntPtr found = IntPtr.Zero;
         EnumWindows((hWnd, lParam) => {
@@ -34,19 +37,36 @@ public static class CombinedEvidenceWindow {
         }, IntPtr.Zero);
         return found;
     }
+    public static IntPtr FindProcess(string processName) {
+        IntPtr found = IntPtr.Zero;
+        EnumWindows((hWnd, lParam) => {
+            if (!IsWindowVisible(hWnd)) return true;
+            uint processId;
+            GetWindowThreadProcessId(hWnd, out processId);
+            try {
+                if (Process.GetProcessById((int)processId).ProcessName.Equals(processName, StringComparison.OrdinalIgnoreCase)) {
+                    found = hWnd; return false;
+                }
+            } catch { }
+            return true;
+        }, IntPtr.Zero);
+        return found;
+    }
 }
 '@
+}
 
 $edgePath = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
 if (-not (Test-Path -LiteralPath $edgePath)) { throw 'Khong tim thay Microsoft Edge.' }
 $resolvedLog = (Resolve-Path -LiteralPath $LogPath).Path
 $absoluteOutput = [IO.Path]::GetFullPath($OutputPath)
-$profilePath = Join-Path ([IO.Path]::GetTempPath()) "bai6-edge-evidence-$DebugPort"
+$profilePath = Join-Path ([IO.Path]::GetTempPath()) "bai6-edge-evidence-$DebugPort-$PID"
 New-Item -ItemType Directory -Path $profilePath -Force | Out-Null
 New-Item -ItemType Directory -Path (Split-Path -Parent $absoluteOutput) -Force | Out-Null
 
 $edge = Start-Process -FilePath $edgePath -ArgumentList @(
     '--new-window', '--no-first-run', '--disable-notifications',
+    '--disable-session-crashed-bubble', '--hide-crash-restore-bubble',
     "--remote-debugging-port=$DebugPort", "--user-data-dir=$profilePath",
     'http://localhost:15672/'
 ) -PassThru
@@ -115,7 +135,7 @@ try {
     $escapedLog = $resolvedLog.Replace("'", "''")
     $terminalCommand = @"
 `$Host.UI.RawUI.WindowTitle = '$escapedTitle'
-mode con cols=92 lines=45 | Out-Null
+mode con cols=105 lines=45 | Out-Null
 Clear-Host
 Write-Host '$escapedTitle' -ForegroundColor Yellow
 Get-Content -LiteralPath '$escapedLog'
@@ -129,7 +149,7 @@ Start-Sleep -Seconds 120
     for ($attempt = 0; $attempt -lt 40; $attempt++) {
         Start-Sleep -Milliseconds 250
         $terminalHandle = [CombinedEvidenceWindow]::Find($Title)
-        $edgeHandle = [CombinedEvidenceWindow]::Find('RabbitMQ Management')
+        $edgeHandle = [CombinedEvidenceWindow]::FindProcess('msedge')
         if ($terminalHandle -ne [IntPtr]::Zero -and $edgeHandle -ne [IntPtr]::Zero) { break }
     }
     if ($terminalHandle -eq [IntPtr]::Zero -or $edgeHandle -eq [IntPtr]::Zero) { throw 'Khong tim thay du hai cua so that.' }
