@@ -16,10 +16,10 @@ Dự án gồm 2 solution .NET kết nối tới RabbitMQ local (cổng AMQP `56
   - `src/TaskProcessor/` — Worker Consumer xử lý `demo.task.queue` (`autoAck=false`, `BasicQos prefetch=1`, xử lý `ack`/`nack`)
 - `AsyncQueueSubmissionSystem/`
   - `src/EduSubmit.Contracts/` — Hợp đồng nộp bài & chấm bài (`Priority` 1..3)
-  - `src/Submission.Api/` — Web API cổng `5000` (`GET /health`, `POST /api/submissions` trả `202 Accepted`, `GET /api/submissions/{id}`)
-  - `src/Grading.Worker/` — Worker nền đọc từ `edusubmit.grading.jobs` (`durable=true`, `autoAck=false`, `BasicQos prefetch=1`)
-- `requests.http` — Bộ kiểm thử HTTP gồm 11 ca (đều có dòng `# Mong đợi: ...`)
-- `anh/` — Thư mục ảnh minh chứng chạy thực tế trên RabbitMQ Management UI
+  - `src/Submission.Api/` — Web API cổng `5000` (`GET /`, `GET /health`, `POST /api/submissions` trả `202 Accepted`, `GET /api/submissions/{id}`)
+  - `src/Grading.Worker/` — Worker nền đọc từ `edusubmit.grading.jobs` (`durable=true`, `autoAck=false`, `BasicQos prefetch=1`, in `Da cham` và `GIAO LAI` khi `ea.Redelivered`)
+- `requests.http` — Bộ kiểm thử HTTP gồm 12 ca (đều có dòng `# Mong đợi: ...`)
+- `anh/` — Thư mục 8 ảnh minh chứng chạy thực tế (`CD1.png`, `CD2.png`, `PT1.png`, `PT2.png`, `PT3a.png`, `PT3b.png`, `PT4a.png`, `PT4b.png`)
 
 ---
 
@@ -102,19 +102,18 @@ dotnet run --project AsyncQueueSubmissionSystem/src/Grading.Worker
 
 ## 4. Bảng Phá thử & Minh chứng chạy thực tế
 
-### Minh chứng chạy đúng (`TaskQueueDemo` & `AsyncQueueSubmissionSystem`)
+### Minh chứng chạy đúng (`CD1` & `CD2`)
 
-| Hạng mục | Mô tả kết quả quan sát | Ảnh minh chứng |
+| Hạng mục | Mô tả kết quả quan sát (khớp ảnh) | Ảnh minh chứng |
 | --- | --- | --- |
-| Chạy đúng 1 (`TaskQueueDemo`) | Gửi 5 task khi chưa bật `TaskProcessor`: tab Queues hiển thị `demo.task.queue` có `Ready = 5`, `Unacked = 0`. | ![demo-ready-5](anh/demo-ready-5.png) |
-| Chạy đúng 2 (`AsyncQueueSubmissionSystem`) | Gửi 3 bài qua `POST /api/submissions` khi chưa bật `Grading.Worker`: API trả `202 Accepted`, hàng đợi `edusubmit.grading.jobs` có `Ready = 3`, `Unacked = 0`. | ![edusubmit-ready-3](anh/edusubmit-ready-3.png) |
+| `CD1` — Chạy đúng các project | `MessageSender -- 3` gửi 3 task vào `demo.task.queue`; `GET /` trả `200 OK`; `POST /api/submissions` trả `202 Accepted`; `Grading.Worker [W1]` nhận và in `[W1] Da cham submission ... score=10, student=dtc245200309, priority=3`. Ảnh hiện đủ đường dẫn `dtc245200309` và mã commit `d8a966ff`. | ![CD1](anh/CD1.png) |
+| `CD2` — Trang quản trị RabbitMQ | Cửa sổ terminal bên trái (`dtc245200309`, commit `d8a966ff`) song song với RabbitMQ Management UI (`http://localhost:15672/#/queues`) bên phải hiển thị bảng Queues (`demo.task.queue`, `edusubmit.grading.jobs`, `edusubmit.grading.results`) với cột `Ready`, `Unacked`, `Total`. | ![CD2](anh/CD2.png) |
 
 ### Bảng Phá thử (Negative & Resilience Testing)
 
-| STT | Thao tác phá thử | Dự đoán | Kết quả thực tế | Giải thích | Ảnh minh chứng |
+| STT | Thao tác phá thử | Dự đoán | Kết quả thực tế (khớp ảnh) | Giải thích | Ảnh minh chứng |
 | :---: | --- | --- | --- | --- | --- |
-| 1 | **POST thiếu `answerText`** (rỗng hoặc null) | Nếu API không kiểm tra đầu vào sẽ vẫn trả `202` và làm worker lỗi/kẹt `Unacked = 1`; khi đã bổ sung validation ở API (BT1) sẽ chặn từ cửa vào trả `400`. | Với bản gốc chưa validate: API trả `202`, worker ném lỗi trước khi ack khiến `Unacked = 1` kẹt. Với bản đã thêm validation (ca #8 trong `requests.http`): API trả `400 Bad Request` (`answerText is required`), không đẩy vào queue. | Cần kiểm tra hợp lệ đầu vào ngay ở `Submission.Api` để không đưa dữ liệu hỏng vào hàng đợi và tránh kẹt `Unacked`. | ![edusubmit-ready-3](anh/edusubmit-ready-3.png) |
-| 2 | **Tắt RabbitMQ rồi gửi `POST /api/submissions`** | API không kết nối được tới broker nên báo lỗi phía server. | `GET /health` trả `503 Service Unavailable`; `POST /api/submissions` ném `BrokerUnreachableException` trả `500 Internal Server Error`. | Hàng đợi tách được API khỏi Worker nhưng phụ thuộc chuyển sang Broker; RabbitMQ cần được vận hành ổn định. | — |
-| 3 | **Tắt `Grading.Worker` trước khi `ack`, sau đó bật lại (BT3)** | Nhờ `autoAck: false`, `durable: true` và `Persistent = true`, thông điệp chưa ack không bị mất mà quay về `Ready` và được xử lý lại khi worker bật lại. | Trước khi tắt thấy message nằm trong hàng đợi bền; sau khi dừng và bật lại worker/dịch vụ, thông điệp vẫn còn nguyên và được worker nhận xử lý tiếp cho tới khi `Ready = 0`. | Cơ chế manual ACK kết hợp durable queue + persistent message đảm bảo giao ít nhất một lần (*at-least-once*). | Trước: ![bt3-truoc-khi-tat](anh/bt3-truoc-khi-tat.png) <br> Sau: ![bt3-sau-khi-tat](anh/bt3-sau-khi-tat.png) |
-| 4 | **Tắt `Grading.Worker`, nộp 3 bài, sau đó bật lại worker** | API vẫn nhận 3 bài trả `202 Accepted`, hàng đợi tích `Ready = 3`; bật worker sẽ chấm hết về `Ready = 0`. | Cả 3 request đều trả `202 Accepted` nhanh (~10 ms), tab Queues hiện `edusubmit.grading.jobs` có `Ready = 3`; khi bật `Grading.Worker`, cả 3 bài được chấm lần lượt và `Ready` giảm về `0`. | Chứng minh tính **tách rời thời gian** (temporal decoupling): producer không phụ thuộc consumer đang chạy. | ![edusubmit-ready-3](anh/edusubmit-ready-3.png) |
-| 5 | **POST `priority = 9` (ngoài 1..3) hoặc JSON hỏng `{ abc`** | Minimal API / validation từ chối trả `400 Bad Request`, không đẩy message vào queue. | Cả hai ca (ca #9 và #10 trong `requests.http`) đều trả `400 Bad Request`, hàng đợi không phát sinh thêm thông điệp mới. | Validation giúp bảo vệ worker khỏi dữ liệu sai định dạng hoặc sai miền giá trị. | — |
+| PT1 | **POST thiếu `answerText`** (`"answerText": ""`) | Nếu API không kiểm tra đầu vào sẽ trả `202` và làm worker lỗi/kẹt `Unacked = 1`; với bản đã thêm validation đầu vào (BT1) sẽ chặn ở API trả `400`. | `POST /api/submissions` trả `400 BadRequest` (`"answerText": ["answerText is required and cannot be empty."]`); kiểm tra `edusubmit.grading.jobs` vẫn `Ready=0, Unacked=0` (không đẩy job lỗi vào queue). | Validation đầu vào tại `Submission.Api` ngăn dữ liệu thiếu/hỏng đi vào hàng đợi và tránh kẹt `Unacked` ở worker. | ![PT1](anh/PT1.png) |
+| PT2 | **Tắt / ngắt kết nối RabbitMQ rồi gửi `POST /api/submissions`** | API không kết nối được tới broker nên báo lỗi `503` (health) và `500 BrokerUnreachableException` (POST). | `GET /health` trả `503 ServiceUnavailable` (`None of the specified endpoints were reachable`); `POST /api/submissions` trả `500 InternalServerError` kèm log `RabbitMQ.Client.Exceptions.BrokerUnreachableException`. | Hàng đợi tách được API khỏi Worker nhưng điểm phụ thuộc chuyển sang Broker; RabbitMQ cần được vận hành ổn định. | ![PT2](anh/PT2.png) |
+| PT3 | **Tắt `Grading.Worker [W1]` giữa lúc đang chấm (trước khi `ack`), sau đó bật `W2`** | Nhờ `autoAck: false`, `durable: true`, `Persistent = true`, khi `W1` đang chấm thì `Unacked = 1`; tắt `W1` giữa chừng sẽ trả message về `Ready = 1` và `W2` nhận chấm lại kèm cờ `GIAO LAI`. | **Trước khi tắt (`PT3a`):** `W1` nhận bài `a17514bf...` đang chấm 30s (chưa ACK), `edusubmit.grading.jobs` có `Ready=0, Unacked=1`. **Sau khi tắt W1 & bật W2 (`PT3b`):** ngay sau khi tắt `W1`, hàng đợi chuyển thành `Ready=1, Unacked=0`; `W2` nhận lại đúng bài `a17514bf...`, in `[W2] Nhan submission ... GIAO LAI` và `[W2] Da cham submission ... GIAO LAI`, hàng đợi về `Ready=0, Unacked=0`. | Cơ chế manual ACK (`autoAck: false`) kết hợp hàng đợi/thông điệp bền đảm bảo giao ít nhất một lần (*at-least-once*), không mất bài khi worker sập. | Trước: ![PT3a](anh/PT3a.png) <br> Sau: ![PT3b](anh/PT3b.png) |
+| PT4 | **Tắt `Grading.Worker`, nộp 3 bài liên tiếp, sau đó bật lại worker** | API vẫn nhận 3 bài trả `202 Accepted`, hàng đợi tích `Ready = 3`; bật lại worker sẽ chấm lần lượt hết 3 bài và `Ready` về `0`. | **Khi tắt worker (`PT4a`):** cả 3 `POST /api/submissions` trả `202 Accepted`, `edusubmit.grading.jobs` có `Ready=3, Unacked=0`. **Khi bật lại `W1` (`PT4b`):** `W1` chấm đủ 3 bài (`Da cham submission ...` × 3), hàng đợi về `Ready=0, Unacked=0`. | Chứng minh tính **tách rời thời gian** (*temporal decoupling*): producer không phụ thuộc consumer đang chạy. | Trước: ![PT4a](anh/PT4a.png) <br> Sau: ![PT4b](anh/PT4b.png) |
