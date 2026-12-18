@@ -73,9 +73,11 @@ function Restore-Broker {
     Write-Host ($runOutput -join ' ')
   }
   for ($i = 0; $i -lt 60; $i++) {
-    $pingOutput = docker exec edusubmit-rabbitmq rabbitmq-diagnostics -q ping 2>&1
-    $pingExit = $LASTEXITCODE
-    if ($pingExit -eq 0) { Write-Host 'RabbitMQ broker sẵn sàng.' -ForegroundColor Green; return }
+    try {
+      $null = Invoke-RestMethod -Uri 'http://localhost:15672/api/overview' -Credential ([pscredential]::new('guest', (ConvertTo-SecureString 'guest' -AsPlainText -Force))) -TimeoutSec 2
+      Write-Host 'RabbitMQ broker sẵn sàng.' -ForegroundColor Green
+      return
+    } catch { }
     Start-Sleep -Seconds 1
   }
   throw 'RabbitMQ container da chay nhung broker chua san sang sau 60 giay.'
