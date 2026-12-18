@@ -113,10 +113,11 @@ Fanout là đề xuất cho BT4, chưa triển khai exchange mới trong bản n
 
 ## 4. Chạy đúng – CD1 và CD2
 
-Ảnh CD1 và các ảnh PT chụp nguyên cửa sổ terminal đang chạy bộ kiểm thử, chứa lệnh thật, stdout API/Worker và phản hồi HTTP.
-Đường dẫn có MSSV và kết quả git rev-parse --short HEAD xuất hiện ở cuối cửa sổ.
-Mỗi ca còn có ảnh hậu tố -web chụp giao diện xem trực tiếp, bên phải là trang Queues thật được nhúng từ RabbitMQ.
-Ảnh chụp tự động từ cửa sổ màn hình/trình duyệt, không vẽ lại log thành hình hoặc sửa kết quả.
+Ảnh CD1, CD2 và các ảnh PT chụp giao diện trình duyệt của bộ chạy thử đang hoạt động, chứa lệnh thật, stdout API/Worker và phản hồi HTTP.
+Đường dẫn có MSSV và kết quả git rev-parse --short HEAD xuất hiện ở đầu ảnh. Bên phải là trang Queues thật nhúng trực tiếp từ RabbitMQ.
+Ảnh chụp tự động từ trình duyệt, không ghép hoặc vẽ chữ vào ảnh. Hậu tố -web là bản sao để đối chiếu.
+**Giới hạn minh chứng** – đã thử chụp Windows Terminal trực tiếp nhưng API chụp màn hình trả ảnh đen/thanh tiêu đề. Không đưa ảnh lỗi vào bản nộp.
+Ảnh hiện tại chưa đáp ứng nguyên dạng ảnh Win+Shift+S của cửa sổ terminal trong hướng dẫn lớp. Người chấm có thể yêu cầu chụp lại đúng dạng.
 
 ![CD1 – API trả 202, Worker chấm rồi ACK, queue về 0](anh/CD1.png)
 
@@ -181,9 +182,7 @@ dotnet build Bai6/AsyncQueueSubmissionSystem -p:BaseOutputPath=bin/Resubmit/
 
 scripts/resubmit-evidence.py chạy API cổng 5017, giao diện xem trực tiếp cổng 5018 và broker riêng 5679/15679.
 Script dùng Playwright, Pillow và Microsoft Edge có sẵn, chạy tuần tự CD1, CD2, PT1–PT4, sau đó kiểm tra HTTP mặc định.
-Để chụp terminal nguyên bản, bật BAI6_NATIVE_CAPTURE=true và khởi động script trong một cửa sổ console riêng.
-Script dùng ImageGrab chụp đúng cửa sổ terminal của chính tiến trình, không ghép hoặc vẽ chữ vào ảnh.
-Khi không bật biến này, script chỉ tạo ảnh trình duyệt; không dùng ảnh đó thay cho ảnh terminal có tên chính.
+Script chụp giao diện trình duyệt bằng Playwright. Không khẳng định ảnh tự động thay thế hoàn toàn ảnh cửa sổ terminal trong thông báo.
 Mã commit trong ảnh xác định bản mã nguồn đã chạy trước khi thêm các ảnh vào commit tiếp theo.
 Log từng ca nằm tại evidence/resubmit/*.txt và stdout tiến trình tại evidence/resubmit/*.log.
 Mỗi PNG mới dưới 1 MB. Các tiến trình API/Worker do script tạo được dừng khi kết thúc.
