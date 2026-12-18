@@ -39,7 +39,8 @@ app.MapGet("/api/assignments/{assignmentId:int}", (int assignmentId) =>
 // POST /api/assignments/{assignmentId:int}/submissions : Tao luot nop bai
 app.MapPost("/api/assignments/{assignmentId:int}/submissions", (
     int assignmentId,
-    CreateSubmissionRequest request) =>
+    CreateSubmissionRequest request,
+    IHubContext<SubmissionHub> hubContext) =>
 {
     // 1. Bai tap co ton tai khong?
     var assignment = assignments.FirstOrDefault(a => a.Id == assignmentId);
@@ -83,6 +84,9 @@ app.MapPost("/api/assignments/{assignmentId:int}/submissions", (
         submissions.Add(submission);
     }
 
+    // Buoc 4: Khoi dong cham bai o nen, KHONG await trong POST
+    _ = SimulateGradingAsync(submission.Id, submissions, submissionsLock, hubContext);
+
     return Results.Created($"/api/submissions/{submission.Id}", submission);
 });
 
@@ -102,6 +106,53 @@ app.MapGet("/api/submissions/{submissionId:guid}", (Guid submissionId) =>
 app.MapHub<SubmissionHub>("/hubs/submissions");
 
 app.Run();
+
+// Buoc 4: Mo phong cham bai o nen (1s -> processing, 2s tiep -> graded)
+static async Task SimulateGradingAsync(
+    Guid id,
+    List<SubmissionDto> list,
+    object gate,
+    IHubContext<SubmissionHub> hub)
+{
+    await Task.Delay(TimeSpan.FromSeconds(1));
+    await UpdateStatusAsync(id, "processing", list, gate, hub);
+
+    await Task.Delay(TimeSpan.FromSeconds(2));
+    await UpdateStatusAsync(id, "graded", list, gate, hub);
+}
+
+static async Task UpdateStatusAsync(
+    Guid id,
+    string status,
+    List<SubmissionDto> list,
+    object gate,
+    IHubContext<SubmissionHub> hub)
+{
+    SubmissionDto? updated = null;
+    lock (gate) // ① Cap nhat du lieu & UpdatedAt truoc khi gui thong bao
+    {
+        var i = list.FindIndex(s => s.Id == id);
+        if (i >= 0)
+        {
+            updated = list[i] with
+            {
+                Status = status,
+                UpdatedAt = DateTimeOffset.UtcNow
+            };
+            list[i] = updated;
+        }
+    }
+
+    if (updated is null) return;
+
+    // ② Du lieu toi thieu gui kem qua SignalR
+    var msg = new SubmissionStatusMessage(updated.Id, updated.Status, updated.UpdatedAt);
+    Console.WriteLine($"[Push] {SubmissionGroups.ForSubmission(id)} -> {updated.Status}");
+
+    // ③ Day dung nhom submission:{id} voi ten su kien SubmissionStatusChanged
+    await hub.Clients.Group(SubmissionGroups.ForSubmission(id))
+        .SendAsync("SubmissionStatusChanged", msg);
+}
 
 // Buoc 3: Hub mong chi quan ly nhom theo doi tung luot nop
 sealed class SubmissionHub : Hub
@@ -138,4 +189,5 @@ record SubmissionDto(
     string Status,
     DateTimeOffset ReceivedAt,
     DateTimeOffset UpdatedAt);
+record SubmissionStatusMessage(Guid SubmissionId, string Status, DateTimeOffset UpdatedAt);
 record ApiError(string Code, string Message);
