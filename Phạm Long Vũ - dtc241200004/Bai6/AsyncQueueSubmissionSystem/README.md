@@ -43,7 +43,7 @@ Mỗi thông điệp trong một hàng đợi chỉ được giao cho **đúng 1
 - Khi chạy `W1` với `GRADING_DELAY_SECONDS=10` và gửi 1 bài: lúc đang chấm thấy `Ready = 0, Unacked = 1`.
 - Tắt ngang `W1` (`Ctrl+C`) trước khi `ack`: thông điệp quay lại hàng đợi (`Ready = 1, Unacked = 0`).
 - Bật worker khác (`W2` hoặc bật lại `W1`): worker nhận lại bài kèm cờ `GIAO LAI` (`ea.Redelivered = true`) và chấm xong.
-- *(Bổ sung ảnh chụp `Ready`/`Unacked` trước và sau vào `../anh/` sau khi chạy test.)*
+- Ảnh chụp `Ready`/`Unacked` trước và sau: xem ở bảng Phá thử mục **PT3** (`PT3a1.png`, `PT3a2.png`, `PT3b1.png`, `PT3b2.png`).
 
 ### BT4: `Notification.Worker` nghe cùng hàng đợi
 - **Kết quả:** Nếu `Notification.Worker` lắng nghe chung hàng đợi `edusubmit.grading.jobs`, RabbitMQ sẽ **chia đều thông điệp** giữa `Grading.Worker` và `Notification.Worker`. Những bài rơi vào `Notification.Worker` sẽ **không được chấm** và kẹt trạng thái `"Processing"` mãi mãi.
@@ -68,7 +68,7 @@ Mỗi thông điệp trong một hàng đợi chỉ được giao cho **đúng 1
 
 ---
 
-## 4. Cách chạy 3 cửa sổ
+## 5. Cách chạy 3 cửa sổ
 
 ```powershell
 # Cửa sổ 1: RabbitMQ
