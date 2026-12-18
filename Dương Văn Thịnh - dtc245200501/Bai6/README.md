@@ -33,7 +33,7 @@ $env:WORKER_NAME="W2"
 dotnet run --project src/Grading.Worker
 ```
 
-RabbitMQ Management ở `http://localhost:15672` (guest/guest). API mặc định kết nối `localhost`; đổi host bằng `RabbitMq__HostName`. `WORKER_NAME` đặt tên worker và `GRADING_DELAY_SECONDS` đặt thời gian chấm (0–120 giây).
+RabbitMQ Management ở `http://localhost:15672` (guest/guest). API mặc định kết nối `localhost`; đổi host và thông tin đăng nhập bằng `RabbitMq__HostName`, `RabbitMq__UserName`, `RabbitMq__Password`. `WORKER_NAME` đặt tên worker và `GRADING_DELAY_SECONDS` đặt thời gian chấm (0–120 giây).
 
 Chạy riêng hai project minh họa queue tổng quát bằng các terminal khác:
 

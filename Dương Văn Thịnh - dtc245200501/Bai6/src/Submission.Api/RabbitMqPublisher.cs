@@ -6,7 +6,12 @@ public sealed class RabbitMqPublisher(IConfiguration configuration)
     private readonly string _hostName = configuration["RabbitMq:HostName"] ?? "localhost";
     public async Task PublishAsync(GradingJobMessage job, CancellationToken ct)
     {
-        var factory = new ConnectionFactory { HostName = _hostName };
+        var factory = new ConnectionFactory
+        {
+            HostName = _hostName,
+            UserName = configuration["RabbitMq:UserName"] ?? "guest",
+            Password = configuration["RabbitMq:Password"] ?? "guest"
+        };
         await using var connection = await factory.CreateConnectionAsync(ct);
         await using var channel = await connection.CreateChannelAsync(cancellationToken: ct);
         await channel.QueueDeclareAsync(MessagingNames.GradingQueue, durable: true, exclusive: false, autoDelete: false,
