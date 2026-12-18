@@ -1,24 +1,160 @@
-﻿param([Parameter(Mandatory=$true)][ValidateSet('PT1','PT2','PT3','PT4','PT5','PT6','PT7')][string]$Case)
-$ErrorActionPreference='Stop'
-$evidence=$PSScriptRoot
-$bai6=Split-Path $evidence -Parent
+﻿[CmdletBinding()]
+param(
+  [Parameter(Mandatory = $true)]
+  [ValidateSet('PT1', 'PT2', 'PT3', 'PT4')]
+  [string]$Case
+)
+$ErrorActionPreference = 'Stop'
+$evidence = $PSScriptRoot
+$bai6 = Split-Path $evidence -Parent
 Set-Location $bai6
-$Host.UI.RawUI.WindowTitle="Bai6 $Case - RabbitMQ verification"
 Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName System.Windows.Forms
-function Capture([string]$name){Start-Sleep -Seconds 2;$b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds;$bmp=[System.Drawing.Bitmap]::new($b.Width,$b.Height);$g=[System.Drawing.Graphics]::FromImage($bmp);$g.CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size);$bmp.Save((Join-Path $evidence ($name+'.png')),[System.Drawing.Imaging.ImageFormat]::Png);$g.Dispose();$bmp.Dispose()}
-function Post-Json([string]$json){$bodyPath=Join-Path $env:TEMP 'bai6-pt-payload.json';[System.IO.File]::WriteAllText($bodyPath,$json,[System.Text.Encoding]::ASCII);curl.exe -sS -i -X POST http://localhost:5000/api/submissions -H 'Content-Type: application/json' --data-binary "@$bodyPath"}
-function Queue-Stats{$q=curl.exe -sS --user 'guest:guest' http://localhost:15672/api/queues/%2F/edusubmit.grading.jobs | ConvertFrom-Json;"Ready=$($q.messages_ready) Unacked=$($q.messages_unacknowledged) Consumers=$($q.consumers)"}
-function Start-Grader([string]$worker,[string]$delay,[string]$ack,[string]$log){$env:WORKER_NAME=$worker;$env:GRADING_DELAY_SECONDS=$delay;$env:GRADING_AUTO_ACK=$ack;Start-Process dotnet -ArgumentList @('AsyncQueueSubmissionSystem/src/Grading.Worker/bin/Debug/net10.0/Grading.Worker.dll') -WorkingDirectory $bai6 -RedirectStandardOutput (Join-Path $evidence $log) -RedirectStandardError (Join-Path $evidence ($log+'.err')) -WindowStyle Hidden -PassThru}
-Write-Host "Bai6 $Case - ket qua kiem chung" -ForegroundColor Cyan
-switch($Case){
- PT1 { Write-Host 'POST /api/submissions thieu answerText'; Post-Json '{"assignmentId":1,"studentId":"PT1-SV"}'; Capture 'PT1' }
- PT2 { Write-Host 'POST /api/submissions JSON hong'; $path=Join-Path $env:TEMP 'bai6-pt-payload.json';[System.IO.File]::WriteAllText($path,'{"assignmentId":1,',[System.Text.Encoding]::ASCII);curl.exe -sS -i -X POST http://localhost:5000/api/submissions -H 'Content-Type: application/json' --data-binary "@$path";Capture 'PT2' }
- PT3 { Write-Host 'RabbitMQ da duoc dung tu terminal quan ly; POST bai hop le';Post-Json '{"assignmentId":3,"studentId":"PT3-SV","answerText":"Test broker unavailable."}';Capture 'PT3' }
- PT4 { Write-Host 'Declare queue durable=true, then redeclare durable=false';$path=Join-Path $env:TEMP 'bai6-pt-payload.json';[System.IO.File]::WriteAllText($path,'{"durable":true,"auto_delete":false,"arguments":{}}',[System.Text.Encoding]::ASCII);curl.exe -sS -i -X PUT http://localhost:15672/api/queues/%2F/demo.task.queue -u 'guest:guest' -H 'Content-Type: application/json' --data-binary "@$path";[System.IO.File]::WriteAllText($path,'{"durable":false,"auto_delete":false,"arguments":{}}',[System.Text.Encoding]::ASCII);curl.exe -sS -i -X PUT http://localhost:15672/api/queues/%2F/demo.task.queue -u 'guest:guest' -H 'Content-Type: application/json' --data-binary "@$path";Capture 'PT4' }
- PT5 { Write-Host 'autoAck=true; POST and stop worker while its 30s grading delay is running';$w=Start-Grader 'PT5-AUTOACK' '30' 'true' 'PT5-worker.log';Start-Sleep -Seconds 2;Post-Json '{"assignmentId":5,"studentId":"PT5-AUTOACK","answerText":"Long enough answer for score six."}';Start-Sleep -Seconds 2;Write-Host 'During grading:';(docker exec edusubmit-rabbitmq rabbitmqctl list_queues name messages_ready messages_unacknowledged consumers | Out-String | Write-Host);Stop-Process -Id $w.Id -Force;Start-Sleep -Seconds 2;Write-Host 'After worker stopped:';(docker exec edusubmit-rabbitmq rabbitmqctl list_queues name messages_ready messages_unacknowledged consumers | Out-String | Write-Host);Capture 'PT5' }
- PT6 { Write-Host 'Manual ACK: stop W1 before ACK, then let W2 process redelivery';$w1=Start-Grader 'W1' '30' 'false' 'PT6-W1.log';Start-Sleep -Seconds 2;Post-Json '{"assignmentId":6,"studentId":"PT6-REDELIVERY","answerText":"Long enough answer for redelivery test."}';$q=$null;for($i=0;$i -lt 30;$i++){Start-Sleep -Milliseconds 500;$q=curl.exe -sS --user 'guest:guest' http://localhost:15672/api/queues/%2F/edusubmit.grading.jobs|ConvertFrom-Json;if($q.messages_unacknowledged -eq 1){break}};Write-Host "While W1 processing: Ready=$($q.messages_ready) Unacked=$($q.messages_unacknowledged)";Stop-Process -Id $w1.Id -Force;Start-Sleep -Seconds 3;$w2=Start-Grader 'W2' '1' 'false' 'PT6-W2.log';Start-Sleep -Seconds 4;Write-Host 'W2 log:';Get-Content (Join-Path $evidence 'PT6-W2.log');Write-Host (Queue-Stats);Stop-Process -Id $w2.Id -Force;Capture 'PT6' }
- PT7 { Write-Host 'No grading worker: accepted job remains Ready';Post-Json '{"assignmentId":7,"studentId":"PT7-WORKER-OFF","answerText":"Wait for grader."}';Start-Sleep -Seconds 1;Write-Host (Queue-Stats);$w=Start-Grader 'W1' '1' 'false' 'PT7-worker.log';Start-Sleep -Seconds 4;Write-Host 'Worker resumed:';Get-Content (Join-Path $evidence 'PT7-worker.log');Write-Host (Queue-Stats);Stop-Process -Id $w.Id -Force;Capture 'PT7' }
-}
-Write-Host "Saved $Case.png in Bai6/anh" -ForegroundColor Green
 
+function Show-Header([string]$label) {
+  $repo = (& git rev-parse --show-toplevel 2>$null | Select-Object -First 1)
+  $commit = (& git rev-parse --short HEAD 2>$null | Select-Object -First 1)
+  Write-Host "=== $label ===" -ForegroundColor Cyan
+  Write-Host "Thu muc repo: $repo"
+  Write-Host "Commit: $commit"
+}
+function Get-Queue {
+  Invoke-RestMethod -Uri 'http://localhost:15672/api/queues/%2F/edusubmit.grading.jobs' -Credential ([pscredential]::new('guest', (ConvertTo-SecureString 'guest' -AsPlainText -Force)))
+}
+function Show-Queue {
+  $q = Get-Queue
+  Write-Host "RabbitMQ edusubmit.grading.jobs: Ready=$($q.messages_ready) Unacked=$($q.messages_unacknowledged) Consumers=$($q.consumers)"
+  return $q
+}
+function Submit([string]$body) {
+  try {
+    $response = Invoke-WebRequest -Uri 'http://localhost:5000/api/submissions' -Method Post -ContentType 'application/json' -Body $body -UseBasicParsing
+    Write-Host "HTTP $([int]$response.StatusCode) $($response.Content)"
+    return [int]$response.StatusCode
+  } catch {
+    $response = $_.Exception.Response
+    if (-not $response) { throw }
+    $reader = [System.IO.StreamReader]::new($response.GetResponseStream())
+    try { $content = $reader.ReadToEnd() } finally { $reader.Dispose() }
+    $status = [int]$response.StatusCode
+    Write-Host "HTTP $status $content" -ForegroundColor Yellow
+    return $status
+  }
+}
+function Start-Grader([string]$name, [int]$delay, [string]$log) {
+  $env:WORKER_NAME = $name
+  $env:GRADING_DELAY_SECONDS = [string]$delay
+  $env:GRADING_AUTO_ACK = 'false'
+  Start-Process dotnet -ArgumentList @('AsyncQueueSubmissionSystem/src/Grading.Worker/bin/Debug/net10.0/Grading.Worker.dll') -WorkingDirectory $bai6 -PassThru -RedirectStandardOutput (Join-Path $evidence $log) -RedirectStandardError (Join-Path $evidence ($log + '.err')) -WindowStyle Hidden
+}
+function Wait-Queue([scriptblock]$condition, [int]$seconds = 30) {
+  for ($i = 0; $i -lt ($seconds * 2); $i++) {
+    $q = Get-Queue
+    if (& $condition $q) { return $q }
+    Start-Sleep -Milliseconds 500
+  }
+  throw "RabbitMQ queue condition timed out after $seconds seconds"
+}
+function Capture([string]$name) {
+  Show-Header $name
+  Write-Host "Anh se luu: $evidence\$name.png"
+  Read-Host 'Kiem tra ket qua tren man hinh, sau do nhan Enter de chup (khong dung dien thoai)' | Out-Null
+  $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+  $source = [System.Drawing.Bitmap]::new($bounds.Width, $bounds.Height)
+  $graphics = [System.Drawing.Graphics]::FromImage($source)
+  try {
+    $graphics.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+    $maxWidth = 1600
+    $scale = [Math]::Min(1.0, $maxWidth / [double]$source.Width)
+    $width = [int]($source.Width * $scale)
+    $height = [int]($source.Height * $scale)
+    $scaled = [System.Drawing.Bitmap]::new($width, $height)
+    $scaledGraphics = [System.Drawing.Graphics]::FromImage($scaled)
+    try {
+      $scaledGraphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+      $scaledGraphics.DrawImage($source, 0, 0, $width, $height)
+      $path = Join-Path $evidence ($name + '.png')
+      $scaled.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
+      if ((Get-Item $path).Length -gt 1MB) { throw "$name.png vuot 1 MB; hay giam do phan giai man hinh va chup lai." }
+      Write-Host "Da luu $path ($((Get-Item $path).Length) bytes)" -ForegroundColor Green
+    } finally { $scaledGraphics.Dispose(); $scaled.Dispose() }
+  } finally { $graphics.Dispose(); $source.Dispose() }
+}
+function Assert-LocalServices {
+  Invoke-RestMethod 'http://localhost:5000/' | Out-Null
+  Get-Queue | Out-Null
+}
+
+$workers = [System.Collections.Generic.List[System.Diagnostics.Process]]::new()
+$brokerStopped = $false
+try {
+  switch ($Case) {
+    'PT1' {
+      Assert-LocalServices
+      Show-Header 'PT1 - POST thieu answerText'
+      $status = Submit '{"assignmentId":1,"studentId":"PT1-SV"}'
+      if ($status -ne 400) { throw "PT1 can 400, nhan $status." }
+      Capture 'PT1'
+    }
+    'PT2' {
+      Assert-LocalServices
+      Show-Header 'PT2 - tat RabbitMQ, POST hop le'
+      docker stop edusubmit-rabbitmq | Out-Host
+      if ($LASTEXITCODE -ne 0) { throw 'Khong the dung container edusubmit-rabbitmq.' }
+      $brokerStopped = $true
+      $status = Submit '{"assignmentId":2,"studentId":"PT2-SV","answerText":"Bai nop khi broker dung."}'
+      if ($status -ne 500) { throw "PT2 can 500, nhan $status." }
+      Capture 'PT2'
+      docker start edusubmit-rabbitmq | Out-Host
+      if ($LASTEXITCODE -ne 0) { throw 'Khong the khoi dong lai RabbitMQ.' }
+      $brokerStopped = $false
+      Write-Host 'RabbitMQ da khoi dong lai.' -ForegroundColor Green
+    }
+    'PT3' {
+      Assert-LocalServices
+      Write-Host 'Dong cac Grading.Worker khac truoc khi chay ca nay; de queue trong.' -ForegroundColor Yellow
+      Show-Header 'PT3a - W1 dang cham, Unacked=1'
+      $w1 = Start-Grader 'W1' 30 'PT3-W1.log'; $workers.Add($w1)
+      Start-Sleep -Seconds 2
+      $status = Submit '{"assignmentId":3,"studentId":"PT3-SV","answerText":"Bai dai de giu worker trong luc cham."}'
+      if ($status -ne 202) { throw "PT3 can 202, nhan $status." }
+      $q = Wait-Queue { param($x) $x.messages_unacknowledged -eq 1 }
+      Write-Host "PT3a: Ready=$($q.messages_ready), Unacked=$($q.messages_unacknowledged); dung W1 truoc ACK."
+      Capture 'PT3a'
+      Stop-Process -Id $w1.Id -Force
+      $q = Wait-Queue { param($x) $x.messages_ready -eq 1 -and $x.messages_unacknowledged -eq 0 }
+      Write-Host "Sau khi W1 dung: Ready=$($q.messages_ready), Unacked=$($q.messages_unacknowledged); broker dua message ve Ready."
+      $w2 = Start-Grader 'W2' 1 'PT3-W2.log'; $workers.Add($w2)
+      $q = Wait-Queue { param($x) $x.messages_ready -eq 0 -and $x.messages_unacknowledged -eq 0 } 40
+      $log = Join-Path $evidence 'PT3-W2.log'
+      for ($i = 0; $i -lt 20 -and -not (Test-Path $log); $i++) { Start-Sleep -Milliseconds 500 }
+      Write-Host 'W2 log:'; Get-Content $log -ErrorAction SilentlyContinue
+      if (-not (Select-String -Path $log -Pattern 'GIAO LAI' -Quiet)) { throw 'Log W2 chua co GIAO LAI; khong chup anh PT3b.' }
+      Write-Host "PT3b: Ready=$($q.messages_ready), Unacked=$($q.messages_unacknowledged); W2 da nhan GIAO LAI va ACK."
+      Capture 'PT3b'
+    }
+    'PT4' {
+      Assert-LocalServices
+      Write-Host 'Dong cac Grading.Worker khac truoc khi chay ca nay; queue grading can rong.' -ForegroundColor Yellow
+      $q0 = Get-Queue
+      if ($q0.consumers -ne 0 -or $q0.messages_ready -ne 0 -or $q0.messages_unacknowledged -ne 0) { throw 'Hay dung worker va lam rong queue truoc ca PT4.' }
+      Show-Header 'PT4a - worker tat, 3 bai Ready'
+      1..3 | ForEach-Object {
+        $status = Submit ('{"assignmentId":4,"studentId":"PT4-SV{0}","answerText":"Bai nop thu {0} khi worker da tat."}' -f $_)
+        if ($status -ne 202) { throw "PT4 can 202 cho moi bai, nhan $status." }
+      }
+      $q = Wait-Queue { param($x) $x.messages_ready -eq 3 }
+      Write-Host "PT4a: Ready=$($q.messages_ready), Unacked=$($q.messages_unacknowledged), Consumers=$($q.consumers)."
+      Capture 'PT4a'
+      $w = Start-Grader 'W1' 1 'PT4-W1.log'; $workers.Add($w)
+      $q = Wait-Queue { param($x) $x.messages_ready -eq 0 -and $x.messages_unacknowledged -eq 0 } 45
+      Write-Host 'Worker log:'; Get-Content (Join-Path $evidence 'PT4-W1.log') -ErrorAction SilentlyContinue
+      Write-Host "PT4b: Ready=$($q.messages_ready), Unacked=$($q.messages_unacknowledged); da cham ca 3 bai."
+      Capture 'PT4b'
+    }
+  }
+} finally {
+  foreach ($worker in $workers) { if ($worker -and -not $worker.HasExited) { Stop-Process -Id $worker.Id -Force -ErrorAction SilentlyContinue } }
+  Remove-Item Env:WORKER_NAME, Env:GRADING_DELAY_SECONDS, Env:GRADING_AUTO_ACK -ErrorAction SilentlyContinue
+  if ($brokerStopped) { docker start edusubmit-rabbitmq | Out-Host }
+}
