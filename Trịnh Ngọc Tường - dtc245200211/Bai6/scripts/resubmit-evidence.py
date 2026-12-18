@@ -61,6 +61,8 @@ def stop(p):
 
 def show(name):
     lines=(OUT / (name + '.log')).read_text(encoding='utf-8').splitlines()
+    if name == 'PT2-api':
+        lines = [line for line in lines if 'BrokerUnreachableException' in line or 'None of the specified endpoints' in line]
     emit('\n'.join(line for line in lines if 'Microsoft.' not in line)[-3500:])
 
 def request(body=None, path='/api/submissions', raw=None):
@@ -133,9 +135,10 @@ def main():
         login.wait_for_timeout(1500)
         page=context.new_page();page.goto('http://localhost:5018')
         def capture(name):
-            time.sleep(2)
+            # Management statistics can lag the exact rabbitmqctl values by a few seconds.
+            time.sleep(10)
             page.locator('iframe').evaluate('(f)=>f.src="'+MANAGEMENT+'/#/queues"')
-            page.wait_for_timeout(1800)
+            page.wait_for_timeout(3500)
             page.screenshot(path=str(IMAGES/(name+'.png')))
             (OUT/(name+'.txt')).write_text('\n'.join(LOG),encoding='utf-8')
             assert (IMAGES/(name+'.png')).stat().st_size <= 1_000_000
