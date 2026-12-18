@@ -77,4 +77,6 @@ dotnet run --project Bai6/AsyncQueueSubmissionSystem/src/Submission.Api
 $env:WORKER_NAME = 'W1'; dotnet run --project Bai6/AsyncQueueSubmissionSystem/src/Grading.Worker
 ```
 
+Log chạy các ca phá thử: `./anh/PT3-W1.log`, `./anh/PT3-W2.log` (giao lại), và `./anh/PT4-W1.log` (chấm ba bài).
+
 Chạy `./anh/capture-cd.ps1 CD1` khi hai terminal đang chạy; chạy `./anh/capture-cd.ps1 CD2` khi RabbitMQ Management đang mở tại `http://localhost:15672/#/queues` và nhìn rõ Ready/Unacked. Sắp cửa sổ cạnh nhau để ảnh toàn màn hình có cả kết quả, đường dẫn repo/MSSV và mã commit. Có thể dùng `Win + Shift + S`, nhưng phải lưu đúng tên và chụp màn hình máy tính, không chụp bằng điện thoại.
