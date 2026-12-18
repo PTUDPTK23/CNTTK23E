@@ -11,6 +11,8 @@ import time
 import urllib.request
 import urllib.error
 
+ctypes.windll.user32.SetProcessDPIAware()
+
 from playwright.sync_api import sync_playwright
 from PIL import ImageGrab
 
@@ -66,7 +68,7 @@ def queue_is(ready,unacked,consumers,queue=Q):
 def command(args, check=True):
     print('PS> '+' '.join(map(str,args)),flush=True)
     p=subprocess.run(args,capture_output=True,text=True,encoding='utf-8',errors='replace')
-    print(p.stdout+p.stderr,flush=True)
+    print('\n'.join(line for line in (p.stdout+p.stderr).splitlines() if line.strip()),flush=True)
     if check: assert p.returncode==0
     return p
 
@@ -107,6 +109,17 @@ def post(data=None, expected=202):
     return body
 
 def banner(label):
+    if CAPTURE:
+        kernel=ctypes.windll.kernel32
+        handle=kernel.GetStdHandle(-11)
+        class Rect(ctypes.Structure):
+            _fields_=[('Left',ctypes.c_short),('Top',ctypes.c_short),('Right',ctypes.c_short),('Bottom',ctypes.c_short)]
+        class Coord(ctypes.Structure):
+            _fields_=[('X',ctypes.c_short),('Y',ctypes.c_short)]
+        rect=Rect(0,0,103,45)
+        kernel.SetConsoleWindowInfo(handle,True,ctypes.byref(rect))
+        kernel.SetConsoleScreenBufferSize(handle,Coord(104,9000))
+        arrange()
     if CAPTURE: os.system('cls')
     print('BAI 6 | HOANG TIEN ANH | dtc235200025 | '+label)
     print('PS> Get-Location\n'+str(ROOT))
@@ -132,7 +145,7 @@ def arrange():
         if 'Bai6 dtc235200025' in buf.value or 'RabbitMQ Management' in buf.value:
             chrome='RabbitMQ Management' in buf.value
             ctypes.windll.user32.ShowWindow(ctypes.c_void_p(hwnd),9)
-            ctypes.windll.user32.SetWindowPos(ctypes.c_void_p(hwnd),0,1100 if chrome else 0,0,820 if chrome else 1100,1030,0x40)
+            ctypes.windll.user32.MoveWindow(ctypes.c_void_p(hwnd),1100 if chrome else 0,0,820 if chrome else 1100,1020,True)
             square_window(hwnd)
         return True
     ctypes.windll.user32.EnumWindows(enum(visit),0)
