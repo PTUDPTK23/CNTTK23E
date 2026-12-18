@@ -12,7 +12,7 @@
 ```text
 Vương Quốc Khoa - dtc245200131/Bai6/
 ├─ README.md                                  # Báo cáo giải thích 3 câu, ảnh chạy đúng & bảng phá thử có ảnh
-├─ anh/                                       # Ảnh minh chứng chạy thật (<= 1 MB, có MSSV & mã commit 8c1a7a3)
+├─ anh/                                       # Ảnh minh chứng chạy thật (<= 1 MB, có MSSV & mã commit 14d48397)
 │  ├─ CD1.png                                 # Chạy đúng 4 project (MessageSender, TaskProcessor, Submission.Api, Grading.Worker + BT1)
 │  ├─ CD2.png                                 # Trang quản trị RabbitMQ http://localhost:15672/#/queues (Ready, Unacked)
 │  ├─ PT1.png                                 # Phá thử 1: Gửi thiếu answerText (API 202, Worker lỗi, Unacked = 1)
@@ -91,7 +91,7 @@ Vương Quốc Khoa - dtc245200131/Bai6/
 
 ## 4. Bảng phá thử có ảnh minh chứng (`Bai6/anh/PT1.png` … `PT4b.png`)
 
-*(Mọi ảnh chụp đều chạy trực tiếp tại `F:\Code_demo\CNTTK23E\Vương Quốc Khoa - dtc245200131\Bai6\AsyncQueueSubmissionSystem` ở mã commit `8c1a7a3`.)*
+*(Mọi ảnh chụp đều chạy trực tiếp tại `F:\Code_demo\CNTTK23E\Vương Quốc Khoa - dtc245200131\Bai6` ở mã commit `14d48397`.)*
 
 | Ca | Thao tác | Dự đoán | Kết quả thật (khớp ảnh) | Giải thích | Ảnh |
 |---|---|---|---|---|---|
