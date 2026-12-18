@@ -1,5 +1,9 @@
 @baseUrl = http://localhost:5000
 
+### 0. Kiểm tra dịch vụ gốc (Root endpoint)
+# Mong đợi: 200 OK, trả về thông tin service = "Submission.Api", status = "Running", queue = "edusubmit.grading.jobs"
+GET {{baseUrl}}/
+
 ### 1. Kiểm tra kết nối RabbitMQ (Health Check)
 # Mong đợi: 200 OK, status = "Healthy", rabbitmq = "Connected" (nếu tắt RabbitMQ trả 503 Service Unavailable)
 GET {{baseUrl}}/health
