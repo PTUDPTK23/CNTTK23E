@@ -1,0 +1,19 @@
+API validation (default safe mode)
+RabbitMq__Port=5679; RabbitMq__QueueName=edusubmit.grading.jobs
+PS> GET http://localhost:5017/
+HTTP 200
+{"service":"Submission.Api","status":"Running"}
+PS> GET http://localhost:5017/api/submissions/999999
+HTTP 404
+
+PS> POST http://localhost:5017/api/submissions
+{"assignmentId": 1, "studentId": "dtc245200211"}
+HTTP 400
+{"error":"StudentId va AnswerText la bat buoc."}
+PS> POST http://localhost:5017/api/submissions
+{"assignmentId": 1, "studentId": "dtc245200211", "answerText": "ok", "priority": 9}
+HTTP 400
+{"error":"Priority chi nhan gia tri tu 1 den 3."}
+PS> POST http://localhost:5017/api/submissions
+{ abc
+HTTP 400

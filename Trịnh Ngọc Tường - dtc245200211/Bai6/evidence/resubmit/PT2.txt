@@ -1,0 +1,12 @@
+PT2 - Tat broker thu nghiem roi POST
+RabbitMq__Port=5679; RabbitMq__QueueName=edusubmit.grading.jobs
+PS> WORKER_NAME=PT2-api; GRADING_DELAY_SECONDS=2; Lab__LegacyMissingAnswer=false
+PS> dotnet C:\Users\ADMIN\CNTTK23E\Trịnh Ngọc Tường - dtc245200211\.pr-bai6\Trịnh Ngọc Tường - dtc245200211\Bai6\AsyncQueueSubmissionSystem\src\Submission.Api\bin\Resubmit\Debug\net10.0\Submission.Api.dll --urls http://localhost:5017
+PS> docker stop bai6-resubmit-rabbitmq
+bai6-resubmit-rabbitmq
+
+PS> POST http://localhost:5017/api/submissions
+{"assignmentId": 1, "studentId": "dtc245200211", "answerText": "Bai nop khi broker tat"}
+HTTP 500
+
+      RabbitMQ.Client.Exceptions.BrokerUnreachableException: None of the specified endpoints were reachable

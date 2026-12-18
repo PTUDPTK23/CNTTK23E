@@ -1,0 +1,19 @@
+PT3b - Tat W1, Ready 1; W2 nhan GIAO LAI
+PS> Stop-Process -Id 17452 # worker/API thu nghiem
+PS> docker exec bai6-resubmit-rabbitmq rabbitmqctl list_queues name messages_ready messages_unacknowledged consumers
+Timeout: 60.0 seconds ...
+Listing queues for vhost / ...
+name	messages_ready	messages_unacknowledged	consumers
+edusubmit.grading.jobs	1	0	0
+
+PS> WORKER_NAME=PT3-W2; GRADING_DELAY_SECONDS=2; Lab__LegacyMissingAnswer=false
+PS> dotnet AsyncQueueSubmissionSystem\src\Grading.Worker\bin\Resubmit\Debug\net10.0\Grading.Worker.dll
+[PT3-W2] Dang lang nghe hang doi edusubmit.grading.jobs
+Nhan Ctrl+C de dung worker.
+[PT3-W2] Nhan #1001 (priority=1) GIAO LAI, cham 2s...
+[PT3-W2] Da cham submission 1001: score=6, student=dtc245200211, priority=1
+PS> docker exec bai6-resubmit-rabbitmq rabbitmqctl list_queues name messages_ready messages_unacknowledged consumers
+Timeout: 60.0 seconds ...
+Listing queues for vhost / ...
+name	messages_ready	messages_unacknowledged	consumers
+edusubmit.grading.jobs	0	0	1

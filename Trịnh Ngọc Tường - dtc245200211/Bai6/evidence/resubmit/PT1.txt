@@ -1,0 +1,20 @@
+PT1 - Tai hien ban giao trinh chua kiem tra AnswerText (LAB ONLY)
+RabbitMq__Port=5679; RabbitMq__QueueName=edusubmit.grading.jobs
+PS> WORKER_NAME=PT1-api; GRADING_DELAY_SECONDS=2; Lab__LegacyMissingAnswer=true
+PS> dotnet C:\Users\ADMIN\CNTTK23E\Trịnh Ngọc Tường - dtc245200211\.pr-bai6\Trịnh Ngọc Tường - dtc245200211\Bai6\AsyncQueueSubmissionSystem\src\Submission.Api\bin\Resubmit\Debug\net10.0\Submission.Api.dll --urls http://localhost:5017
+PS> WORKER_NAME=PT1-worker; GRADING_DELAY_SECONDS=2; Lab__LegacyMissingAnswer=true
+PS> dotnet C:\Users\ADMIN\CNTTK23E\Trịnh Ngọc Tường - dtc245200211\.pr-bai6\Trịnh Ngọc Tường - dtc245200211\Bai6\AsyncQueueSubmissionSystem\src\Grading.Worker\bin\Resubmit\Debug\net10.0\Grading.Worker.dll
+PS> POST http://localhost:5017/api/submissions
+{"assignmentId": 1, "studentId": "dtc245200211"}
+HTTP 202
+{"submissionId":1001,"status":"Processing","statusUrl":"/api/submissions/1001"}
+[PT1-worker] Dang lang nghe hang doi edusubmit.grading.jobs
+Nhan Ctrl+C de dung worker.
+[PT1-worker] Nhan #1001 (priority=1) , cham 2s...
+[LAB PT1] NullReferenceException: AnswerText null; chua ACK. Tat Lab__LegacyMissingAnswer sau thi nghiem.
+PS> docker exec bai6-resubmit-rabbitmq rabbitmqctl list_queues name messages_ready messages_unacknowledged consumers
+PS> docker exec bai6-resubmit-rabbitmq rabbitmqctl list_queues name messages_ready messages_unacknowledged consumers
+Timeout: 60.0 seconds ...
+Listing queues for vhost / ...
+name	messages_ready	messages_unacknowledged	consumers
+edusubmit.grading.jobs	0	1	1

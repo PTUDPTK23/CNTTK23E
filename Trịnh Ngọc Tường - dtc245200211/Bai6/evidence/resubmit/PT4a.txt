@@ -1,0 +1,20 @@
+PT4a - Worker tat, nop 3 bai, Ready 3
+RabbitMq__Port=5679; RabbitMq__QueueName=edusubmit.grading.jobs
+PS> POST http://localhost:5017/api/submissions
+{"assignmentId": 1, "studentId": "dtc245200211", "answerText": "PT4 bai 0"}
+HTTP 202
+{"submissionId":1003,"status":"Processing","statusUrl":"/api/submissions/1003"}
+PS> POST http://localhost:5017/api/submissions
+{"assignmentId": 1, "studentId": "dtc245200211", "answerText": "PT4 bai 1"}
+HTTP 202
+{"submissionId":1004,"status":"Processing","statusUrl":"/api/submissions/1004"}
+PS> POST http://localhost:5017/api/submissions
+{"assignmentId": 1, "studentId": "dtc245200211", "answerText": "PT4 bai 2"}
+HTTP 202
+{"submissionId":1005,"status":"Processing","statusUrl":"/api/submissions/1005"}
+PS> docker exec bai6-resubmit-rabbitmq rabbitmqctl list_queues name messages_ready messages_unacknowledged consumers
+PS> docker exec bai6-resubmit-rabbitmq rabbitmqctl list_queues name messages_ready messages_unacknowledged consumers
+Timeout: 60.0 seconds ...
+Listing queues for vhost / ...
+name	messages_ready	messages_unacknowledged	consumers
+edusubmit.grading.jobs	3	0	0

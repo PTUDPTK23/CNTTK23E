@@ -1,0 +1,19 @@
+CD1 - API + Worker cham bai thanh cong
+RabbitMq__Port=5679; RabbitMq__QueueName=edusubmit.grading.jobs
+PS> WORKER_NAME=CD-api; GRADING_DELAY_SECONDS=2; Lab__LegacyMissingAnswer=false
+PS> dotnet AsyncQueueSubmissionSystem\src\Submission.Api\bin\Resubmit\Debug\net10.0\Submission.Api.dll --urls http://localhost:5017
+PS> WORKER_NAME=CD-worker; GRADING_DELAY_SECONDS=2; Lab__LegacyMissingAnswer=false
+PS> dotnet AsyncQueueSubmissionSystem\src\Grading.Worker\bin\Resubmit\Debug\net10.0\Grading.Worker.dll
+PS> POST http://localhost:5017/api/submissions
+{"assignmentId": 1, "studentId": "dtc245200211", "answerText": "Bai lam RabbitMQ cua Trinh Ngoc Tuong.", "priority": 3}
+HTTP 202
+{"submissionId":1001,"status":"Processing","statusUrl":"/api/submissions/1001"}
+[CD-worker] Dang lang nghe hang doi edusubmit.grading.jobs
+Nhan Ctrl+C de dung worker.
+[CD-worker] Nhan #1001 (priority=3) , cham 2s...
+[CD-worker] Da cham submission 1001: score=6, student=dtc245200211, priority=3
+PS> docker exec bai6-resubmit-rabbitmq rabbitmqctl list_queues name messages_ready messages_unacknowledged consumers
+Timeout: 60.0 seconds ...
+Listing queues for vhost / ...
+name	messages_ready	messages_unacknowledged	consumers
+edusubmit.grading.jobs	0	0	1
