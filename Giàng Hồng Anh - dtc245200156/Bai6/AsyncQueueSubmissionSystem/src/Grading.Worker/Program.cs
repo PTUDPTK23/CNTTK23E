@@ -41,31 +41,37 @@ consumer.ReceivedAsync += async (_, ea) =>
     try
     {
         var json = Encoding.UTF8.GetString(ea.Body.Span);
-        var job = JsonSerializer.Deserialize<GradingJobMessage>(json)!;
+        var job = JsonSerializer.Deserialize<GradingJobMessage>(json);
+        if (job is null || string.IsNullOrWhiteSpace(job.AnswerText))
+        {
+            Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [{workerName}] Thong diep khong hop le -> nack (requeue=false).");
+            await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: false);
+            return;
+        }
 
         var redelivered = ea.Redelivered ? " GIAO LAI" : string.Empty;
-        Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [{workerName}] Nhan #{job.SubmissionId}{redelivered}, cham {delaySeconds}s...");
-
-        // Neu AnswerText la null/rong o ban co ban (PT1), ham Grade nem loi va thong diep giu Unacked=1
-        if (string.IsNullOrWhiteSpace(job.AnswerText))
-        {
-            throw new ArgumentException("AnswerText bi thieu hoac rong.");
-        }
+        Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [{workerName}] Nhan #{job.SubmissionId} (priority={job.Priority}){redelivered}, cham {delaySeconds}s...");
 
         var score = Grade(job.AnswerText);
         await Task.Delay(TimeSpan.FromSeconds(delaySeconds), cts.Token);
 
         var total = Interlocked.Increment(ref doneCount);
-        Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [{workerName}] Da cham submission {job.SubmissionId}: score={score}, student={job.StudentId} (tong {total})");
+        Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [{workerName}] Da cham submission {job.SubmissionId}: score={score}, student={job.StudentId}, priority={job.Priority} (tong {total})");
         await channel.BasicAckAsync(ea.DeliveryTag, multiple: false);
+    }
+    catch (JsonException)
+    {
+        Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [{workerName}] JSON hong -> nack (requeue=false).");
+        await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: false);
     }
     catch (OperationCanceledException) when (cts.IsCancellationRequested)
     {
+        // Worker bi dung giua chung: khong ack de RabbitMQ giao lai cho worker khac
     }
     catch (Exception ex)
     {
-        // Chua gui ack/nack -> thong diep van o trang thai Unacked=1 cho toi khi kenh dong
-        Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [{workerName}] Loi xu ly thong diep: {ex.Message}");
+        Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [{workerName}] Loi tam thoi ({ex.Message}) -> nack (requeue=true).");
+        await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: true);
     }
 };
 
