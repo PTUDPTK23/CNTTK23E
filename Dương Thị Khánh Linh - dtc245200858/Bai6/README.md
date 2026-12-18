@@ -16,7 +16,7 @@ Kiểm chứng thật: RabbitMQ 3-management chạy trong Docker; gửi 5 việc
 
 ## Phần 2 — EduSubmit
 
-API cấp ID từ 1001, lưu trạng thái ban đầu trong `ConcurrentDictionary`, publish `GradingJobMessage` persistent vào `edusubmit.grading.jobs`. Worker chấm theo `AnswerText.Trim().Length`: từ 80 ký tự: 10; từ 40: 8; từ 12: 6; ngắn hơn: 3. Chỉ ACK sau khi chấm xong. `GRADING_AUTO_ACK=true` chỉ dùng để tái hiện phá thử; mặc định là `false`. Worker chỉ in điểm, không gửi kết quả ngược về API; theo phạm vi Bài 6, trạng thái vẫn là `Processing` sau khi chấm. Luồng cập nhật kết quả thuộc phần mở rộng/Bài 7.
+API cấp ID từ 1001, lưu trạng thái ban đầu trong `ConcurrentDictionary`, publish `GradingJobMessage` persistent vào `edusubmit.grading.jobs`. Worker chấm theo `AnswerText.Trim().Length`: từ 80 ký tự: 10; từ 40: 8; từ 12: 6; ngắn hơn: 3. Worker chạy với manual ACK và chỉ ACK sau khi chấm xong. Worker chỉ in điểm, không gửi kết quả ngược về API; theo phạm vi Bài 6, trạng thái vẫn là `Processing` sau khi chấm. Luồng cập nhật kết quả thuộc phần mở rộng/Bài 7.
 
 
 ### Cơ chế tin cậy RabbitMQ trong mã nguồn
@@ -57,7 +57,7 @@ Nếu Notification.Worker cùng nghe queue grading, nó cạnh tranh với Gradi
 
 ### Phá thử (4 ca theo yêu cầu chấm)
 
-Chạy `./anh/capture-pt.ps1 PT1`, rồi lần lượt PT2, PT3, PT4 trong PowerShell tại thư mục `Bai6`. API phải chạy ở cổng 5000, RabbitMQ Management ở cổng 15672. Với PT3 và PT4, dừng các worker khác trước để kết quả Ready/Unacked không bị consumer khác làm thay đổi. Script in đường dẫn repo và mã commit ngắn, thực hiện request, chờ trạng thái queue và lưu ảnh PNG. Nếu phiên PowerShell không truy cập được desktop, script yêu cầu chụp bằng `Win + Shift + S` và lưu đè đúng tên. Mỗi ảnh phải đọc được và không quá 1 MB.
+Chạy `./anh/capture-pt.ps1 PT1`, rồi lần lượt PT2, PT3, PT4 trong PowerShell tại thư mục `Bai6`. API phải chạy ở cổng 5000, RabbitMQ Management ở cổng 15672. Với PT3 và PT4, dừng các worker khác trước để kết quả Ready/Unacked không bị consumer khác làm thay đổi. Script in đường dẫn repo và mã commit ngắn, thực hiện request, chờ trạng thái queue và lưu ảnh PNG. Nếu phiên PowerShell không truy cập được desktop, script yêu cầu chụp bằng `Win + Shift + S` và lưu đè đúng tên. Mỗi ảnh phải đọc được và không quá 1 MB. Chụp ảnh sau commit mã nguồn; thêm ảnh ở một commit minh chứng riêng để mã commit hiển thị xác định đúng phiên bản được chạy.
 
 | Ca | Thao tác | Dự đoán | Kết quả cần ghi nhận khi chạy | Giải thích | Ảnh minh chứng |
 |---|---|---|---|---|---|
@@ -77,4 +77,4 @@ dotnet run --project Bai6/AsyncQueueSubmissionSystem/src/Submission.Api
 $env:WORKER_NAME = 'W1'; dotnet run --project Bai6/AsyncQueueSubmissionSystem/src/Grading.Worker
 ```
 
-Chạy `./anh/capture-cd.ps1 CD1` khi hai terminal đang chạy; chạy `./anh/capture-cd.ps1 CD2` khi RabbitMQ Management đang mở tại `http://localhost:15672/#/queues` và nhìn rõ Ready/Unacked. Có thể dùng `Win + Shift + S`, nhưng phải lưu đúng tên và chụp màn hình máy tính, không chụp bằng điện thoại.
+Chạy `./anh/capture-cd.ps1 CD1` khi hai terminal đang chạy; chạy `./anh/capture-cd.ps1 CD2` khi RabbitMQ Management đang mở tại `http://localhost:15672/#/queues` và nhìn rõ Ready/Unacked. Sắp cửa sổ cạnh nhau để ảnh toàn màn hình có cả kết quả, đường dẫn repo/MSSV và mã commit. Có thể dùng `Win + Shift + S`, nhưng phải lưu đúng tên và chụp màn hình máy tính, không chụp bằng điện thoại.
