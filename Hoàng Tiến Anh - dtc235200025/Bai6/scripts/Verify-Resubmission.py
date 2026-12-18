@@ -166,7 +166,15 @@ try:
         def capture(name, queue=Q, offline=False):
             if CAPTURE and not offline:
                 page.goto('http://localhost:15672/#/queues')
-                page.wait_for_timeout(2200)
+                expected=state(queue)
+                end=time.monotonic()+30
+                while True:
+                    row=page.locator('tr').filter(has_text=queue).last
+                    cells=row.locator('td').all_text_contents()
+                    if len(cells)>6 and cells[5].strip()==str(expected['messages_ready']) and cells[6].strip()==str(expected['messages_unacknowledged']):
+                        break
+                    assert time.monotonic()<end, ('RabbitMQ UI has not caught up',cells,expected)
+                    page.wait_for_timeout(1000)
             if CAPTURE:
                 arrange();time.sleep(1)
                 shot=ImageGrab.grab()
