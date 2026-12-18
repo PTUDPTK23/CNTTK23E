@@ -57,7 +57,7 @@ Nếu Notification.Worker cùng nghe queue grading, nó cạnh tranh với Gradi
 
 ### Phá thử (4 ca theo yêu cầu chấm)
 
-Chạy `./anh/capture-pt.ps1 PT1`, rồi lần lượt PT2, PT3, PT4 trong PowerShell tại thư mục `Bai6`. API phải chạy ở cổng 5000, RabbitMQ Management ở cổng 15672. Với PT3 và PT4, dừng các worker khác trước để kết quả Ready/Unacked không bị consumer khác làm thay đổi. Script in đường dẫn repo và mã commit ngắn, thực hiện request, chờ trạng thái queue và lưu ảnh PNG. Nếu phiên PowerShell không truy cập được desktop, script yêu cầu chụp bằng `Win + Shift + S` và lưu đè đúng tên. Mỗi ảnh phải đọc được và không quá 1 MB. Chụp ảnh sau commit mã nguồn; thêm ảnh ở một commit minh chứng riêng để mã commit hiển thị xác định đúng phiên bản được chạy.
+Chạy `./anh/capture-pt.ps1 PT1`, rồi lần lượt PT2, PT3, PT4 trong PowerShell tại thư mục `Bai6`. API phải chạy ở cổng 5000, RabbitMQ Management ở cổng 15672. PT3/PT4 chỉ chạy khi Ready=0 và Unacked=0; script tự dừng các tiến trình `Grading.Worker` hiện có, còn consumer khác phải dừng trước. Script in đường dẫn repo và mã commit ngắn, thực hiện request, chờ trạng thái queue và lưu ảnh PNG. Nếu phiên PowerShell không truy cập được desktop, script yêu cầu chụp bằng `Win + Shift + S` và lưu đè đúng tên. Mỗi ảnh phải đọc được và không quá 1 MB. Chụp ảnh sau commit mã nguồn; thêm ảnh ở một commit minh chứng riêng để mã commit hiển thị xác định đúng phiên bản được chạy.
 
 | Ca | Thao tác | Dự đoán | Kết quả cần ghi nhận khi chạy | Giải thích | Ảnh minh chứng |
 |---|---|---|---|---|---|

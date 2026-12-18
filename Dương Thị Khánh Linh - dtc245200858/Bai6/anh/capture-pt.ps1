@@ -56,6 +56,21 @@ function Wait-Queue([scriptblock]$condition, [int]$seconds = 30) {
   }
   throw "RabbitMQ queue condition timed out after $seconds seconds"
 }
+function Stop-ExistingGraders {
+  $processes = @(Get-Process -Name 'Grading.Worker' -ErrorAction SilentlyContinue)
+  if ($processes.Count -gt 0) {
+    Write-Host "Dung $($processes.Count) tien trinh Grading.Worker dang co; API khong bi dung." -ForegroundColor Yellow
+    foreach ($process in $processes) {
+      Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+    }
+  }
+  for ($i = 0; $i -lt 20; $i++) {
+    $q = Get-Queue
+    if ($q.consumers -eq 0) { return $q }
+    Start-Sleep -Milliseconds 500
+  }
+  throw 'Van con grading consumer sau khi dung tien trinh Grading.Worker.'
+}
 function Restore-Broker {
   $state = docker inspect --format '{{.State.Running}}' edusubmit-rabbitmq 2>$null
   $inspectExit = $LASTEXITCODE
@@ -151,7 +166,9 @@ try {
     }
     'PT3' {
       Assert-LocalServices
-      Write-Host 'Dong cac Grading.Worker khac truoc khi chay ca nay; de queue trong.' -ForegroundColor Yellow
+      $q0 = Get-Queue
+      if ($q0.messages_ready -ne 0 -or $q0.messages_unacknowledged -ne 0) { throw 'Hay de worker xu ly het bai, queue can Ready=0 va Unacked=0 truoc PT3.' }
+      $null = Stop-ExistingGraders
       Show-Header 'PT3a - W1 dang cham, Unacked=1'
       $w1 = Start-Grader 'W1' 30 'PT3-W1.log'; $workers.Add($w1)
       Start-Sleep -Seconds 2
@@ -174,9 +191,9 @@ try {
     }
     'PT4' {
       Assert-LocalServices
-      Write-Host 'Dong cac Grading.Worker khac truoc khi chay ca nay; queue grading can rong.' -ForegroundColor Yellow
       $q0 = Get-Queue
-      if ($q0.consumers -ne 0 -or $q0.messages_ready -ne 0 -or $q0.messages_unacknowledged -ne 0) { throw 'Hay dung worker va lam rong queue truoc ca PT4.' }
+      if ($q0.messages_ready -ne 0 -or $q0.messages_unacknowledged -ne 0) { throw 'Hay de worker xu ly het bai; queue grading can Ready=0 va Unacked=0 truoc PT4.' }
+      $null = Stop-ExistingGraders
       Show-Header 'PT4a - worker tat, 3 bai Ready'
       1..3 | ForEach-Object {
         $status = Submit ('{"assignmentId":4,"studentId":"PT4-SV{0}","answerText":"Bai nop thu {0} khi worker da tat."}' -f $_)
