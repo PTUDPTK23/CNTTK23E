@@ -1,6 +1,6 @@
 # Bài 6 - Hàng đợi RabbitMQ và Worker Service
 
-Mã sinh viên: **dtc245200287**  
+Mã sinh viên: **dtc245200287**
 Mã commit lúc ghi nhận minh chứng: **2b7eac4**
 
 ## Cấu trúc
@@ -96,5 +96,4 @@ API/Worker hiện theo phạm vi bài giảng một chiều: worker ghi điểm 
 | ![PT3b - Worker xử lý queue](anh/PT3b.png) | Worker bật lại, xử lý việc tồn |
 | ![PT4a - RabbitMQ tạm dừng](anh/PT4a.png) | Log lỗi/kết nối lại |
 | ![PT4b - RabbitMQ phục hồi](anh/PT4b.png) | Hệ thống hoạt động ổn định sau phục hồi |
-
 
