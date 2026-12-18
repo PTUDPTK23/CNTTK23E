@@ -1,4 +1,9 @@
+using Microsoft.AspNetCore.SignalR;
+
 var builder = WebApplication.CreateBuilder(args);
+
+// Dang ky SignalR (dat truoc builder.Build())
+builder.Services.AddSignalR();
 
 var app = builder.Build();
 
@@ -93,7 +98,35 @@ app.MapGet("/api/submissions/{submissionId:guid}", (Guid submissionId) =>
     }
 });
 
+// Anh xa SubmissionHub tai /hubs/submissions
+app.MapHub<SubmissionHub>("/hubs/submissions");
+
 app.Run();
+
+// Buoc 3: Hub mong chi quan ly nhom theo doi tung luot nop
+sealed class SubmissionHub : Hub
+{
+    public override async Task OnConnectedAsync()
+    {
+        var shortId = Context.ConnectionId[..Math.Min(8, Context.ConnectionId.Length)];
+        Console.WriteLine($"[Hub] + {shortId} ket noi");
+        await base.OnConnectedAsync();
+    }
+
+    public Task WatchSubmission(string submissionId)
+    {
+        var groupName = SubmissionGroups.ForSubmission(submissionId);
+        var shortId = Context.ConnectionId[..Math.Min(8, Context.ConnectionId.Length)];
+        Console.WriteLine($"[Hub] {shortId} theo doi {groupName}");
+        return Groups.AddToGroupAsync(Context.ConnectionId, groupName);
+    }
+}
+
+static class SubmissionGroups
+{
+    public static string ForSubmission(Guid id) => ForSubmission(id.ToString());
+    public static string ForSubmission(string id) => $"submission:{id}";
+}
 
 record AssignmentDto(int Id, string Title, string Description, bool IsOpen);
 record CreateSubmissionRequest(string StudentCode, string RepositoryUrl);
