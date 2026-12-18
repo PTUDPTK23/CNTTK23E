@@ -154,7 +154,7 @@ Remove-Item Env:Lab__LegacyMissingAnswer -ErrorAction SilentlyContinue
 ```
 
 PT2 chỉ dừng container bai6-resubmit-rabbitmq, không dừng autograder-rabbitmq.
-PT3 đặt GRADING_DELAY_SECONDS=45 ở W1 để đủ thời gian quan sát trước ACK.
+PT3 đặt GRADING_DELAY_SECONDS=120 ở W1 trong lần kiểm tra riêng để đủ thời gian quan sát trước ACK.
 PT4 không có consumer khác cùng queue trong lúc gửi ba bài.
 
 ## 6. Bài tập mở rộng đã thực hiện
@@ -181,7 +181,14 @@ dotnet build Bai6/AsyncQueueSubmissionSystem -p:BaseOutputPath=bin/Resubmit/
 ```
 
 scripts/resubmit-evidence.py chạy API cổng 5017, giao diện xem trực tiếp cổng 5018 và broker riêng 5679/15679.
-Script dùng Playwright, Pillow và Microsoft Edge có sẵn, chạy tuần tự CD1, CD2, PT1–PT4, sau đó kiểm tra HTTP mặc định.
+Script dùng Playwright và Microsoft Edge có sẵn, chạy tuần tự CD1, CD2, PT1–PT4, sau đó kiểm tra HTTP mặc định.
+
+```powershell
+python -m pip install -r Bai6/scripts/requirements-evidence.txt
+python Bai6/scripts/resubmit-evidence.py
+```
+
+scripts/resubmit-pt3.py chạy lại riêng PT3 với thời gian chấm 120 giây. Chỉ chạy khi script trước đã kết thúc, không có consumer nào khác trên queue của broker riêng.
 Script chụp giao diện trình duyệt bằng Playwright. Không khẳng định ảnh tự động thay thế hoàn toàn ảnh cửa sổ terminal trong thông báo.
 Mã commit trong ảnh xác định bản mã nguồn đã chạy trước khi thêm các ảnh vào commit tiếp theo.
 Log từng ca nằm tại evidence/resubmit/*.txt và stdout tiến trình tại evidence/resubmit/*.log.

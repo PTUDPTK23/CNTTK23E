@@ -12,6 +12,8 @@ emit=lab['emit'];command=lab['command'];start=lab['start'];stop=lab['stop']
 metrics=lab['metrics'];show=lab['show'];request=lab['request'];logs=lab['LOG']
 try:
     lab['broker_ready']()
+    # The dedicated lab queue may contain a job returned by an interrupted run.
+    command(['docker','exec','bai6-resubmit-rabbitmq','rabbitmqctl','purge_queue',lab['QUEUE']])
     with sync_playwright() as pw:
         browser=pw.chromium.launch(channel='msedge',headless=True)
         ctx=browser.new_context(viewport={'width':1920,'height':1120})
