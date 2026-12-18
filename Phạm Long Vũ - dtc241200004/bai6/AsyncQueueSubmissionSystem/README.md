@@ -51,15 +51,20 @@ Mỗi thông điệp trong một hàng đợi chỉ được giao cho **đúng 1
 
 ---
 
-## 3. Phá thử (Slide 59)
+## 3. Phá thử (Slide 59) & Ảnh minh chứng
 
-| Thao tác | Dự đoán | Kết quả thật | Giải thích |
-| --- | --- | --- | --- |
-| `POST` thiếu `answerText` | API từ chối ngay nếu có kiểm tra đầu vào | `400 Bad Request` (`studentId va answerText la bat buoc.`) | Đã kiểm tra `IsNullOrWhiteSpace(request.AnswerText)` ở `Submission.Api` nên không đẩy rác vào hàng đợi |
-| `POST` JSON hỏng `{ abc` | Minimal API báo lỗi cú pháp JSON | `400 Bad Request`, không vào hàng đợi | ASP.NET Core Minimal API tự từ chối khi deserialize body thất bại |
-| Tắt RabbitMQ rồi `POST` | API không kết nối được tới broker | `500 BrokerUnreachableException` | Phụ thuộc chuyển từ worker sang message broker |
-| `POST` với `priority: 9` | API từ chối vì ngoài khoảng `1..3` | `400 Bad Request` (`priority chi nhan 1..3`) | Kiểm tra hợp lệ ở cửa vào API (BT1) |
-| Đổi `GradingQueue` ở worker | Worker không nhận được việc từ API | Worker chờ mãi; xuất hiện 2 hàng đợi trên `15672` | Khai báo khác tên sẽ tạo một hàng đợi mới hoàn toàn |
+| Mã | Thao tác | Dự đoán | Kết quả thật | Giải thích | Ảnh minh chứng |
+| --- | --- | --- | --- | --- | --- |
+| **PT1** | `POST` thiếu `answerText` | API từ chối ngay nếu có kiểm tra đầu vào | `400 Bad Request` (`studentId va answerText la bat buoc.`) | Kiểm tra `IsNullOrWhiteSpace(request.AnswerText)` ở `Submission.Api` nên không đẩy rác vào hàng đợi | ![PT1](../anh/PT1.png) |
+| **PT2** | `POST` JSON hỏng `{ abc` | Minimal API báo lỗi cú pháp JSON | `400 Bad Request`, không vào hàng đợi | ASP.NET Core Minimal API tự từ chối khi deserialize body thất bại | ![PT2](../anh/PT2.png) |
+| **PT3** | Tắt `Grading.Worker` → nộp 3 bài → bật lại worker | Bài nằm chờ trong hàng đợi, bật lại thì tự chấm hết | PT3a: API trả `202`, `Ready = 3`; PT3b: bật worker chấm hết 3 bài (`Ready = 0`) | Tách rời thời gian: hàng đợi `durable: true` giữ việc khi worker tắt | ![PT3a](../anh/PT3a.png)<br>![PT3b](../anh/PT3b.png) |
+| **PT4** | Tắt RabbitMQ rồi `POST` → bật lại RabbitMQ rồi `POST` | Tắt RabbitMQ thì API không gửi được | PT4a: `500 BrokerUnreachableException`; PT4b: bật lại trả `202 Accepted` | Phụ thuộc chuyển từ worker sang message broker | ![PT4a](../anh/PT4a.png)<br>![PT4b](../anh/PT4b.png) |
+| *(Thêm)* | `POST` với `priority: 9` | API từ chối vì ngoài khoảng `1..3` | `400 Bad Request` (`priority chi nhan 1..3`) | Kiểm tra hợp lệ ở cửa vào API (BT1) | — |
+
+## 4. Ảnh chạy được (CD1, CD2)
+
+- **CD1** (`Submission.Api` cổng `5000` + `POST /api/submissions` trả `202 Accepted`, có ca `priority: 3`): ![CD1](../anh/CD1.png)
+- **CD2** (`Grading.Worker` nhận việc, chấm 2 giây, in `Da cham submission ...` và `ack`): ![CD2](../anh/CD2.png)
 
 ---
 
