@@ -12,6 +12,7 @@ public sealed class QueueWorker(IConnection connection, IConfiguration config, I
   await using var channel=await connection.CreateChannelAsync(cancellationToken:stoppingToken);
   await channel.QueueDeclareAsync(QueueNames.TaskQueue,true,false,false,null,cancellationToken:stoppingToken);
   ushort prefetch=ushort.TryParse(config["Worker:PrefetchCount"],out var p)?p:(ushort)1;
+  // Prefetch caps unacknowledged work per consumer; autoAck:false lets the broker redeliver after interruption.
   await channel.BasicQosAsync(0,prefetch,false,stoppingToken);
   var consumer=new AsyncEventingBasicConsumer(channel);
   consumer.ReceivedAsync += async (_,ea) => {
@@ -29,3 +30,5 @@ public sealed class QueueWorker(IConnection connection, IConfiguration config, I
   logger.LogInformation("Tong so viec da xu ly: {Processed}; tong so nack: {Nacks}",processed,nacks);
  }
 }
+
+
