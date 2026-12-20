@@ -1,2 +1,0 @@
-obj\Debug\net10.0/Grading.cs \
-obj\Debug\net10.0/GradingGrpc.cs: ../Grading.GrpcService/Protos/grading.proto
