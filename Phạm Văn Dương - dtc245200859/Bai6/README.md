@@ -8,7 +8,7 @@
 
 ## Cau truc project
 
-Toan Bai6 co 5 project:
+Toan Bai6 co 4 project chay duoc; `EduSubmit.Contracts/Messages.cs` la tep hop dong dung chung:
 
 ```text
 Bai6/
@@ -16,9 +16,9 @@ Bai6/
 |   |-- src/MessageSender/                 # project 1 - console producer
 |   `-- src/TaskProcessor/                 # project 2 - Worker Service consumer
 |-- EduSubmit/
-|   |-- src/EduSubmit.Contracts/           # project 3
-|   |-- src/Submission.Api/                # project 4
-|   `-- src/Grading.Worker/                # project 5
+|   |-- src/EduSubmit.Contracts/Messages.cs # tep hop dong, khong phai project
+|   |-- src/Submission.Api/                # project 3
+|   `-- src/Grading.Worker/                # project 4
 |-- anh/
 `-- .gitignore
 ```
@@ -33,7 +33,7 @@ Test-NetConnection localhost -Port 5672
 ## Build va chay TaskQueueDemo
 
 ```powershell
-cd "C:\Code_demo\CNTTK23E-fork\Pham Van Duong - dtc245200859\Bai6\TaskQueueDemo"
+cd "C:\Code_demo\CNTTK23E-fork\Phạm Văn Dương - dtc245200859\Bai6\TaskQueueDemo"
 dotnet build .\TaskQueueDemo.slnx
 ```
 
@@ -52,7 +52,7 @@ dotnet run --project .\src\MessageSender -- 5
 ## Build va chay EduSubmit
 
 ```powershell
-cd "C:\Code_demo\CNTTK23E-fork\Pham Van Duong - dtc245200859\Bai6\EduSubmit"
+cd "C:\Code_demo\CNTTK23E-fork\Phạm Văn Dương - dtc245200859\Bai6\EduSubmit"
 dotnet build .\AsyncQueueSubmissionSystem.slnx
 dotnet run --project .\src\Grading.Worker
 dotnet run --project .\src\Submission.Api --urls http://localhost:5000
@@ -68,12 +68,12 @@ Anh nop trong `anh/`: `CD1.png`, `CD2.png`, `PT1.png`, `PT2.png`, `PT3a.png`, `P
 | --- | --- | --- |
 | CD1 | MessageSender gui JSON va TaskProcessor xu ly ACK | ![CD1](anh/CD1.png) |
 | CD2 | EduSubmit POST 202 va Grading.Worker cham nen | ![CD2](anh/CD2.png) |
-| PT1 | RabbitMQ va health check | ![PT1](anh/PT1.png) |
-| PT2 | Build 2 project TaskQueueDemo | ![PT2](anh/PT2.png) |
-| PT3a | POST bai hop le, HTTP 202 | ![PT3a](anh/PT3a.png) |
-| PT3b | GET ket qua da cham, `graded` | ![PT3b](anh/PT3b.png) |
-| PT4a | POST thieu du lieu, HTTP 400 | ![PT4a](anh/PT4a.png) |
-| PT4b | GET ID khong ton tai, HTTP 404 | ![PT4b](anh/PT4b.png) |
+| PT1 | Thieu answerText: API 202, worker loi, Unacked | ![PT1](anh/PT1.png) |
+| PT2 | Tat RabbitMQ: POST tra 500 | ![PT2](anh/PT2.png) |
+| PT3a | Tat worker giua luc cham: Unacked 1 sang Ready 1 | ![PT3a](anh/PT3a.png) |
+| PT3b | Bat worker lai: Ready giam, graded va ACK | ![PT3b](anh/PT3b.png) |
+| PT4a | Tat worker, gui ba bai: Ready tang len 3 | ![PT4a](anh/PT4a.png) |
+| PT4b | Bat worker lai: Ready giam ve 0 | ![PT4b](anh/PT4b.png) |
 
 Kiem tra truoc khi commit:
 
