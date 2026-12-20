@@ -1,0 +1,14 @@
+E:\Code_demo\HelloPtudpt\bin\Debug\net10.0\HelloPtudpt.exe
+E:\Code_demo\HelloPtudpt\bin\Debug\net10.0\HelloPtudpt.deps.json
+E:\Code_demo\HelloPtudpt\bin\Debug\net10.0\HelloPtudpt.runtimeconfig.json
+E:\Code_demo\HelloPtudpt\bin\Debug\net10.0\HelloPtudpt.dll
+E:\Code_demo\HelloPtudpt\bin\Debug\net10.0\HelloPtudpt.pdb
+E:\Code_demo\HelloPtudpt\obj\Debug\net10.0\HelloPtudpt.GeneratedMSBuildEditorConfig.editorconfig
+E:\Code_demo\HelloPtudpt\obj\Debug\net10.0\HelloPtudpt.AssemblyInfoInputs.cache
+E:\Code_demo\HelloPtudpt\obj\Debug\net10.0\HelloPtudpt.AssemblyInfo.cs
+E:\Code_demo\HelloPtudpt\obj\Debug\net10.0\HelloPtudpt.csproj.CoreCompileInputs.cache
+E:\Code_demo\HelloPtudpt\obj\Debug\net10.0\HelloPtudpt.dll
+E:\Code_demo\HelloPtudpt\obj\Debug\net10.0\refint\HelloPtudpt.dll
+E:\Code_demo\HelloPtudpt\obj\Debug\net10.0\HelloPtudpt.pdb
+E:\Code_demo\HelloPtudpt\obj\Debug\net10.0\HelloPtudpt.genruntimeconfig.cache
+E:\Code_demo\HelloPtudpt\obj\Debug\net10.0\ref\HelloPtudpt.dll
