@@ -79,7 +79,11 @@ public sealed class GradingWorker : BackgroundService
                     job.SubmissionId,
                     job.StudentCode);
 
-                await Task.Delay(TimeSpan.FromSeconds(2), stoppingToken);
+                var delaySeconds = int.TryParse(
+                    Environment.GetEnvironmentVariable("GRADING_DELAY_SECONDS"), out var configuredDelay)
+                    ? Math.Clamp(configuredDelay, 1, 30)
+                    : 2;
+                await Task.Delay(TimeSpan.FromSeconds(delaySeconds), stoppingToken);
                 var (score, feedback) = Grade(job.AnswerText);
 
                 await PublishResultAsync(channel, new GradingResult(
