@@ -13,7 +13,8 @@ var assignments = new List<Assignment>
         [
             new Submission("SV001", "received"),
             new Submission("SV002", "graded")
-        ]),
+        ],
+        MaxPoints: 10),
     new(
         Id: 2,
         Title: "Bai tap SignalR",
@@ -23,14 +24,16 @@ var assignments = new List<Assignment>
         Submissions:
         [
             new Submission("SV001", "processing")
-        ]),
+        ],
+        MaxPoints: 10),
     new(
         Id: 3,
         Title: "Bai tap GraphQL",
         Description: "Thiet ke luoc do va diem cuoi /graphql cho EduSubmit.",
         DueDate: new DateOnly(2026, 3, 29),
         IsOpen: false,
-        Submissions: [])
+        Submissions: [],
+        MaxPoints: 10)
 };
 
 var executor = new SimpleGraphqlExecutor(assignments);

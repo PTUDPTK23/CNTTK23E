@@ -7,7 +7,8 @@ record Assignment(
     string Description,
     DateOnly DueDate,
     bool IsOpen,
-    List<Submission> Submissions);
+    List<Submission> Submissions,
+    int MaxPoints);
 
 record Submission(string StudentCode, string Status);
 
@@ -36,7 +37,8 @@ sealed class SimpleGraphqlExecutor(IReadOnlyList<Assignment> assignments)
         "description",
         "dueDate",
         "isOpen",
-        "submissionCount"
+        "submissionCount",
+        "maxPoints"
     ];
 
     public GraphqlResponse Execute(string? query)
@@ -100,6 +102,7 @@ sealed class SimpleGraphqlExecutor(IReadOnlyList<Assignment> assignments)
                 "dueDate"         => assignment.DueDate.ToString("yyyy-MM-dd"),
                 "isOpen"          => assignment.IsOpen,
                 "submissionCount" => assignment.Submissions.Count,
+                "maxPoints"       => assignment.MaxPoints,
                 _                 => null
             };
         }
