@@ -12,4 +12,10 @@
     <PackageReference Include="Grpc.Tools" Version="2.86.0" PrivateAssets="All" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Protobuf Include="..\..\src\Grading.GrpcService\Protos\grading.proto"
+              ProtoRoot="..\..\src\Grading.GrpcService\Protos"
+              GrpcServices="Client" />
+  </ItemGroup>
+
 </Project>

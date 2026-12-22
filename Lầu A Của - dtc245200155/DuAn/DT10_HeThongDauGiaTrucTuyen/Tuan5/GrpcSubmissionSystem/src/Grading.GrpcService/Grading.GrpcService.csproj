@@ -10,4 +10,10 @@
     <PackageReference Include="Grpc.AspNetCore" Version="2.85.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Protobuf Include="Protos\grading.proto"
+              ProtoRoot="Protos"
+              GrpcServices="Server" />
+  </ItemGroup>
+
 </Project>
