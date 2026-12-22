@@ -1,0 +1,35 @@
+﻿[
+  {
+    "case": "worker-offline",
+    "passed": true,
+    "id": "661f5128-ea6b-403d-b954-e31eb789d58e"
+  },
+  {
+    "case": "broker-offline-outbox-reconnect",
+    "passed": true,
+    "id": "4e1b756a-72f9-4704-9d54-7645f1c9d768"
+  },
+  {
+    "case": "three-workers-six-jobs-no-duplicate-details",
+    "passed": true,
+    "ids": [
+      "68a6c772-3729-4723-91a7-21748711df52",
+      "aae7599b-ebb0-4a15-85fc-d9518b828fd9",
+      "f4e96ffd-de88-41cd-a63d-77d20e264742",
+      "2362c92f-38a4-48b1-94cf-f60ccc9905f2",
+      "2dd2f1df-c321-465d-8948-d3425e79ebfc",
+      "cd228989-08e8-48e7-9c17-5ade4ab8e826"
+    ],
+    "detailCount": 18
+  },
+  {
+    "case": "worker-crash-before-ack-redelivery",
+    "passed": true,
+    "id": "62907a84-23f9-498c-9ecd-280a56cfc7ad"
+  },
+  {
+    "case": "sandbox-time-limit",
+    "passed": true,
+    "id": "72a7db99-dbff-486e-bfeb-fdbd8ce5ee8a"
+  }
+]

@@ -1,0 +1,24 @@
+﻿
+> dt15-autograder-week2@2.0.0 test
+> node --test tests/*.test.js
+
+✔ REST validates credentials, identity, content type, data and resource IDs (559.8983ms)
+✔ 202 commits a submission and outbox even while broker is offline; owner-only reads; hidden test data stays private (204.3606ms)
+✔ result redelivery is idempotent and preserves a completed grade (162.1187ms)
+✔ GraphQL selection, aliases, variables, computed counts and validation use the same REST data (276.5841ms)
+✔ real HTTP/2 + Protobuf RPC returns accepted and wrong-answer verdicts (90.7284ms)
+✔ deadline and cancellation propagate to grading service (241.0927ms)
+✔ missing runtime is UNAVAILABLE, never a fake grade (19.574ms)
+✔ real SignalR hub checks ownership and pushes only to the subscribed group (1279.1272ms)
+ℹ SignalR connections established
+ℹ Ownership and group subscription verified
+ℹ Group event received
+ℹ SignalR clients stopped
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2309.6397

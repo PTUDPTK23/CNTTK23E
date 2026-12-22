@@ -1,0 +1,31 @@
+syntax = "proto3";
+package dt15.grading.v1;
+// Các số trường đã công bố không được đổi hoặc tái sử dụng.
+service GradingService {
+  rpc GradeSubmission(GradeRequest) returns (GradeReply);
+}
+message Testcase {
+  string id = 1;
+  string input = 2;
+  string expected = 3;
+  double weight = 4;
+}
+message GradeRequest {
+  string submission_id = 1;
+  string language = 2;
+  string source_code = 3;
+  repeated Testcase testcases = 4;
+  int32 time_limit_ms = 5;
+}
+message TestResult {
+  string testcase_id = 1;
+  string status = 2;
+  string actual_output = 3;
+  int32 execution_time_ms = 4;
+}
+message GradeReply {
+  string submission_id = 1;
+  string verdict = 2;
+  double total_score = 3;
+  repeated TestResult details = 4;
+}
