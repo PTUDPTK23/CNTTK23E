@@ -60,6 +60,26 @@ try
     Console.WriteLine($"Yeu cau (Request)  : JSON = {jsonReqBytes} byte | Protobuf = {protoReqBytes} byte");
     Console.WriteLine($"Phan hoi (Reply)   : JSON = {jsonRepBytes} byte | Protobuf = {protoRepBytes} byte");
     Console.WriteLine($"Tong cong          : JSON = {totalJson} byte | Protobuf = {totalProto} byte (tiet kiem {savedPct:F1}%)");
+
+    Console.WriteLine("\n===== 3. BT1 - LICH SU NOP BAI (GetSubmissionHistory) =====");
+    var history = await client.GetSubmissionHistoryAsync(new SubmissionHistoryRequest());
+    Console.WriteLine($"Tong so luot da cham: {history.Items.Count}");
+    foreach (var item in history.Items)
+    {
+        Console.WriteLine($"- #{item.SubmissionId} | SV: {item.StudentId} | Diem: {item.Score} | {item.Grader}");
+    }
+
+    Console.WriteLine("\n===== 4. PHA THU DEADLINE EXCEEDED =====");
+    try
+    {
+        await client.GradeSubmissionAsync(
+            request,
+            deadline: DateTime.UtcNow.AddMilliseconds(-1));
+    }
+    catch (RpcException ex)
+    {
+        Console.WriteLine($"Loi RPC mong doi: {ex.StatusCode}");
+    }
 }
 catch (RpcException ex)
 {

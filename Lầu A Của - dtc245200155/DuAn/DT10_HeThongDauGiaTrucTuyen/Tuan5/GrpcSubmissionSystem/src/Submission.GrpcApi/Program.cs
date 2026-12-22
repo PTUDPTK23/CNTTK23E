@@ -96,6 +96,37 @@ app.MapPost("/api/submissions", async (
     }
 });
 
+app.MapGet("/api/submissions/history", async (
+    string? studentId,
+    GradingService.GradingServiceClient gradingClient) =>
+{
+    try
+    {
+        var history = await gradingClient.GetSubmissionHistoryAsync(
+            new SubmissionHistoryRequest { StudentId = studentId ?? string.Empty });
+
+        return Results.Ok(history.Items.Select(item => new
+        {
+            submissionId = item.SubmissionId,
+            assignmentId = item.AssignmentId,
+            studentId = item.StudentId,
+            score = item.Score,
+            feedback = item.Feedback,
+            grader = item.Grader,
+            gradedAt = item.GradedAt
+        }));
+    }
+    catch (RpcException ex)
+    {
+        return Results.Json(new
+        {
+            code = "GRADING_SERVICE_UNAVAILABLE",
+            rpcStatus = ex.StatusCode.ToString(),
+            message = ex.Status.Detail
+        }, statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+});
+
 app.Run();
 
 record CreateSubmissionRequest(

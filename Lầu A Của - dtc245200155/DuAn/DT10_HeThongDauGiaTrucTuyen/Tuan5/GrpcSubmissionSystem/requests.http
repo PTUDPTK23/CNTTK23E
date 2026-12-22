@@ -67,7 +67,12 @@ Content-Type: application/json
   "answerText":
 }
 
-### 7. POST /api/submissions - Tat Grading.GrpcService (503 Service Unavailable)
+### 7. GET /api/submissions/history - BT1 lay lich su da cham qua gRPC
+# Ket qua mong doi: 200 OK, danh sach cac luot nop da cham trong phien
+# Ket qua thuc te: 200 OK
+GET {{apiUrl}}/api/submissions/history
+
+### 8. POST /api/submissions - Tat Grading.GrpcService (503 Service Unavailable)
 # Ket qua mong doi: 503 Service Unavailable, code = "GRADING_SERVICE_UNAVAILABLE"
 # Ket qua thuc te: 503 Service Unavailable {"code":"GRADING_SERVICE_UNAVAILABLE","rpcStatus":"Unavailable","message":"Error connecting to subchannel."}
 POST {{apiUrl}}/api/submissions
