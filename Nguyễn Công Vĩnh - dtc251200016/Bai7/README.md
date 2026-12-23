@@ -55,7 +55,7 @@ dotnet run --project src/Submission.RealtimeClient
 
 ### PT1 – Wildcard `*` và `#` (ảnh PT1)
 - Thao tác: chạy `order.*` và `order.#`, phát `-- order.created.v2`.
-- Dự đoán: (em tự ghi)
+- Dự đoán: em không kịp ghi dự đoán trước khi chạy ca này.
 - Kết quả thật: chỉ cửa sổ `order.#` in dòng `Nhan`; cửa sổ `order.*` không nhận gì.
 - Giải thích: routing key `order.created.v2` có 3 từ (order, created, v2). Dấu `*` chỉ khớp đúng 1 từ sau `order.` nên `order.*` không khớp; dấu `#` khớp 0 hoặc nhiều từ nên `order.#` khớp. Exchange chỉ chép tin vào hàng đợi có mẫu khớp, nên chỉ cửa sổ `order.#` nhận.
 
@@ -73,6 +73,6 @@ dotnet run --project src/Submission.RealtimeClient
 
 ### PT4 – Bỏ khối chống trùng (ảnh PT4a, PT4b)
 - Thao tác: phát `-- dup` khi có khối `if (!processedIds.TryAdd(...))`, rồi comment khối đó và phát lại.
-- Dự đoán: (em tự ghi)
+- Dự đoán: em không kịp ghi dự đoán trước khi chạy ca này.
 - Kết quả thật: có khối → cùng EventId in "Nhan" 1 lần rồi "Bo qua trung lap"; bỏ khối → cùng EventId in "Nhan" 2 lần. Đã bỏ comment lại.
 - Giải thích: RabbitMQ giao tin ít nhất một lần nên một sự kiện có thể tới hai lần. Khối `TryAdd` ghi EventId vào sổ, gặp lại EventId cũ thì bỏ qua (vẫn ack). Bỏ khối đi thì tin trùng bị xử lý hai lần. Nếu đó là sự kiện "đã thanh toán" thì khách có thể bị trừ tiền hoặc ghi nhận thanh toán hai lần.
