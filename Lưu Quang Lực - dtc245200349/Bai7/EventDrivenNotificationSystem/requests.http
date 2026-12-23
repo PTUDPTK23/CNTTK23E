@@ -17,6 +17,7 @@ Content-Type: application/json
 ### 4. Mong đợi: 200 Processing – API không nhận lại kết quả (kết quả đi theo sự kiện)
 GET {{api}}/api/submissions/{{id}}
 
+# Bản API đã chạy (git rev-parse --short HEAD) 5572c902
 ### 5. Mong đợi: 200 Graded + score – sau khoảng 2 giây, Notification.Api đã nhận sự kiện
 GET {{noti}}/api/submissions/{{id}}/notifications
 
@@ -31,3 +32,4 @@ POST {{api}}/api/submissions
 Content-Type: application/json
 
 { "assignmentId": 1, "studentId":
+
