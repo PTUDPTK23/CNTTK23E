@@ -2,7 +2,7 @@
 
 **Lê Hải Anh — dtc245200851**
 
-Thực hiện theo `Bai7_Hướng_dẫn_SV.pdf`: PubSubDemo (P1–P7), EduSubmit (E1–E9), PT1–PT4, BT1 Analytics và BT3 JSONL. Bài được lưu trong Git cục bộ, chưa cấu hình remote, chưa push hoặc tạo PR.
+Thực hiện theo `Bai7_Hướng_dẫn_SV.pdf`: PubSubDemo (P1–P7), EduSubmit (E1–E9), PT1–PT4, BT1 Analytics và BT3 JSONL. Nhánh nộp bài là `dtc245200851/CNTTK23E:nop-bai7`, gửi Pull Request vào `PTUDPTK23/CNTTK23E:main`.
 
 ## 1. Cấu trúc và môi trường
 
@@ -183,4 +183,6 @@ git status --short
 git remote -v
 ```
 
-Đã có trên 8 commit cục bộ theo các phần thực hiện. Ảnh và tài liệu được lưu ở commit sau mã nguồn chạy thử. `.gitignore` loại bin/, obj/, .vs/ và nhật ký phát sinh. Chưa đẩy lên GitHub theo yêu cầu của sinh viên.
+Có 16 commit triển khai được chuyển nguyên thay đổi vào đúng thư mục cá nhân, sau đó thêm commit thông tin nộp. Ảnh và tài liệu được lưu ở commit sau mã nguồn chạy thử. `.gitignore` loại bin/, obj/, .vs/ và nhật ký phát sinh.
+
+Khi chuyển lịch sử vào đường dẫn nộp của repo lớp, hash commit thay đổi. Bảng [commit-map.json](kiem-thu/commit-map.json) ánh xạ hash gốc sang hash nộp. Hash `dc3c221` xuất hiện trong ảnh thuộc lịch sử gốc, được giữ nguyên trong [ma-nguon-minh-chung.bundle](kiem-thu/ma-nguon-minh-chung.bundle). Có thể kiểm tra bằng `git bundle verify`, hoặc clone bundle vào một thư mục mới để xem mã nguồn đúng lúc chụp.
