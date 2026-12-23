@@ -104,4 +104,3 @@ static int Grade(string answerText)
         _ => 3
     };
 }
-

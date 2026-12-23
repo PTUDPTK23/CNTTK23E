@@ -10,4 +10,3 @@ $exe="src/$App/bin/Debug/net10.0/$App.dll"
 if ($App -in 'EventPublisher','Submission.RealtimeClient') {Start-Sleep 8}
 Write-Host "dotnet $exe $Pattern" -ForegroundColor Green
 if ($Pattern) {dotnet $exe $Pattern} else {dotnet $exe}
-
