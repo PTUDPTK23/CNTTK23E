@@ -27,6 +27,7 @@ await channel.ExchangeDeclareAsync(
 
 var queueName =
     $"demo.subscriber.{pattern.Replace("*", "star").Replace("#", "hash")}";
+queueName += Environment.GetEnvironmentVariable("Demo__QueueSuffix") ?? "";
 
 await channel.QueueDeclareAsync(
     queue: queueName,

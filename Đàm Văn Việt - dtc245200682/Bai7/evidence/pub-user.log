@@ -1,0 +1,5 @@
+[dtc245200682] Dang lang nghe: user.*
+[dtc245200682] Queue: demo.subscriber.user.star.verify
+[dtc245200682] Nhan Ctrl+C de dung.
+[dtc245200682] Nhan: EVT-0682-a55706 [user.registered] v1.0 - Su kien user.registered
+[dtc245200682] Nhan: EVT-0682-8d8ed4 [user.updated] v1.0 - Su kien user.updated
