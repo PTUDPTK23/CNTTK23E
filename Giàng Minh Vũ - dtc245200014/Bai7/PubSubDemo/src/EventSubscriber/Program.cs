@@ -38,7 +38,7 @@ await channel.QueueBindAsync(
     arguments: null);
 Console.WriteLine($"{StudentInfo.Tag} Subscriber dang lang nghe: exchange={EventNames.Exchange}, pattern={bindingPattern}");
 Console.WriteLine($"{StudentInfo.Tag} Queue: {queueName}");
-// Mã nguồn 7.6: kho EventId đã xử lý (trong bộ nhớ – tắt tiến trình là mất). Step 6: test nhận tin và ack.
+// Mã nguồn 7.6: kho EventId đã xử lý (trong bộ nhớ – tắt tiến trình là mất). Step 7: test chống trùng và chế độ phát dup/v2.
 var processedIds = new ConcurrentDictionary<string, byte>();
 var consumer = new AsyncEventingBasicConsumer(channel);
 consumer.ReceivedAsync += async (_, eventArgs) =>
