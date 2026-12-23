@@ -34,7 +34,7 @@ app.MapPost("/api/submissions", async (
         DateTimeOffset.UtcNow);
 
     await publisher.PublishAsync(job, cancellationToken);
-    app.Logger.LogInformation("{Tag} Nhan bai {SubmissionId}, da day job vao hang doi", StudentInfo.Tag, submissionId);
+    app.Logger.LogInformation("{Tag} Nhan bai {SubmissionId}, da day job vao hang doi va phat event submission.received", StudentInfo.Tag, submissionId);
 
     // 202 = "đã tiếp nhận, kết quả chưa có" (khác 200 = "đây là kết quả")
     return Results.Accepted(
@@ -120,6 +120,38 @@ public sealed class RabbitMqPublisher(IConfiguration configuration)
             mandatory: false,
             basicProperties: properties,
             body: body,
+            cancellationToken: cancellationToken);
+
+        // BT1: sau khi đẩy job, phát thêm sự kiện submission.received lên cùng exchange (API vẫn không biết ai nhận)
+        await channel.ExchangeDeclareAsync(
+            exchange: MessagingNames.SubmissionEventsExchange,
+            type: ExchangeType.Topic,
+            durable: true,
+            autoDelete: false,
+            arguments: null,
+            cancellationToken: cancellationToken);
+
+        var receivedEvent = new SubmissionReceivedEvent(
+            job.SubmissionId,
+            job.AssignmentId,
+            job.StudentId,
+            job.SubmittedAt);
+
+        var eventBody = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(receivedEvent));
+        var eventProperties = new BasicProperties
+        {
+            ContentType = "application/json",
+            MessageId = receivedEvent.SubmissionId.ToString(CultureInfo.InvariantCulture),
+            Type = nameof(SubmissionReceivedEvent),
+            Persistent = true
+        };
+
+        await channel.BasicPublishAsync(
+            exchange: MessagingNames.SubmissionEventsExchange,
+            routingKey: MessagingNames.SubmissionReceivedRoutingKey,
+            mandatory: false,
+            basicProperties: eventProperties,
+            body: eventBody,
             cancellationToken: cancellationToken);
     }
 }
