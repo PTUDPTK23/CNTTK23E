@@ -1,9 +1,0 @@
-[dtc245200682] Dang lang nghe: order.*
-[dtc245200682] Queue: demo.subscriber.order.star.verify
-[dtc245200682] Nhan Ctrl+C de dung.
-[dtc245200682] Nhan: EVT-0682-631963 [order.created] v1.0 - Su kien order.created
-[dtc245200682] Nhan: EVT-0682-c0fbda [order.paid] v1.0 - Su kien order.paid
-[dtc245200682] Nhan: EVT-0682-fb43f0 [order.shipped] v1.0 - Su kien order.shipped
-[dtc245200682] Nhan: EVT-0682-981c9c [order.paid] v1.0 - Thanh toan don hang (lan 1)
-[dtc245200682] Bo qua trung lap: EVT-0682-981c9c
-[dtc245200682] Nhan: EVT-0682-f1efc3 [order.created] v2.0 - Don hang moi (phien ban 2.0, co Priority)

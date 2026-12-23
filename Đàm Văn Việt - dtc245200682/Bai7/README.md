@@ -32,11 +32,6 @@ Bài thực hành gồm PubSubDemo và hệ thống nộp bài, chấm bài, nh�
     │       ├── Submission.RealtimeClient/
     │       └── Analytics.Worker/
     ├── anh/                       # Ảnh chạy chương trình và phá thử
-    ├── evidence/                  # Kết quả và log kiểm thử
-    ├── chay.ps1                   # Chạy từng thành phần
-    ├── verify.py                  # Kiểm thử tích hợp
-    ├── LENH-CHUP-ANH.md
-    ├── NOI-DUNG-PR.md
     └── README.md
 ```
 
@@ -72,12 +67,6 @@ dotnet build .\EventDrivenNotificationSystem
 
 Khi dùng máy khác, thay đường dẫn bằng thư mục `Bai7` đã giải nén. Dừng chương
 trình bằng **Ctrl+C** trước khi build lại để tránh lỗi khóa file.
-Nếu PowerShell chặn script, chạy theo mẫu:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\chay.ps1 api
-```
-
 ## 3. Chạy PubSubDemo
 
 Mở bốn terminal tại thư mục `Bai7`. Chạy ba subscriber trước, mỗi dòng ở một
@@ -85,23 +74,23 @@ terminal riêng:
 
 ```powershell
 # Terminal 1
-.\chay.ps1 order
+dotnet run --no-build --project .\PubSubDemo\src\EventSubscriber -- "order.*"
 ```
 
 ```powershell
 # Terminal 2
-.\chay.ps1 user
+dotnet run --no-build --project .\PubSubDemo\src\EventSubscriber -- "user.*"
 ```
 
 ```powershell
 # Terminal 3
-.\chay.ps1 all
+dotnet run --no-build --project .\PubSubDemo\src\EventSubscriber -- "#"
 ```
 
 Đợi cả ba hiện `Dang lang nghe`, rồi phát sự kiện ở terminal thứ tư:
 
 ```powershell
-.\chay.ps1 publish
+dotnet run --no-build --project .\PubSubDemo\src\EventPublisher
 ```
 
 | Subscriber | Sự kiện nhận được | Số lượng |
@@ -119,8 +108,8 @@ Giữ subscriber chạy, mở **Exchanges → demo.events → Bindings** để k
 Kiểm tra thêm bằng terminal publisher:
 
 ```powershell
-.\chay.ps1 dup
-.\chay.ps1 v2
+dotnet run --no-build --project .\PubSubDemo\src\EventPublisher -- dup
+dotnet run --no-build --project .\PubSubDemo\src\EventPublisher -- v2
 ```
 
 Với `dup`, subscriber nhận một lần và in `Bo qua trung lap` cho bản thứ hai cùng
@@ -132,22 +121,22 @@ Dùng bốn terminal riêng. Chạy lần lượt, đợi ba dịch vụ sẵn s
 
 ```powershell
 # Terminal 1 — Submission.Api, cổng 5200
-.\chay.ps1 api
+dotnet run --no-build --project .\EventDrivenNotificationSystem\src\Submission.Api --launch-profile http
 ```
 
 ```powershell
 # Terminal 2 — Notification.Api, cổng 5300
-.\chay.ps1 noti
+dotnet run --no-build --project .\EventDrivenNotificationSystem\src\Notification.Api --launch-profile http
 ```
 
 ```powershell
 # Terminal 3 — Grading.Worker
-.\chay.ps1 worker
+dotnet run --no-build --project .\EventDrivenNotificationSystem\src\Grading.Worker
 ```
 
 ```powershell
 # Terminal 4 — Submission.RealtimeClient
-.\chay.ps1 client
+dotnet run --no-build --project .\EventDrivenNotificationSystem\src\Submission.RealtimeClient
 ```
 
 Client kết nối SignalR, nộp bài và chờ kết quả. Lần chạy trong ảnh nhận mã bài
@@ -200,11 +189,11 @@ Chạy `order` và `orderhash` ở hai terminal riêng. Đợi chúng sẵn sàn
 
 ```powershell
 # Terminal 1
-.\chay.ps1 order
+dotnet run --no-build --project .\PubSubDemo\src\EventSubscriber -- "order.*"
 # Terminal 2
-.\chay.ps1 orderhash
+dotnet run --no-build --project .\PubSubDemo\src\EventSubscriber -- "order.#"
 # Terminal 3, chạy sau khi hai subscriber sẵn sàng
-.\chay.ps1 pt1
+dotnet run --no-build --project .\PubSubDemo\src\EventPublisher -- order.created.v2
 ```
 
 Kết quả: `order.#` nhận `order.created.v2` với mã `EVT-0682-83324c`, còn
@@ -226,7 +215,7 @@ Trong ảnh, worker đã chấm bài `68212` và `68213`, hai sự kiện chờ 
 Bật lại Notification:
 
 ```powershell
-.\chay.ps1 noti
+dotnet run --no-build --project .\EventDrivenNotificationSystem\src\Notification.Api --launch-profile http
 ```
 
 Dịch vụ nhận lại hai sự kiện; hàng đợi về `Ready=0`.
@@ -240,46 +229,51 @@ worker và client ở terminal khác:
 
 ```powershell
 # Terminal worker
-.\chay.ps1 pt3
+$env:Grading__RoutingKey = "submission.grade"
+try {
+    dotnet run --no-build --project .\EventDrivenNotificationSystem\src\Grading.Worker
+} finally {
+    Remove-Item Env:Grading__RoutingKey -ErrorAction SilentlyContinue
+}
 # Terminal client
-.\chay.ps1 client
+dotnet run --no-build --project .\EventDrivenNotificationSystem\src\Submission.RealtimeClient
 ```
 
-Script đặt `Grading__RoutingKey=submission.grade` cho tiến trình worker.
+Biến môi trường `Grading__RoutingKey=submission.grade` đặt routing key cho tiến trình worker.
 Worker chấm bài `68214` nhưng client hết thời gian chờ sau 15 giây.
 
 ![PT3 — Client timeout khi worker phát sai routing key](anh/PT3.png)
 
-Kết thúc ca thử: **Ctrl+C** worker sai, chạy lại `.\chay.ps1 worker`.
+Kết thúc ca thử: **Ctrl+C** worker sai, chạy lại `dotnet run --no-build --project .\EventDrivenNotificationSystem\src\Grading.Worker`.
 
 ### PT4 — Bật và tắt chống trùng
 
 Giữ subscriber `order` chạy, phát sự kiện ở terminal publisher:
 
 ```powershell
-.\chay.ps1 dup
+dotnet run --no-build --project .\PubSubDemo\src\EventPublisher -- dup
 ```
 
 Subscriber nhận một lần và bỏ qua bản trùng `EVT-0682-712ad7`.
 
 ![PT4a — Bật chống trùng](anh/PT4a.png)
 
-Dừng subscriber `order`, chạy lại bằng `pt4b`. Ở terminal publisher phát `dup`
+Dừng subscriber `order`, chạy lại với `--no-dedup`. Ở terminal publisher phát `dup`
 lần nữa:
 
 ```powershell
 # Terminal subscriber
-.\chay.ps1 pt4b
+dotnet run --no-build --project .\PubSubDemo\src\EventSubscriber -- "order.*" --no-dedup
 # Terminal publisher
-.\chay.ps1 dup
+dotnet run --no-build --project .\PubSubDemo\src\EventPublisher -- dup
 ```
 
-Tác vụ `pt4b` truyền `--no-dedup`; subscriber nhận hai lần cùng mã
+Tham số `--no-dedup` tắt chống trùng; subscriber nhận hai lần cùng mã
 `EVT-0682-66a01f`.
 
 ![PT4b — Tắt chống trùng](anh/PT4b.png)
 
-Kết thúc ca thử: **Ctrl+C** subscriber, chạy lại `.\chay.ps1 order`.
+Kết thúc ca thử: **Ctrl+C** subscriber, chạy lại `dotnet run --no-build --project .\PubSubDemo\src\EventSubscriber -- "order.*"`.
 
 ## 7. Phần mở rộng
 
@@ -287,7 +281,7 @@ Giữ API, Notification và worker chạy. Mở terminal Analytics, đợi xử 
 sự kiện đang chờ rồi nộp một bài mới bằng client hoặc ca 3:
 
 ```powershell
-.\chay.ps1 analytics
+dotnet run --no-build --project .\EventDrivenNotificationSystem\src\Analytics.Worker
 ```
 
 Analytics nhận cả `submission.received` và `submission.graded` của bài `68215`.
@@ -310,19 +304,6 @@ Lần kiểm thử ngày **23/12/2026**, dùng SDK **10.0.403**:
 - Kiểm thử tích hợp: **40/40 kiểm tra đạt**.
 - Đã kiểm tra số sự kiện nhận, chống trùng, v2, các ca HTTP, SignalR,
   nhận lại sự kiện chờ và timeout khi routing key sai.
-
-Chi tiết tại [test-results.json](evidence/test-results.json); log từng tiến trình
-được lưu trong thư mục [evidence](evidence/).
-
-Để chạy lại, cần Python 3, RabbitMQ đang hoạt động và cổng 5200/5300 trống.
-Dừng các chương trình thực hành, giữ Docker chạy rồi nhập:
-
-```powershell
-dotnet build .\EventDrivenNotificationSystem
-dotnet build .\PubSubDemo\src\EventPublisher
-dotnet build .\PubSubDemo\src\EventSubscriber -o .\evidence\runtime\pubsub
-python .\verify.py
-```
 
 ## 9. Nhật ký thực hành
 
