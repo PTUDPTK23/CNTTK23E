@@ -1,7 +1,7 @@
 # Bai 7 - PI 7.3. All services should be running before the end-to-end checks.
 @api = http://localhost:5200
 @noti = http://localhost:5300
-@id = 50101
+@id = 50103
 
 ### 1. Expected: 200 - Submission.Api is running
 GET {{api}}/

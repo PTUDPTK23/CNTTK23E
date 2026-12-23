@@ -1,8 +1,8 @@
 # Bài 7 – Event-driven và Pub/Sub
 
-**Sinh viên:** Dương Văn Thịnh  
-**MSSV:** `dtc245200501`  
-**Mã bài nộp đầu tiên:** `50101` (`int.Parse("0501") * 100 + 1`)  
+**Sinh viên:** Dương Văn Thịnh
+**MSSV:** `dtc245200501`
+**Mã bài nộp đầu tiên:** `50101` (`int.Parse("0501") * 100 + 1`)
 **Mã sự kiện:** `EVT-0501-<6 ký tự>`
 
 ## Nội dung
@@ -48,13 +48,12 @@ Từ `EventDrivenNotificationSystem`, build trước khi khởi chạy:
 dotnet build
 ```
 
-Chạy ba dịch vụ trong ba terminal riêng:
+Chạy các dịch vụ cần thiết trong các terminal riêng:
 
 ```powershell
 dotnet run --project src/Submission.Api
 dotnet run --project src/Notification.Api
 dotnet run --project src/Grading.Worker
-dotnet run --project src/Analytics.Worker
 ```
 
 Terminal tiếp theo chạy client:
@@ -65,31 +64,37 @@ dotnet run --project src/Submission.RealtimeClient
 
 `Submission.Api` nghe cổng 5200; `Notification.Api` nghe cổng 5300. Có thể chạy các ca HTTP bằng REST Client trong `requests.http`. Đợi khoảng 3 giây giữa ca nộp bài và truy vấn kết quả.
 
+`Analytics.Worker` là tiến trình bổ sung cho phần BT1; chạy riêng khi cần kiểm tra thống kê:
+
+```powershell
+dotnet run --project src/Analytics.Worker
+```
+
 Sau khi có event chấm điểm, `Notification.Api` thêm một dòng JSON vào `src/Notification.Api/notifications.jsonl`. Nếu không ghi được file, worker ghi lỗi, từ chối message và không gửi SignalR cho event đó. `Analytics.Worker` có hàng đợi bền riêng bind cả `submission.received` và `submission.graded`, rồi in số bài đã nhận và số bài đã chấm kể từ khi worker khởi động.
 
 BT3: nếu không ghi được file, worker `BasicNack` với `requeue: false` để tránh lặp vô hạn cùng một message khi lỗi ghi file là lỗi cấu hình/quyền truy cập kéo dài; môi trường production nên cấu hình dead-letter queue để không làm mất message bị từ chối.
 
-## Ảnh chụp cần lưu vào `anh`
+## Ảnh minh chứng
 
-Chụp ảnh màn hình thực tế sau khi chạy các bước và lưu theo tên trong bảng. Không dùng ảnh minh họa thay cho kết quả chạy thật.
+Các ảnh đã được đổi tên theo checklist và đặt trong thư mục [`anh`](anh). Ảnh PT1 được lưu từ ảnh chụp màn hình đã gửi trong cuộc trò chuyện; các ảnh khác được giữ nguyên nội dung, chỉ đổi tên.
 
-| Ảnh | Nội dung cần có |
-|---|---|
-| B1 | RabbitMQ hostname `rmq-dtc245200501`, trang Overview hiển thị node đó |
-| B2 | Ba subscriber `order.*`, `user.*`, `#` và publisher; kết quả nhận 3/2/5 |
-| B3 | Exchange `demo.events` và ba bindings |
-| B4 | Bốn tiến trình EduSubmit, client nhận kết quả qua SignalR |
-| B5 | RabbitMQ Connections có `Grading.Worker-dtc245200501` và `Notification.Api-dtc245200501` |
-| B6 | REST Client và phản hồi ca 5 có trạng thái `Graded` |
-| B7 | Analytics.Worker in cả `submission.received` và `submission.graded` với mã bài theo MSSV |
-| PT1 | Ba cửa sổ: publisher, subscriber `order.*`, subscriber `order.#` |
-| PT2a | RabbitMQ Queues: notification queue có 2 tin Ready, 0 Consumers; worker đang chạy |
-| PT2b | Notification.Api vừa khởi động lại và xử lý tin đang chờ |
-| PT3 | Worker tạm có routing key sai, worker chạy và client hết thời gian chờ |
-| PT4a | Subscriber có chống trùng; `EventId` trùng được in một lần |
-| PT4b | Subscriber tạm bỏ chống trùng; `EventId` trùng được in hai lần |
+| Ảnh | Nội dung | Tình trạng |
+|---|---|---|
+| [B1.png](anh/B1.png) | RabbitMQ Overview, node `rabbit@rmq-dtc245200501` | Đã có |
+| [B2.png](anh/B2.png) | Ba subscriber `order.*`, `user.*`, `#` và publisher; kết quả 3/2/5 | Đã có |
+| [B3.png](anh/B3.png) | Exchange `demo.events` và ba bindings | Đã có |
+| [B4.png](anh/B4.png) | Các tiến trình EduSubmit; client nhận kết quả qua SignalR | Đã có |
+| [B5.png](anh/B5.png) | RabbitMQ Connections có `Grading.Worker-dtc245200501` và `Notification.Api-dtc245200501` | Đã có |
+| [B6.png](anh/B6.png) | REST Client nhận kết quả `Graded` cho submission `50103`, điểm 8 | Đã có |
+| B7.png | Analytics.Worker in `submission.received` và `submission.graded` | Còn thiếu |
+| [PT1.png](anh/PT1.png) | `order.#` nhận `order.created.v2`; `order.*` không nhận | Đã có |
+| PT2a.png | Notification queue có 2 tin Ready, 0 Consumers khi Notification.Api dừng | Còn thiếu |
+| PT2b.png | Notification.Api khởi động lại và xử lý tin đang chờ | Còn thiếu |
+| PT3.png | Thử routing key sai và client hết thời gian chờ | Còn thiếu |
+| PT4a.png | Chống trùng bật: cùng EventId chỉ xử lý một lần | Còn thiếu |
+| PT4b.png | Chống trùng tắt tạm: cùng EventId được xử lý hai lần | Còn thiếu |
 
-Các ảnh này cần được chụp trên máy khi thực hiện từng ca để thể hiện kết quả thật; hiện thư mục `anh` chưa có ảnh. Với PT3/PT4, chỉ sửa tạm để chạy thí nghiệm rồi khôi phục source trước khi nộp.
+Ảnh B1 hiện cho thấy đúng tên node trên trang Overview; nếu giảng viên yêu cầu cả lệnh tạo container trong cùng ảnh, cần chụp bổ sung phần terminal. Theo checklist B1–B7 và PT1–PT4 ở trên, bộ ảnh hiện chưa đầy đủ: còn thiếu B7, PT2a, PT2b, PT3, PT4a và PT4b.
 
 ## Kết quả kiểm thử đã chạy
 
@@ -102,4 +107,4 @@ Các ảnh này cần được chụp trên máy khi thực hiện từng ca đ�
 - PT4: bật chống trùng thì cùng `EventId` được xử lý một lần; tắt tạm thì được xử lý hai lần. Code chống trùng đã được khôi phục.
 - BT3: đã khóa tệp JSONL để tạo lỗi ghi; Notification.Api ghi IOException, trả 404 cho event đó và queue không requeue message. `requeue: false` tránh lặp vô hạn khi lỗi lưu trữ kéo dài; môi trường thật nên cấu hình dead-letter queue để giữ message lỗi thay vì bỏ.
 
-Phần giải thích PT cần được đọc lại và diễn đạt bằng lời của sinh viên theo hướng dẫn PDF. Các ảnh B1–B7/PT1–PT4 và README theo mẫu giảng viên vẫn cần bổ sung nếu mẫu riêng được yêu cầu.
+README này mô tả cách chạy, kết quả kiểm thử và tình trạng ảnh minh chứng; nếu lớp có mẫu báo cáo riêng, hãy đối chiếu và chuyển nội dung sang mẫu đó trước khi nộp. Các ảnh PT3/PT4 là kết quả thí nghiệm; routing key và khối chống trùng đã được khôi phục trong source sau khi chạy thử.
