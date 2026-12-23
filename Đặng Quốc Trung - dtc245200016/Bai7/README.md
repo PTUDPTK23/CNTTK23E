@@ -32,4 +32,13 @@ Work queue có nhiều worker cùng chia công việc từ một queue. Pub/sub 
 | PT3 | Tạm đổi routing key worker thành `submission.grade` | Worker chấm nhưng queue thông báo không nhận; client timeout sau 15 giây. |
 | PT4 | Phát dup với và không có `TryAdd` | Có `TryAdd`: xử lý một lần; bỏ `TryAdd`: xử lý hai lần cùng EventId. |
 
-Kết quả thực tế và ảnh sẽ được ghi sau từng thử nghiệm. Các thay đổi sai có chủ ý ở PT3/PT4 chỉ dùng tạm thời, rồi khôi phục và build lại.
+## Kết quả phá thử
+
+| Ca | Kết quả thực tế | Giải thích | Ảnh |
+|---|---|---|---|
+| PT1 | `order.#` nhận `EVT-0016-b0ed85`; `order.*` không nhận. | `*` chỉ khớp một từ sau `order`; `#` khớp nhiều từ. | Chưa chụp |
+| PT2 | Tắt Notification.Api, gửi bài 1607 và 1608: Ready=2, Consumers=0. Bật lại, cả hai được nhận, Ready=0. | Queue durable đã bind trước nên giữ bản sao sự kiện khi dịch vụ tắt. | Chưa chụp |
+| PT3 | Tạm sửa thành `submission.grade`, worker chấm bài 1609 nhưng client timeout và GET thông báo trả 404. Khôi phục mã đúng, bài 1610 được báo qua SignalR sau 2 giây. | Routing key sai không khớp binding `submission.graded`; exchange không giữ tin không có queue nhận. | Chưa chụp |
+| PT4 | Bật chống trùng: `EVT-0016-fe6d9a` được xử lý một lần, lần sau bỏ qua. Tạm vô hiệu `TryAdd`: `EVT-0016-cb8fbb` được xử lý hai lần. Mã đã khôi phục và build lại. | Giao lại tin có thể gây tính tiền hai lần nếu nghiệp vụ thanh toán thiếu idempotency. | Chưa chụp |
+
+Kho chống trùng trong RAM chỉ có hiệu lực trong một tiến trình; khi khởi động lại, các EventId cũ bị quên. Hệ thống thực tế cần lưu khóa nghiệp vụ bền trong cơ sở dữ liệu và xử lý cùng giao dịch với nghiệp vụ.
