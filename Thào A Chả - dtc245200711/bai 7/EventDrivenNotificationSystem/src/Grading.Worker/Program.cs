@@ -15,6 +15,7 @@ await using var channel = await connection.CreateChannelAsync();
 await channel.QueueDeclareAsync(MessagingNames.GradingQueue, durable: true, exclusive: false, autoDelete: false);
 await channel.ExchangeDeclareAsync(MessagingNames.SubmissionEventsExchange, ExchangeType.Topic,
     durable: true, autoDelete: false);
+var routingKey = Environment.GetEnvironmentVariable("Demo__RoutingKey") ?? MessagingNames.SubmissionGradedRoutingKey;
 var consumer = new AsyncEventingBasicConsumer(channel);
 consumer.ReceivedAsync += async (_, args) =>
 {
@@ -28,15 +29,15 @@ consumer.ReceivedAsync += async (_, args) =>
     await Task.Delay(TimeSpan.FromSeconds(2));
     var graded = new SubmissionGradedEvent(job.SubmissionId, job.AssignmentId, job.StudentId,
         score, "Graded", DateTimeOffset.UtcNow);
-    await PublishGradedEventAsync(channel, graded);
-    Console.WriteLine($"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Da cham submission {job.SubmissionId}: score={score}. Da phat event submission.graded.");
+    await PublishGradedEventAsync(channel, graded, routingKey);
+    Console.WriteLine($"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Da cham submission {job.SubmissionId}: score={score}. Da phat event {routingKey}.");
     await channel.BasicAckAsync(args.DeliveryTag, multiple: false);
 };
 await channel.BasicConsumeAsync(MessagingNames.GradingQueue, autoAck: false, consumer: consumer);
-Console.WriteLine($"{StudentInfo.Tag} Grading.Worker dang nghe job va se phat event submission.graded.");
+Console.WriteLine($"{StudentInfo.Tag} Grading.Worker dang nghe job va se phat event {routingKey}.");
 await Task.Delay(Timeout.InfiniteTimeSpan);
 
-static async Task PublishGradedEventAsync(IChannel channel, SubmissionGradedEvent graded)
+static async Task PublishGradedEventAsync(IChannel channel, SubmissionGradedEvent graded, string routingKey)
 {
     var properties = new BasicProperties
     {
@@ -44,10 +45,11 @@ static async Task PublishGradedEventAsync(IChannel channel, SubmissionGradedEven
         Type = nameof(SubmissionGradedEvent), Persistent = true
     };
     await channel.BasicPublishAsync(MessagingNames.SubmissionEventsExchange,
-        MessagingNames.SubmissionGradedRoutingKey, mandatory: false, basicProperties: properties,
+        routingKey, mandatory: false, basicProperties: properties,
         body: Encoding.UTF8.GetBytes(JsonSerializer.Serialize(graded)));
 }
 static int Grade(string answerText) => answerText.Trim().Length switch
 {
     >= 80 => 10, >= 40 => 8, >= 12 => 6, _ => 3
 };
+

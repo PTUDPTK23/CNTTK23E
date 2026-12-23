@@ -70,7 +70,7 @@ public sealed class RabbitMqGradedEventSubscriber(IConfiguration configuration, 
                 await File.AppendAllTextAsync(Path.Combine(AppContext.BaseDirectory, "notifications.jsonl"),
                     json + Environment.NewLine, stoppingToken);
             }
-            catch (IOException ex)
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 logger.LogError(ex, "Khong ghi duoc nhat ky thong bao");
                 await channel.BasicNackAsync(args.DeliveryTag, multiple: false, requeue: false, cancellationToken: stoppingToken);

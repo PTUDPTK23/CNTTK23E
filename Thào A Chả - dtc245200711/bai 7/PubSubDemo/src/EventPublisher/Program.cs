@@ -3,16 +3,31 @@ using System.Text.Json;
 using EventContracts;
 using RabbitMQ.Client;
 
+if (args.Length > 0 && args[0] == "--contract")
+{
+    Console.WriteLine($"{StudentInfo.Tag} Exchange se dung: {EventNames.Exchange}");
+    Console.WriteLine($"{StudentInfo.Tag} So routing key: {RoutingKeys.All.Length}");
+    Console.WriteLine($"{StudentInfo.Tag} Vi du EventId: EVT-{StudentInfo.Last4}-{Guid.NewGuid().ToString("N")[..6]}");
+    return;
+}
 var factory = new ConnectionFactory
 {
     HostName = Environment.GetEnvironmentVariable("RabbitMQ__HostName") ?? "localhost",
+    Port = int.TryParse(Environment.GetEnvironmentVariable("Demo__Port"), out var port) ? port : 5672,
     ClientProvidedName = $"EventPublisher-{StudentInfo.Mssv}"
 };
 await using var connection = await factory.CreateConnectionAsync();
 await using var channel = await connection.CreateChannelAsync();
-await channel.ExchangeDeclareAsync(EventNames.Exchange, ExchangeType.Topic,
+var exchangeType = Environment.GetEnvironmentVariable("Demo__ExchangeType") ?? ExchangeType.Topic;
+await channel.ExchangeDeclareAsync(EventNames.Exchange, exchangeType,
     durable: true, autoDelete: false);
 
+if (args.Length > 0 && args[0] == "--declare-only")
+{
+    Console.WriteLine($"{StudentInfo.Tag} Da khai bao exchange {EventNames.Exchange} (topic). Nhan Enter de thoat...");
+    Console.ReadLine();
+    return;
+}
 var mode = args.Length > 0 ? args[0] : "all";
 var count = args.Length > 1 && int.TryParse(args[1], out var n) ? n : 1;
 string NextId() => $"EVT-{StudentInfo.Last4}-{Guid.NewGuid().ToString("N")[..6]}";
@@ -59,3 +74,5 @@ async Task SendAsync(string key, string id, string json)
         basicProperties: properties, body: body);
     Console.WriteLine($"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Da phat {id} key={key} ({body.Length} byte)");
 }
+
+
