@@ -15,3 +15,4 @@ services:
       retries: 12
 volumes:
   bai7-rabbitmq:
+    name: bai7-rabbitmq
