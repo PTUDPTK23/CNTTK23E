@@ -1,0 +1,11 @@
+c:\Thung Tuan Bang - DTC245200302\Bai7\EventDrivenNotificationSystem\src\EduSubmit.Contracts\bin\Debug\net10.0\EduSubmit.Contracts.deps.json
+c:\Thung Tuan Bang - DTC245200302\Bai7\EventDrivenNotificationSystem\src\EduSubmit.Contracts\bin\Debug\net10.0\EduSubmit.Contracts.dll
+c:\Thung Tuan Bang - DTC245200302\Bai7\EventDrivenNotificationSystem\src\EduSubmit.Contracts\bin\Debug\net10.0\EduSubmit.Contracts.pdb
+c:\Thung Tuan Bang - DTC245200302\Bai7\EventDrivenNotificationSystem\src\EduSubmit.Contracts\obj\Debug\net10.0\EduSubmit.Contracts.GeneratedMSBuildEditorConfig.editorconfig
+c:\Thung Tuan Bang - DTC245200302\Bai7\EventDrivenNotificationSystem\src\EduSubmit.Contracts\obj\Debug\net10.0\EduSubmit.Contracts.AssemblyInfoInputs.cache
+c:\Thung Tuan Bang - DTC245200302\Bai7\EventDrivenNotificationSystem\src\EduSubmit.Contracts\obj\Debug\net10.0\EduSubmit.Contracts.AssemblyInfo.cs
+c:\Thung Tuan Bang - DTC245200302\Bai7\EventDrivenNotificationSystem\src\EduSubmit.Contracts\obj\Debug\net10.0\EduSubmit.Contracts.csproj.CoreCompileInputs.cache
+c:\Thung Tuan Bang - DTC245200302\Bai7\EventDrivenNotificationSystem\src\EduSubmit.Contracts\obj\Debug\net10.0\EduSubmit.Contracts.dll
+c:\Thung Tuan Bang - DTC245200302\Bai7\EventDrivenNotificationSystem\src\EduSubmit.Contracts\obj\Debug\net10.0\refint\EduSubmit.Contracts.dll
+c:\Thung Tuan Bang - DTC245200302\Bai7\EventDrivenNotificationSystem\src\EduSubmit.Contracts\obj\Debug\net10.0\EduSubmit.Contracts.pdb
+c:\Thung Tuan Bang - DTC245200302\Bai7\EventDrivenNotificationSystem\src\EduSubmit.Contracts\obj\Debug\net10.0\ref\EduSubmit.Contracts.dll
