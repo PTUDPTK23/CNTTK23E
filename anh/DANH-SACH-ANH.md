@@ -17,7 +17,6 @@
 | PT3.png | Key sai submission.grade, bài 68214 timeout | Runtime routing key / timeout |
 | PT4a.png | EVT-0682-712ad7 nhận một, bỏ qua trùng | Dùng được; có thông báo nổi không che kết quả |
 | PT4b.png | EVT-0682-66a01f nhận hai lần khi tắt chống trùng | Dùng được |
-| B2-cu.png | Bản trước dùng order.cancelled | Giữ lịch sử, không dùng làm B2 cuối |
 | P3-tao-exchange.png | Exchange topic durable được tạo | Minh chứng bổ sung |
 
 PT3/PT4 dùng cấu hình runtime để đổi hành vi, không sửa/comment source như thao tác
