@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Collections.Concurrent;
+using System.Text;
 using System.Text.Json;
 using EventContracts;
 using RabbitMQ.Client;
@@ -47,39 +48,59 @@ await channel.QueueBindAsync(
     arguments: null
 );
 
+var processedIds = new ConcurrentDictionary<string, byte>();
 var consumer = new AsyncEventingBasicConsumer(channel);
 
 consumer.ReceivedAsync += async (_, eventArgs) =>
 {
+    DemoEvent? evt;
+
     try
     {
         var json = Encoding.UTF8.GetString(eventArgs.Body.ToArray());
-        var evt = JsonSerializer.Deserialize<DemoEvent>(json);
+        evt = JsonSerializer.Deserialize<DemoEvent>(json);
 
-        if (evt is null)
-            throw new JsonException("Event rong");
-
-        Console.WriteLine(
-            $"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] " +
-            $"Nhan {evt.EventId} key={eventArgs.RoutingKey} " +
-            $"version={evt.Version} message={evt.Message}"
-        );
-
-        await channel.BasicAckAsync(
-            deliveryTag: eventArgs.DeliveryTag,
-            multiple: false
-        );
+        if (evt is null || string.IsNullOrWhiteSpace(evt.EventId))
+            throw new JsonException("EventId khong hop le");
     }
-    catch (Exception ex)
+    catch (JsonException ex)
     {
-        Console.WriteLine($"{StudentInfo.Tag} Loi: {ex.Message}");
+        Console.WriteLine($"{StudentInfo.Tag} Loi JSON: {ex.Message}");
 
         await channel.BasicNackAsync(
             deliveryTag: eventArgs.DeliveryTag,
             multiple: false,
             requeue: false
         );
+
+        return;
     }
+
+    if (!processedIds.TryAdd(evt.EventId, 0))
+    {
+        Console.WriteLine(
+            $"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] " +
+            $"Bo qua trung lap: {evt.EventId}"
+        );
+
+        await channel.BasicAckAsync(
+            deliveryTag: eventArgs.DeliveryTag,
+            multiple: false
+        );
+
+        return;
+    }
+
+    Console.WriteLine(
+        $"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] " +
+        $"Nhan {evt.EventId} key={eventArgs.RoutingKey} " +
+        $"version={evt.Version} message={evt.Message}"
+    );
+
+    await channel.BasicAckAsync(
+        deliveryTag: eventArgs.DeliveryTag,
+        multiple: false
+    );
 };
 
 await channel.BasicConsumeAsync(
