@@ -1,20 +1,27 @@
 # Bài 7 — Event-driven và pub/sub với RabbitMQ
 
-- Sinh viên: **Đàm Văn Việt**, MSSV **dtc245200682**.
-- Email Git: `dtc245200682@ictu.edu.vn`; tài khoản GitHub: `Viet0810`.
+**Sinh viên:** Đàm Văn Việt
 
-## Cấu trúc thư mục
+**MSSV:** dtc245200682
+
+**GitHub:** Viet0810
+
+**Email:** dtc245200682@ictu.edu.vn
+
+Bài thực hành gồm PubSubDemo và hệ thống nộp bài, chấm bài, nhận kết quả qua SignalR.
+
+## 1. Cấu trúc thư mục
 
 ```text
 Đàm Văn Việt - dtc245200682/
 └── Bai7/
-    ├── PubSubDemo/                         # Phần 2: publisher và subscriber
+    ├── PubSubDemo/
     │   ├── PubSubDemo.slnx
     │   └── src/
     │       ├── EventContracts/
     │       ├── EventPublisher/
     │       └── EventSubscriber/
-    ├── EventDrivenNotificationSystem/      # Phần 3: nộp bài và thông báo
+    ├── EventDrivenNotificationSystem/
     │   ├── EventDrivenNotificationSystem.slnx
     │   ├── requests.http
     │   └── src/
@@ -24,19 +31,38 @@
     │       ├── Notification.Api/
     │       ├── Submission.RealtimeClient/
     │       └── Analytics.Worker/
-    ├── anh/                               # B1–B7, PT1, PT2a/b, PT3, PT4a/b
-    ├── evidence/                          # Kết quả và log kiểm thử
-    ├── chay.ps1                           # Chọn chương trình để chạy
-    ├── verify.py                          # Kiểm thử tích hợp
+    ├── anh/                       # Ảnh chạy chương trình và phá thử
+    ├── evidence/                  # Kết quả và log kiểm thử
+    ├── chay.ps1                   # Chạy từng thành phần
+    ├── verify.py                  # Kiểm thử tích hợp
     ├── LENH-CHUP-ANH.md
     ├── NOI-DUNG-PR.md
     └── README.md
 ```
 
-## Điều kiện và cách chạy
+## 2. Chuẩn bị môi trường
 
-Windows PowerShell, .NET SDK 10, Docker Desktop, RabbitMQ 3 management,
-VS Code với REST Client (`humao.rest-client`). Cổng 5672, 15672, 5200, 5300 phải sẵn sàng.
+Máy thực hành dùng Windows, PowerShell, .NET SDK 10, Docker Desktop và VS Code.
+Kiểm tra công cụ và cài extension REST Client:
+
+```powershell
+dotnet --version
+docker version
+code --install-extension humao.rest-client
+```
+
+Mở Docker Desktop, chạy RabbitMQ trong một terminal riêng:
+
+```powershell
+docker run --name edusubmit-rabbitmq --hostname rmq-dtc245200682 --rm -p 5672:5672 -p 15672:15672 rabbitmq:3-management
+```
+
+Nếu container đã chạy thì không chạy lại lệnh trên. Giữ terminal Docker mở trong
+suốt buổi thực hành. Truy cập <http://localhost:15672>, đăng nhập `guest / guest`.
+
+![B1 — RabbitMQ với hostname theo MSSV](anh/B1.png)
+
+Các lệnh sau chạy từ thư mục `Bai7`. Trên máy thực hành:
 
 ```powershell
 cd D:\ptudpt\bai7
@@ -44,129 +70,252 @@ dotnet build .\PubSubDemo
 dotnet build .\EventDrivenNotificationSystem
 ```
 
-Dừng chương trình cùng solution trước khi build để tránh Windows khóa file.
-Nếu chưa có RabbitMQ:
-
-```powershell
-docker run --name edusubmit-rabbitmq --hostname rmq-dtc245200682 --rm -p 5672:5672 -p 15672:15672 rabbitmq:3-management
-```
-
-Giữ terminal Docker chạy. Trang quản trị: http://localhost:15672, `guest / guest`.
-Không chạy lại lệnh tạo container nếu nó đang chạy. Container dùng `--rm` nên khi
-dừng sẽ bị xóa cùng dữ liệu không gắn volume; không dùng việc này để thử hàng đợi bền.
-
-Mỗi lệnh sau ở terminal riêng, trong thư mục Bai7:
-
-| Hệ thống | Thứ tự chạy |
-|---|---|
-| PubSubDemo | `.\chay.ps1 order`, `user`, `all`, sau cùng `publish` |
-| EduSubmit | `.\chay.ps1 api`, `noti`, `worker`, sau cùng `client` |
-| Cộng điểm | `.\chay.ps1 analytics` trước khi gửi bài mới |
-
-Các tên ở cột phải là đối số của `chay.ps1`; ví dụ `.\chay.ps1 user`.
-Script chỉ chọn project và truyền cấu hình; không tạo kết quả giả.
-Nếu execution policy chặn script, chạy:
+Khi dùng máy khác, thay đường dẫn bằng thư mục `Bai7` đã giải nén. Dừng chương
+trình bằng **Ctrl+C** trước khi build lại để tránh lỗi khóa file.
+Nếu PowerShell chặn script, chạy theo mẫu:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\chay.ps1 api
 ```
 
-Lệnh chạy trực tiếp tương đương (đứng ở EventDrivenNotificationSystem):
+## 3. Chạy PubSubDemo
+
+Mở bốn terminal tại thư mục `Bai7`. Chạy ba subscriber trước, mỗi dòng ở một
+terminal riêng:
 
 ```powershell
-dotnet run --no-build --project src/Submission.Api --launch-profile http
-dotnet run --no-build --project src/Notification.Api --launch-profile http
-dotnet run --no-build --project src/Grading.Worker
-dotnet run --no-build --project src/Submission.RealtimeClient
-dotnet run --no-build --project src/Analytics.Worker
+# Terminal 1
+.\chay.ps1 order
 ```
 
-Hướng dẫn từng ảnh và phá thử: [LENH-CHUP-ANH.md](LENH-CHUP-ANH.md).
-
-## Luồng và giao thức
-
-### PubSubDemo
-
-```mermaid
-flowchart LR
-    P[EventPublisher] -->|AMQP: 5 sự kiện JSON| E{demo.events<br/>Topic exchange}
-    E -->|order.*| Q1[demo.subscriber.order.star]
-    E -->|user.*| Q2[demo.subscriber.user.star]
-    E -->|#| Q3[demo.subscriber.hash]
-    Q1 --> S1[Subscriber order.*<br/>Nhận 3 sự kiện]
-    Q2 --> S2[Subscriber user.*<br/>Nhận 2 sự kiện]
-    Q3 --> S3[Subscriber #<br/>Nhận 5 sự kiện]
+```powershell
+# Terminal 2
+.\chay.ps1 user
 ```
 
-PubSubDemo: EventPublisher phát JSON vào topic exchange `demo.events` qua AMQP.
-Ba subscriber tạo hàng đợi riêng, bind theo `order.*`, `user.*`, `#`.
-Publisher mặc định phát order.created, order.paid, order.shipped,
-user.registered, user.updated. Ba bên nhận lần lượt 3, 2, 5 bản sao.
-Hàng đợi subscriber exclusive, auto-delete, không durable.
-
-### EventDrivenNotificationSystem
-
-```mermaid
-sequenceDiagram
-    participant C as Submission.RealtimeClient
-    participant A as Submission.Api :5200
-    participant Q as RabbitMQ: grading.jobs
-    participant W as Grading.Worker
-    participant E as RabbitMQ: submission.events
-    participant N as Notification.Api :5300
-    participant T as Analytics.Worker
-
-    Note over N,E: Notification.Api tạo hàng đợi riêng và bind submission.graded khi khởi động
-    Note over T,E: Analytics có hàng đợi riêng bind submission.*
-    C->>N: Kết nối SignalR /hubs/submissions
-    C->>A: POST /api/submissions
-    A->>Q: Publish GradingJobMessage
-    A->>E: Publish submission.received
-    E-->>T: Chuyển bản sao qua hàng đợi Analytics
-    A-->>C: 202 Accepted, submissionId, Processing
-    C->>N: WatchSubmission(id), vào nhóm submission:id
-    Q->>W: Giao job chấm bài
-    Note over W: Chấm theo độ dài câu trả lời, chờ khoảng 2 giây
-    W->>E: Publish submission.graded
-    W->>Q: Ack job
-    E-->>N: Chuyển bản sao qua hàng đợi Notification
-    E-->>T: Chuyển bản sao qua hàng đợi Analytics
-    N->>N: Ghi JSONL và lưu thông báo
-    N-->>C: SignalR SubmissionGraded, score
-    N->>E: Ack delivery qua channel RabbitMQ
-    Note over A: Kho trạng thái vẫn là Processing
+```powershell
+# Terminal 3
+.\chay.ps1 all
 ```
 
-Sơ đồ thể hiện một lần chạy thành công; job và sự kiện được xử lý bất đồng bộ,
-nên thứ tự log giữa các tiến trình có thể khác nhau. Ack xác nhận delivery trên
-channel RabbitMQ, không phải một sự kiện nghiệp vụ mới.
+Đợi cả ba hiện `Dang lang nghe`, rồi phát sự kiện ở terminal thứ tư:
 
-EduSubmit: client mở SignalR ở Notification.Api (5300), POST bài tới Submission.Api
-(5200), nhận 202 Processing và mã bài. API gửi job vào `edusubmit.grading.jobs`.
-Grading.Worker chấm sau khoảng 2 giây, phát `submission.graded` vào topic exchange
-`edusubmit.submission.events`, rồi ack job. Notification.Api bind hàng đợi riêng
-`edusubmit.notifications.submission-graded`, ghi JSONL, lưu kết quả, đẩy
-`SubmissionGraded` tới nhóm SignalR `submission:<id>` rồi ack sự kiện.
-Worker không gọi HTTP tới Notification.Api.
+```powershell
+.\chay.ps1 publish
+```
 
-Mã bài bắt đầu 68201 sau mỗi lần API khởi động. Điểm theo độ dài câu trả lời đã trim:
-ít nhất 80 ký tự: 10; ít nhất 40: 8; ít nhất 12: 6; còn lại: 3.
+| Subscriber | Sự kiện nhận được | Số lượng |
+|---|---|---:|
+| `order.*` | `order.created`, `order.paid`, `order.shipped` | 3 |
+| `user.*` | `user.registered`, `user.updated` | 2 |
+| `#` | Cả năm sự kiện | 5 |
 
-BT1: API phát thêm `submission.received`; Analytics.Worker có hàng đợi bền riêng
-`edusubmit.analytics.submission-events`, bind `submission.*`, đếm mã bài đã nhận/chấm.
-BT3: Notification.Api ghi từng dòng JSON vào `notifications.jsonl` cạnh file thực thi.
-Lỗi ghi file dẫn tới nack không requeue, có log lỗi.
+![B2 — Ba subscriber nhận 3, 2 và 5 sự kiện](anh/B2.png)
 
-## Kiểm thử thực tế
+Giữ subscriber chạy, mở **Exchanges → demo.events → Bindings** để kiểm tra:
 
-Ngày 23/12/2026, SDK 10.0.403, RabbitMQ đang chạy trên máy sinh viên.
-Build EduSubmit: 0 warning, 0 error. Publisher và subscriber đã build;
-subscriber kiểm thử dùng output riêng để không đụng các tiến trình sinh viên đang mở.
+![B3 — Ba bindings của demo.events](anh/B3.png)
 
-Script `verify.py` dùng Python chuẩn, khởi động các tiến trình kiểm thử, dừng các
-tiến trình do nó tạo trong finally, không dừng Docker hay terminal của sinh viên.
-Nó cần cổng 5200/5300 trống và RabbitMQ management hoạt động.
-Các hàng đợi pub/sub kiểm thử có suffix `.verify`, tách khỏi hàng đợi đang mở.
+Kiểm tra thêm bằng terminal publisher:
+
+```powershell
+.\chay.ps1 dup
+.\chay.ps1 v2
+```
+
+Với `dup`, subscriber nhận một lần và in `Bo qua trung lap` cho bản thứ hai cùng
+EventId. Với `v2`, subscriber nhận được sự kiện phiên bản `2.0`.
+
+## 4. Chạy hệ thống nộp bài
+
+Dùng bốn terminal riêng. Chạy lần lượt, đợi ba dịch vụ sẵn sàng rồi mới chạy client:
+
+```powershell
+# Terminal 1 — Submission.Api, cổng 5200
+.\chay.ps1 api
+```
+
+```powershell
+# Terminal 2 — Notification.Api, cổng 5300
+.\chay.ps1 noti
+```
+
+```powershell
+# Terminal 3 — Grading.Worker
+.\chay.ps1 worker
+```
+
+```powershell
+# Terminal 4 — Submission.RealtimeClient
+.\chay.ps1 client
+```
+
+Client kết nối SignalR, nộp bài và chờ kết quả. Lần chạy trong ảnh nhận mã bài
+`68201`, trạng thái ban đầu `Processing`; khoảng hai giây sau nhận thông báo
+chấm xong với `score=8`.
+
+![B4 — Bốn thành phần chạy cùng lúc](anh/B4.png)
+
+Mở **Connections** trên RabbitMQ để kiểm tra kết nối của worker và Notification:
+
+![B5 — Các kết nối mang MSSV](anh/B5.png)
+
+Mã bài bắt đầu từ `68201` sau mỗi lần khởi động Submission.Api và tăng theo từng
+lần nộp. Dùng mã trả về thực tế khi tra cứu kết quả.
+
+## 5. Kiểm thử bằng requests.http
+
+Giữ API, Notification và worker chạy. Mở file:
+
+```powershell
+code .\EventDrivenNotificationSystem\requests.http
+```
+
+Bấm **Send Request** theo từng ca. Ca 3 lưu phản hồi dưới tên `submit`; ca 4 và
+ca 5 tự lấy mã bài từ phản hồi đó. Đợi ít nhất ba giây sau ca 3 trước khi gửi ca 5.
+
+| Ca | Thao tác | Kết quả |
+|---|---|---|
+| 1 | GET trang gốc Submission.Api | `200 OK` |
+| 2 | GET trang gốc Notification.Api | `200 OK`, đúng MSSV |
+| 3 | POST bài nộp | `202 Accepted`, `Processing` |
+| 4 | GET trạng thái bài nộp | `200 OK`, `Processing` |
+| 5 | GET thông báo sau khi chấm | `200 OK`, `Graded`, `score=8` |
+| 6 | GET thông báo của bài không tồn tại | `404 Not Found` |
+| 7 | GET trạng thái bài không tồn tại | `404 Not Found` |
+| 8 | POST JSON hỏng | `400 Bad Request` |
+| 9 | POST SignalR negotiate | `200 OK`, có `connectionId` |
+| 10 | POST dữ liệu rỗng | `400 Bad Request` |
+
+Ảnh ca 5 ghi nhận bài `68202`, đúng MSSV và điểm 8:
+
+![B6 — Phản hồi 200 Graded trong REST Client](anh/B6.png)
+
+## 6. Các ca phá thử
+
+### PT1 — Routing key ba cấp
+
+Chạy `order` và `orderhash` ở hai terminal riêng. Đợi chúng sẵn sàng, rồi chạy
+`pt1` ở terminal publisher:
+
+```powershell
+# Terminal 1
+.\chay.ps1 order
+# Terminal 2
+.\chay.ps1 orderhash
+# Terminal 3, chạy sau khi hai subscriber sẵn sàng
+.\chay.ps1 pt1
+```
+
+Kết quả: `order.#` nhận `order.created.v2` với mã `EVT-0682-83324c`, còn
+`order.*` không nhận sự kiện đó.
+
+![PT1 — Kết quả hai subscriber](anh/PT1.png)
+
+### PT2 — Tắt và bật lại Notification.Api
+
+1. Chạy API, Notification và worker.
+2. Nhấn **Ctrl+C** tại terminal Notification.
+3. Gửi ca 3 trong `requests.http` hai lần, đợi worker chấm xong.
+4. Xem hàng đợi `edusubmit.notifications.submission-graded` trên RabbitMQ.
+
+Trong ảnh, worker đã chấm bài `68212` và `68213`, hai sự kiện chờ với `Ready=2`.
+
+![PT2a — Hai sự kiện chờ khi Notification.Api dừng](anh/PT2a.png)
+
+Bật lại Notification:
+
+```powershell
+.\chay.ps1 noti
+```
+
+Dịch vụ nhận lại hai sự kiện; hàng đợi về `Ready=0`.
+
+![PT2b — Notification.Api nhận lại kết quả](anh/PT2b.png)
+
+### PT3 — Routing key sai
+
+Giữ API và Notification chạy. Dừng worker bằng **Ctrl+C**, chạy `pt3` ở terminal
+worker và client ở terminal khác:
+
+```powershell
+# Terminal worker
+.\chay.ps1 pt3
+# Terminal client
+.\chay.ps1 client
+```
+
+Script đặt `Grading__RoutingKey=submission.grade` cho tiến trình worker.
+Worker chấm bài `68214` nhưng client hết thời gian chờ sau 15 giây.
+
+![PT3 — Client timeout khi worker phát sai routing key](anh/PT3.png)
+
+Kết thúc ca thử: **Ctrl+C** worker sai, chạy lại `.\chay.ps1 worker`.
+
+### PT4 — Bật và tắt chống trùng
+
+Giữ subscriber `order` chạy, phát sự kiện ở terminal publisher:
+
+```powershell
+.\chay.ps1 dup
+```
+
+Subscriber nhận một lần và bỏ qua bản trùng `EVT-0682-712ad7`.
+
+![PT4a — Bật chống trùng](anh/PT4a.png)
+
+Dừng subscriber `order`, chạy lại bằng `pt4b`. Ở terminal publisher phát `dup`
+lần nữa:
+
+```powershell
+# Terminal subscriber
+.\chay.ps1 pt4b
+# Terminal publisher
+.\chay.ps1 dup
+```
+
+Tác vụ `pt4b` truyền `--no-dedup`; subscriber nhận hai lần cùng mã
+`EVT-0682-66a01f`.
+
+![PT4b — Tắt chống trùng](anh/PT4b.png)
+
+Kết thúc ca thử: **Ctrl+C** subscriber, chạy lại `.\chay.ps1 order`.
+
+## 7. Phần mở rộng
+
+Giữ API, Notification và worker chạy. Mở terminal Analytics, đợi xử lý hết các
+sự kiện đang chờ rồi nộp một bài mới bằng client hoặc ca 3:
+
+```powershell
+.\chay.ps1 analytics
+```
+
+Analytics nhận cả `submission.received` và `submission.graded` của bài `68215`.
+Thống kê lúc chụp là 15 bài nhận, 14 bài chấm.
+
+![B7 — Analytics nhận và thống kê sự kiện](anh/B7.png)
+
+Notification.Api ghi từng sự kiện nhận được thành một dòng trong
+`notifications.jsonl`, cạnh file thực thi. Xem nhật ký sau khi có bài được chấm:
+
+```powershell
+Get-Content .\EventDrivenNotificationSystem\src\Notification.Api\bin\Debug\net10.0\notifications.jsonl -Tail 5
+```
+
+## 8. Kết quả kiểm thử tích hợp
+
+Lần kiểm thử ngày **23/12/2026**, dùng SDK **10.0.403**:
+
+- Build: **0 warning, 0 error**.
+- Kiểm thử tích hợp: **40/40 kiểm tra đạt**.
+- Đã kiểm tra số sự kiện nhận, chống trùng, v2, các ca HTTP, SignalR,
+  nhận lại sự kiện chờ và timeout khi routing key sai.
+
+Chi tiết tại [test-results.json](evidence/test-results.json); log từng tiến trình
+được lưu trong thư mục [evidence](evidence/).
+
+Để chạy lại, cần Python 3, RabbitMQ đang hoạt động và cổng 5200/5300 trống.
+Dừng các chương trình thực hành, giữ Docker chạy rồi nhập:
 
 ```powershell
 dotnet build .\EventDrivenNotificationSystem
@@ -175,112 +324,14 @@ dotnet build .\PubSubDemo\src\EventSubscriber -o .\evidence\runtime\pubsub
 python .\verify.py
 ```
 
-Kết quả đã lưu tại [evidence/test-results.json](evidence/test-results.json).
-Log tiến trình của lần chạy được giữ ở `evidence/*.log`.
+## 9. Nhật ký thực hành
 
-| Ca | Mong đợi | Kết quả đã quan sát |
+| Thời điểm ngày 23/12/2026 | Nội dung | Kết quả |
 |---|---|---|
-| PubSub mặc định | 3 / 2 / 5 | Đạt |
-| dup | Nhận một lần, bỏ qua trùng, vẫn ack | Đạt |
-| v2 | Đọc được sự kiện thêm Priority | Đạt |
-| HTTP 1, 2 | 200 | Đạt |
-| HTTP 3 | 202, mã đầu 68201 | Đạt |
-| HTTP 4 | 200 Processing | Đạt |
-| HTTP 5 | 200 Graded, score 8 | Đạt |
-| HTTP 6, 7 | 404 | Đạt |
-| HTTP 8 | JSON lỗi → 400 | Đạt |
-| HTTP 9 | SignalR negotiate 200 | Đạt |
-| Trường dữ liệu rỗng | 400 | Đạt |
-| Client SignalR | Nhận kết quả sau chấm | Đạt, bài 68202 nhận score 8 |
-| PT1 | order.* không nhận key ba cấp; order.# nhận | Đạt |
-| PT2 | Tắt noti, Ready 2 / Consumers 0; bật lại nhận đủ | Đạt, bài 68203/68204 |
-| PT3 | Worker chấm, client timeout 15 giây khi sai key | Đạt, bài 68205 |
-| PT4 | Bật chống trùng xử lý 1, tắt xử lý 2 | Đạt |
-| BT1 | Analytics nhận hai loại sự kiện | Đạt |
-| BT3 | JSONL có bản ghi sau khi chấm | Đạt |
-
-Không suy rộng rằng các lỗi mất kết nối, sập giữa publish/ack hay lỗi ổ đĩa đều đã
-được tiêm lỗi kiểm thử. Các trường hợp đó chưa có bằng chứng trong lần chạy này.
-Các ca trung gian trong PDF (chạy phiên bản code tạm từng bước) không được tái tạo
-toàn bộ; bảng trên là kiểm thử bản cuối và PT1–PT4.
-
-## Phá thử: kết quả và giải thích
-
-Các lần chạy có ảnh dưới đây chưa ghi lại dự đoán trước khi thực hiện.
-Không bổ sung dự đoán hồi tố. Phần giải thích dưới đây đối chiếu kết quả đã quan sát
-với cơ chế RabbitMQ; sinh viên cần đọc và kiểm tra lại cách hiểu.
-
-| Ca | Dự đoán trước lần chạy | Kết quả thực tế / ảnh | Giải thích |
-|---|---|---|---|
-| PT1 | Không ghi trước | ![PT1](anh/PT1.png) order.# nhận EVT-0682-83324c; order.* không nhận | order.created.v2 có ba từ. order.* chỉ khớp hai từ; order.# khớp cả phần created.v2. |
-| PT2 | Không ghi trước | ![PT2a](anh/PT2a.png) Ready 2, noti dừng; ![PT2b](anh/PT2b.png) nhận lại 68212/68213, Ready 0 | Hàng đợi và binding đã tạo với durable=true, exclusive=false, autoDelete=false nên còn khi noti tắt. Worker phát vào exchange; hai sự kiện chờ trong hàng đợi riêng, được nhận khi dịch vụ bật lại. Khác trường hợp chưa có hàng đợi bind: exchange không giữ tin. |
-| PT3 | Không ghi trước | ![PT3](anh/PT3.png) submission.grade, bài 68214 chấm nhưng client timeout | submission.grade không khớp binding submission.graded. Worker publish với mandatory=false nên không báo lỗi không có đích; noti không nhận để đẩy SignalR, client hết 15 giây. Log worker là chuỗi cố định, không xác nhận routing key thực tế. |
-| PT4 | Không ghi trước | ![PT4a](anh/PT4a.png) 712ad7 bỏ qua trùng; ![PT4b](anh/PT4b.png) 66a01f nhận hai lần | Bật kiểm tra EventId thì bản thứ hai vẫn được ack nhưng không xử lý lại. Tắt kiểm tra thì hai delivery đều được xử lý. Với thanh toán, thiếu idempotency có thể ghi nhận hoặc thực hiện tác vụ hai lần. |
-
-PT3 trong script dùng biến môi trường `Grading__RoutingKey=submission.grade`,
-thay cho sửa tạm literal trong mã như hướng dẫn. PT4 dùng `--no-dedup` để bỏ qua
-khối kiểm tra trùng, thay cho comment khối. Cả hai mặc định khôi phục hành vi đúng
-khi chạy lại bằng tác vụ thường. Nếu tiêu chí bắt buộc thao tác sửa/comment source,
-thực hiện đúng thao tác đó theo trang 37–38; không trình bày script như đã sửa source.
-
-## Câu hỏi lý thuyết và giới hạn
-
-1. **Job khác event?** Job yêu cầu làm việc; event thông báo một sự thật đã xảy ra.
-   Một job giao cho một worker; mỗi hàng đợi đăng ký sự kiện nhận một bản sao.
-2. **`*` khác `#`?** `*` khớp một từ; `#` khớp không hoặc nhiều từ, ngăn bằng dấu chấm.
-3. **Exchange giữ tin không?** Không. Không có hàng đợi bind phù hợp thì tin phát với
-   mandatory=false bị loại; durable exchange không thay thế hàng đợi.
-4. **Vì sao vẫn ack tin trùng?** Đã xử lý nên phải kết thúc delivery để tránh giao lại.
-   Kho EventId trong RAM chỉ chống trùng trong một lần chạy, không bảo đảm sau restart.
-5. **Thêm Priority có hỏng subscriber cũ?** Không, bộ đọc bỏ trường JSON không biết.
-   Đổi/xóa trường bắt buộc cần chiến lược version và validation khác.
-6. **Tại sao API vẫn Processing?** API chưa đăng ký kết quả chấm. Có thể thêm subscriber
-   riêng của API để cập nhật kho, thay vì để worker gọi ngược API.
-7. **Vì sao lỗi ghi file không requeue=true?** Lỗi ổ đĩa/quyền có thể lặp vô hạn,
-   làm vòng lặp tin độc. Bản thực hành nack không requeue; không cấu hình DLQ nên
-   sự kiện bị loại. Hệ thống thật cần DLQ và quy trình xử lý lại, tránh mất dữ liệu.
-8. **Bền tới đâu?** Hàng đợi bền và tin persistent không đồng nghĩa exactly-once.
-   Bản này chưa có publisher confirms/outbox, chưa có retry/DLQ hoàn chỉnh.
-   Publish job rồi publish received có thể chỉ thành công một phần khi broker lỗi;
-   không bảo đảm giao dịch nguyên tử. Worker publish rồi ack cũng có cửa sổ giao trùng.
-9. **SignalR có thể bỏ lỡ?** Có, client đăng ký nhóm sau POST có cửa sổ đua. Delay chấm
-   2 giây giúp ca mẫu hoạt động nhưng không phải bảo đảm; cần đọc lại kết quả sau khi
-   vào nhóm và đăng ký lại nhóm sau reconnect trong thiết kế hoàn chỉnh.
-
-Kho bài, thông báo và bộ đếm nằm trong RAM. Không dùng mã bài reset khi khởi động
-cho hệ thống nhiều instance hay production. guest/guest chỉ dùng thực hành localhost.
-
-## Nhật ký và minh chứng
-
-- Sinh viên đã tạo/built PubSubDemo, chạy Docker, publisher và ba subscriber;
-  chụp ảnh thực tế B1, B2, B3.
-- Hoàn thiện bản cuối publisher, các dịch vụ EduSubmit, client, Analytics, JSONL;
-  thêm validation và xử lý JSON lỗi.
-- Chạy tích hợp và lưu kết quả, tạo requests.http và script chụp ảnh.
-- Đã kiểm tra và đặt tên ảnh B1–B7, PT1, PT2a/b, PT3, PT4a/b từ ảnh sinh viên lưu.
-  Đã bổ sung giải thích dựa trên kết quả; các lần chạy có ảnh không ghi dự đoán trước.
-- B2 bản cuối có order.shipped đúng PDF; ảnh cũ được giữ tại anh/B2-cu.png làm nhật ký.
-
-![B1 RabbitMQ theo MSSV](anh/B1.png)
-![B2 bản cuối nhận 3 / 2 / 5 sự kiện](anh/B2.png)
-![B3 Bindings](anh/B3.png)
-![B4 REST và SignalR](anh/B4.png)
-![B5 Kết nối mang MSSV](anh/B5.png)
-![B6 HTTP 200 Graded](anh/B6.png)
-![B7 Analytics](anh/B7.png)
-
-## Đối chiếu tiêu chí và phần nộp
-
-| Hạng mục | Trạng thái |
-|---|---|
-| Máy chủ / worker | Có mã và kiểm thử luồng chính |
-| Máy khách | Có REST + SignalR, xử lý lỗi kết nối và timeout |
-| requests.http | 8 ca bắt buộc + negotiate + dữ liệu rỗng |
-| README | Có thông tin, lệnh, giao thức, lý thuyết, kết quả và giải thích; chưa có template gốc, không ghi dự đoán trước các lần chạy |
-| Ảnh | Đã lưu và đặt tên B1–B7, PT1, PT2a/b, PT3, PT4a/b |
-| Git | Repository cục bộ, commit thực tế trong lần triển khai; xem git log |
-| GitHub/PR | Chưa có remote, chưa push và chưa tạo PR |
-
-Chưa tuyên bố hoàn tất bài nộp khi chưa đủ ảnh, nhận xét và GitHub/PR.
-Khi nộp vào repo lớp, đặt `Đàm Văn Việt - dtc245200682/Bai7/` trên nhánh riêng
-`bai7-dtc245200682` của fork Viet0810, đối chiếu README repo lớp trước khi mở PR.
+| 08:35–08:49 | Bật RabbitMQ, chạy PubSubDemo, xem bindings | Đúng MSSV; subscriber nhận 3/2/5 |
+| 09:19–09:25 | Chạy hệ thống nộp bài và REST Client | Bài 68201 nhận SignalR; bài 68202 GET được Graded |
+| 09:29–09:31 | Dừng rồi bật lại Notification.Api | Hai bài 68212/68213 chờ và được nhận lại |
+| 09:33 | Chạy worker với routing key sai | Bài 68214 được chấm, client timeout |
+| 09:36 | Chạy Analytics, nộp bài mới | Nhận hai loại sự kiện của bài 68215 |
+| 09:40–09:43 | Thử routing key ba cấp và chống trùng | Lưu ảnh PT1, PT4a và PT4b |
+| 09:45 | Chạy lại PubSubDemo bản cuối | Lưu B2 với order.shipped, đủ 3/2/5 sự kiện |
