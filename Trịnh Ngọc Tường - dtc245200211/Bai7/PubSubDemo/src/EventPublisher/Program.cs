@@ -1,3 +1,5 @@
+using System.Text;
+using System.Text.Json;
 using EventContracts;
 using RabbitMQ.Client;
 
@@ -21,6 +23,59 @@ await channel.ExchangeDeclareAsync(
     autoDelete: false,
     arguments: null);
 
-Console.WriteLine(
-    $"{StudentInfo.Tag} Da khai bao exchange {EventNames.Exchange} (topic). Nhan Enter de thoat...");
-Console.ReadLine();
+string NextId() =>
+    $"EVT-{StudentInfo.Last4}-{Guid.NewGuid().ToString("N")[..6]}";
+
+foreach (var key in RoutingKeys.All)
+{
+    await PublishAsync(key, NextId(), $"Su kien {key}", "1.0");
+}
+
+Console.WriteLine($"{StudentInfo.Tag} Xong. Publisher khong biet ai da nhan - do la viec cua exchange.");
+
+async Task PublishAsync(
+    string routingKey,
+    string eventId,
+    string message,
+    string version)
+{
+    var evt = new DemoEvent(
+        eventId,
+        routingKey,
+        message,
+        version,
+        DateTimeOffset.UtcNow);
+
+    await SendAsync(
+        routingKey,
+        evt.EventId,
+        evt.EventType,
+        JsonSerializer.Serialize(evt));
+}
+
+async Task SendAsync(
+    string routingKey,
+    string eventId,
+    string eventType,
+    string json)
+{
+    var body = Encoding.UTF8.GetBytes(json);
+
+    var properties = new BasicProperties
+    {
+        ContentType = "application/json",
+        MessageId = eventId,
+        Type = eventType,
+        Persistent = true
+    };
+
+    await channel.BasicPublishAsync(
+        exchange: EventNames.Exchange,
+        routingKey: routingKey,
+        mandatory: false,
+        basicProperties: properties,
+        body: body);
+
+    Console.WriteLine(
+        $"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Da phat {eventId} key={routingKey} ({body.Length} byte)");
+}
