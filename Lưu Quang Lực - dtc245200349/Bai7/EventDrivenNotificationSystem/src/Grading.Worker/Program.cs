@@ -74,7 +74,7 @@ Console.WriteLine($"{StudentInfo.Tag} Nhan Ctrl+C de dung worker.");
 await Task.Delay(Timeout.InfiniteTimeSpan);
 
 static async Task PublishGradedEventAsync(IChannel channel, SubmissionGradedEvent
-gradedEvent)
+gradedEvent, string routingKey)
 {
     var body = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(gradedEvent));
     var properties = new BasicProperties
