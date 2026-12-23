@@ -1,4 +1,4 @@
-﻿// ===== Bài 7 – PI 7.2: EventSubscriber = BÊN ĐĂNG KÝ (Mã nguồn 7.3 + 7.5 + 7.6) =====
+// ===== Bài 7 – PI 7.2: EventSubscriber = BÊN ĐĂNG KÝ (Mã nguồn 7.3 + 7.5 + 7.6) =====
 // Mỗi subscriber tự tạo HÀNG ĐỢI RIÊNG rồi bind vào exchange theo mẫu (pattern)
 // -> mỗi subscriber nhận BẢN SAO sự kiện, không tranh nhau như Bài 6.
 // Cách chạy (mỗi lệnh một cửa sổ):
