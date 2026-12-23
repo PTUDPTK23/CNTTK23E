@@ -121,5 +121,36 @@ public sealed class RabbitMqPublisher(IConfiguration configuration)
             basicProperties: properties,
             body: body,
             cancellationToken: cancellationToken);
+
+        // BT1: Phát thêm sự kiện submission.received lên exchange sự kiện (API vẫn không biết ai nhận)
+        await channel.ExchangeDeclareAsync(
+            exchange: MessagingNames.SubmissionEventsExchange,
+            type: ExchangeType.Topic,
+            durable: true,
+            autoDelete: false,
+            arguments: null,
+            cancellationToken: cancellationToken);
+
+        var receivedEvent = new SubmissionReceivedEvent(
+            job.SubmissionId,
+            job.AssignmentId,
+            job.StudentId,
+            job.SubmittedAt);
+        var eventBody = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(receivedEvent));
+        var eventProps = new BasicProperties
+        {
+            ContentType = "application/json",
+            MessageId = job.SubmissionId.ToString(CultureInfo.InvariantCulture),
+            Type = nameof(SubmissionReceivedEvent),
+            Persistent = true
+        };
+
+        await channel.BasicPublishAsync(
+            exchange: MessagingNames.SubmissionEventsExchange,
+            routingKey: MessagingNames.SubmissionReceivedRoutingKey,
+            mandatory: false,
+            basicProperties: eventProps,
+            body: eventBody,
+            cancellationToken: cancellationToken);
     }
 }
