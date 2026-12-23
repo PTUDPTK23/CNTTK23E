@@ -23,6 +23,8 @@ flowchart LR
 
 Work queue có nhiều worker cùng chia công việc từ một queue. Pub/sub chép cùng sự kiện tới từng queue đã bind với exchange. Publisher không cần biết subscriber nào tồn tại. Routing key là chủ đề khi phát; binding là mẫu đăng ký của queue. `*` khớp đúng một từ, `#` khớp không hoặc nhiều từ. ACK xác nhận xử lý thành công; NACK từ chối tin. Durable giữ định nghĩa queue hoặc exchange sau broker restart; exclusive dành riêng cho kết nối; autoDelete xóa queue khi không còn consumer/kết nối. EventId cho phép bỏ qua sự kiện giao lại; kho EventId trong RAM mất khi tiến trình tắt. Trường mới trong JSON như Priority được subscriber cũ bỏ qua, nên v2 vẫn đọc được.
 
+Publisher phát tin vào exchange; exchange dùng routing key và binding để chuyển bản sao đến từng queue phù hợp; subscriber đọc từ queue của mình. Trong EduSubmit, yêu cầu REST tạo job trong work queue, worker chấm và phát sự kiện lên topic exchange, Notification.Api nhận sự kiện rồi gửi SignalR cho đúng nhóm bài nộp. Queue bền giữ tin khi dịch vụ tạm dừng nếu queue đã được tạo và bind; exchange không tự lưu tin chưa có queue nhận.
+
 ## Dự đoán phá thử (ghi trước khi chạy)
 
 | Ca | Thao tác | Dự đoán |
@@ -37,13 +39,13 @@ Work queue có nhiều worker cùng chia công việc từ một queue. Pub/sub 
 | Ca | Kết quả thực tế | Giải thích | Ảnh |
 |---|---|---|---|
 | PT1 | Phát `order.created.v2` với EventId `EVT-0016-2f35d3`: `order.#` nhận, `order.*` không nhận. | `*` chỉ khớp một từ sau `order`; `#` khớp nhiều từ. | [PT1](anh/PT1.png) |
-| PT2 | Tắt Notification.Api, nộp bài 1603 và 1604: Ready=2, Consumers=0. Bật lại, cả hai được nhận, Ready=0 và Consumers=1. | Queue durable đã bind trước nên giữ bản sao sự kiện khi dịch vụ tắt. | [PT2a](anh/PT2a.png), [PT2b](anh/PT2b.png) |
+| PT2 | Tắt Notification.Api, nộp bài 1601 và 1602: Ready=2, Consumers=0. Bật lại, cả hai được nhận, Ready=0 và Consumers=1. | Queue durable đã bind trước nên giữ bản sao sự kiện khi dịch vụ tắt. | [PT2a](anh/PT2a.png), [PT2b](anh/PT2b.png) |
 | PT3 | Tạm sửa thành `submission.grade`: worker chấm bài 1606, client timeout sau 15 giây. Ảnh thể hiện diff thực tế; mã đã khôi phục. | Routing key sai không khớp binding `submission.graded`; exchange không giữ tin không có queue nhận. | [PT3](anh/PT3.png) |
 | PT4 | Bật chống trùng: `EVT-0016-412958` được xử lý một lần, lần sau bỏ qua. Tạm vô hiệu `TryAdd`: `EVT-0016-b33707` được xử lý hai lần. Mã đã khôi phục và build lại. | Giao lại tin có thể gây tính tiền hai lần nếu nghiệp vụ thanh toán thiếu idempotency. | [PT4a](anh/PT4a.png), [PT4b](anh/PT4b.png) |
 
 Kho chống trùng trong RAM chỉ có hiệu lực trong một tiến trình; khi khởi động lại, các EventId cũ bị quên. Hệ thống thực tế cần lưu khóa nghiệp vụ bền trong cơ sở dữ liệu và xử lý cùng giao dịch với nghiệp vụ.
 
-## Kết quả từng bước
+## Kết quả PubSubDemo theo bước
 
 | Bước | Kết quả đã chạy |
 |---|---|
@@ -55,7 +57,12 @@ Kho chống trùng trong RAM chỉ có hiệu lực trong một tiến trình; k
 | P5 | `order.*` Ready=3 và `#` Ready=5, Consumers=0; đóng kết nối thì queue exclusive autoDelete biến mất. |
 | P6 | `order.*` nhận 3, `user.*` nhận 2, `#` nhận 5; cùng EventId xuất hiện ở các bản sao; Ready và Unacked về 0. |
 | P7 | Dup được ACK và bỏ qua lần hai; v2 có Priority được đọc; subscriber thứ hai cùng queue gặp RESOURCE_LOCKED. |
-| E1 | Solution ban đầu có 5 project, API ở 5200/5300, build sạch. |
+
+## Kết quả EduSubmit theo bước
+
+| Bước | Kết quả đã chạy |
+|---|---|
+| E1 | Solution ban đầu có 5 project, API ở 5200/5300, build thành công. |
 | E2 | Hợp đồng chung có MSSV và SubmissionIdBase=1600. |
 | E3 | POST đầu tiên trả 202, id=1601 và Processing; GET 200, mã không có 404, JSON hỏng 400; job Ready=1 khi chưa có worker. |
 | E4 | Worker chấm bài 1601 được 6 điểm sau 2 giây, ACK; API vẫn Processing. |
@@ -63,7 +70,19 @@ Kho chống trùng trong RAM chỉ có hiệu lực trong một tiến trình; k
 | E6 | Notification.Api trả 404 trước khi chấm, 200 Graded sau khi chấm; queue thông báo durable, binding đúng và ACK. |
 | E7 | SignalR negotiate trả 200; GET hub trực tiếp trả 400. |
 | E8 | Client nhận 202 rồi nhận điểm qua SignalR sau khoảng 2 giây; khi worker dừng, chờ đủ 15 giây rồi timeout. |
-| E9 | 8 ca REST và ca negotiate chạy thật với id=1606; mã HTTP lần lượt: 200, 200, 202, 200, 200, 404, 404, 400, 200. |
+| E9 | Tám ca REST và ca negotiate chạy thật với id=1606; mã HTTP lần lượt: 200, 200, 202, 200, 200, 404, 404, 400, 200. |
+
+| Ca REST Client | Thao tác | Kết quả thực tế |
+|---|---|---|
+| 1 | GET Submission.Api `/` | 200 |
+| 2 | GET Notification.Api `/` | 200, có MSSV |
+| 3 | POST `/api/submissions` | 202, Processing, trả SubmissionId thực tế |
+| 4 | GET bài vừa nộp từ Submission.Api | 200, Processing |
+| 5 | GET thông báo từ Notification.Api | 200, Graded và score |
+| 6 | GET thông báo mã không tồn tại | 404 |
+| 7 | GET bài nộp mã không tồn tại | 404 |
+| 8 | POST JSON hỏng | 400 |
+| 9 bổ sung | POST SignalR negotiate | 200 |
 
 `requests.http` dùng biến phản hồi của request có tên `submit` để lấy SubmissionId thực tế. Nếu chạy riêng ca 4 hoặc 5 trước ca 3, cần chạy ca 3 trước để biến này có giá trị. Các ca trong bảng đã được chạy bằng HTTP trên localhost. Ảnh REST Client ca 5 cho bài 1605 có HTTP 200, `Graded` và score=6.
 
@@ -75,11 +94,11 @@ BT3 ghi JSON của sự kiện đã nhận vào `src/Notification.Api/notificati
 
 Để Submission.Api cũng trả trạng thái Graded mà worker không gọi trực tiếp API, có thể thêm một subscriber riêng của Submission.Api vào `submission.graded`, dùng queue riêng và cập nhật kho trạng thái khi nhận sự kiện. Bài chính giữ trạng thái Processing theo yêu cầu kiểm thử E6/E9. Với hệ thống thật, trạng thái và khóa chống trùng nên lưu bền trong cơ sở dữ liệu.
 
-Sau khi khôi phục mã PT3 và PT4b, cả hai solution build thành công với NuGetAudit mặc định. Có cảnh báo `NU1900` vì môi trường không truy cập được chỉ mục `https://api.nuget.org/v3/index.json` để lấy dữ liệu lỗ hổng; đây không phải kết quả kiểm toán gói thành công. `dotnet test` trả mã 0 nhưng hai solution không có project test. Kiểm tra chạy thật sau khi khôi phục: hai API trả HTTP 200, client nộp bài 1601 và nhận SignalR `score=8`.
+Sau khi khôi phục mã PT3 và PT4b, cả hai solution build thành công với NuGetAudit mặc định. Có cảnh báo `NU1900` vì môi trường không truy cập được chỉ mục `https://api.nuget.org/v3/index.json` để lấy dữ liệu lỗ hổng; đây không phải kết quả kiểm toán gói thành công. Build với `-p:NuGetAudit=false` cho 0 warning và 0 error ở cả hai solution, nhưng không thay thế được việc kiểm toán gói. `dotnet test` trả mã 0 nhưng hai solution không có project test. Kiểm tra chạy thật sau khi khôi phục: hai API trả HTTP 200, client nộp bài 1601 và nhận SignalR `score=8`. Đợt rà soát cuối chạy lại PubSubDemo 3/2/5, dup (một lần xử lý, một lần bỏ qua), v2 (được nhận); REST 9 ca đạt 200/200/202/200/200/404/404/400/200 với bài 1603. BT1 nhận cả hai sự kiện của bài 1604. BT3 dùng đường dẫn log là một thư mục cho bài 1605, ghi file lỗi, thông báo trả 404 và queue không giữ tin.
 
 ## Ảnh minh chứng
 
-Ảnh chụp trực tiếp từ desktop Windows khi các chương trình, VS Code và RabbitMQ Management đang chạy. Mỗi ảnh ghi lại đường dẫn thư mục sinh viên, MSSV và HEAD tại thời điểm chụp (`507be20e`); commit chứa ảnh được tạo sau đó.
+Ảnh chụp trực tiếp từ desktop Windows khi các chương trình, VS Code và RabbitMQ Management đang chạy. Mỗi ảnh ghi lại đường dẫn thư mục sinh viên, MSSV và HEAD thật tại thời điểm chụp: `507be20e` ở loạt ảnh ban đầu, `04a27946` ở hai ảnh PT2 chụp lại khi rà soát. Commit chứa ảnh được tạo sau thời điểm chụp.
 
 ### Docker và PubSubDemo
 
