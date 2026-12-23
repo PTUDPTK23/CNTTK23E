@@ -1,5 +1,4 @@
-// ===== Mã nguồn 7.1: Event contract = tên exchange + routing key + cấu trúc dữ liệu sự 
-kiện ===== 
+// ===== Mã nguồn 7.1: Event contract = tên exchange + routing key + cấu trúc dữ liệu sự kiện ===== 
 namespace EventContracts; 
  
 public static class EventNames 
