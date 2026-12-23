@@ -1,12 +1,12 @@
-﻿using EventContracts;
+﻿using System.Text;
+using System.Text.Json;
+using EventContracts;
 using RabbitMQ.Client;
-
-var hostName = Environment.GetEnvironmentVariable("RabbitMQ__HostName")
-    ?? "localhost";
 
 var factory = new ConnectionFactory
 {
-    HostName = hostName,
+    HostName = Environment.GetEnvironmentVariable("RabbitMQ__HostName")
+        ?? "localhost",
     UserName = Environment.GetEnvironmentVariable("RabbitMQ__UserName")
         ?? "guest",
     Password = Environment.GetEnvironmentVariable("RabbitMQ__Password")
@@ -19,12 +19,57 @@ await using var channel = await connection.CreateChannelAsync();
 
 await channel.ExchangeDeclareAsync(
     exchange: EventNames.Exchange,
-type: ExchangeType.Topic,
+    type: ExchangeType.Topic,
     durable: true,
     autoDelete: false,
     arguments: null
 );
 
-Console.WriteLine($"{StudentInfo.Tag} Da khai bao exchange {EventNames.Exchange} (topic).");
-Console.WriteLine($"{StudentInfo.Tag} Nhan Enter de thoat...");
-Console.ReadLine();
+string NextId() =>
+    $"EVT-{StudentInfo.Last4}-{Guid.NewGuid().ToString("N")[..6]}";
+
+foreach (var key in RoutingKeys.All)
+{
+    await PublishAsync(key, NextId(), $"Su kien {key}", "1.0");
+}
+
+Console.WriteLine(
+    $"{StudentInfo.Tag} Xong. Publisher khong biet ai da nhan.");
+
+async Task PublishAsync(
+    string routingKey,
+    string eventId,
+    string message,
+    string version)
+{
+    var evt = new DemoEvent(
+        eventId,
+        routingKey,
+        message,
+        version,
+        DateTimeOffset.UtcNow
+    );
+
+    var json = JsonSerializer.Serialize(evt);
+    var body = Encoding.UTF8.GetBytes(json);
+
+    var properties = new BasicProperties
+    {
+        ContentType = "application/json",
+        MessageId = eventId,
+        Type = routingKey,
+        Persistent = true
+    };
+
+    await channel.BasicPublishAsync(
+        exchange: EventNames.Exchange,
+        routingKey: routingKey,
+        mandatory: false,
+        basicProperties: properties,
+        body: body
+    );
+
+    Console.WriteLine(
+        $"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] " +
+        $"Da phat {eventId} key={routingKey} ({body.Length} byte)");
+}
