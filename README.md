@@ -2,9 +2,6 @@
 
 - Sinh viên: **Đàm Văn Việt**, MSSV **dtc245200682**.
 - Email Git: `dtc245200682@ictu.edu.vn`; tài khoản GitHub: `Viet0810`.
-- Căn cứ: `Bai7_Hướng_dẫn_SV.pdf`, 46 trang, PI 7.2–7.3.
-- Chưa có `README-mau_Bai7.md` và bảng chấm riêng mà PDF nhắc tới.
-  Cần đối chiếu thêm hai tài liệu này khi được cung cấp.
 
 ## Điều kiện và cách chạy
 
