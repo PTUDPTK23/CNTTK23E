@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Text.Json;
 using EventContracts;
 using RabbitMQ.Client;
@@ -6,6 +6,8 @@ using RabbitMQ.Client;
 var hostName =
     Environment.GetEnvironmentVariable("RabbitMQ__HostName") ?? "localhost";
 
+var mode = args.Length > 0 ? args[0] : "all";
+var count = args.Length > 1 && int.TryParse(args[1], out var n) ? n : 1;
 
 var factory = new ConnectionFactory
 {
@@ -26,12 +28,49 @@ await channel.ExchangeDeclareAsync(
 string NextId() =>
     $"EVT-{StudentInfo.Last4}-{Guid.NewGuid().ToString("N")[..6]}";
 
-foreach (var key in RoutingKeys.All)
+switch (mode)
 {
-    await PublishAsync(key, NextId(), $"Su kien {key}", "1.0");
+    case "all":
+        foreach (var key in RoutingKeys.All)
+        {
+            await PublishAsync(key, NextId(), $"Su kien {key}", "1.0");
+        }
+        break;
+
+    case "dup":
+        var id = NextId();
+
+        await PublishAsync(
+            RoutingKeys.OrderPaid,
+            id,
+            "Thanh toan don hang (lan 1)",
+            "1.0");
+
+        await PublishAsync(
+            RoutingKeys.OrderPaid,
+            id,
+            "Thanh toan don hang (lan 2 - TRUNG)",
+            "1.0");
+        break;
+
+    case "v2":
+        await PublishV2Async(RoutingKeys.OrderCreated, NextId());
+        break;
+
+    default:
+        for (var i = 0; i < count; i++)
+        {
+            await PublishAsync(
+                mode,
+                NextId(),
+                $"Su kien {mode} #{i + 1}",
+                "1.0");
+        }
+        break;
 }
 
-Console.WriteLine($"{StudentInfo.Tag} Xong. Publisher khong biet ai da nhan - do la viec cua exchange.");
+Console.WriteLine(
+    $"{StudentInfo.Tag} Xong. Publisher khong biet ai da nhan - do la viec cua exchange.");
 
 async Task PublishAsync(
     string routingKey,
@@ -50,6 +89,25 @@ async Task PublishAsync(
         routingKey,
         evt.EventId,
         evt.EventType,
+        JsonSerializer.Serialize(evt));
+}
+
+async Task PublishV2Async(string routingKey, string eventId)
+{
+    var evt = new
+    {
+        EventId = eventId,
+        EventType = routingKey,
+        Message = "Don hang moi (phien ban 2.0, co Priority)",
+        Version = "2.0",
+        Timestamp = DateTimeOffset.UtcNow,
+        Priority = "High"
+    };
+
+    await SendAsync(
+        routingKey,
+        eventId,
+        routingKey,
         JsonSerializer.Serialize(evt));
 }
 

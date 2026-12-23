@@ -1,8 +1,9 @@
-using System.Text;
+﻿using System.Text;
 using System.Text.Json;
 using EventContracts;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
+using System.Collections.Concurrent;
 
 var hostName =
     Environment.GetEnvironmentVariable("RabbitMQ__HostName") ?? "localhost";
@@ -47,6 +48,7 @@ Console.WriteLine(
 
 Console.WriteLine($"{StudentInfo.Tag} Queue: {queueName}");
 
+var processedIds = new ConcurrentDictionary<string, byte>();
 var consumer = new AsyncEventingBasicConsumer(channel);
 
 consumer.ReceivedAsync += async (_, eventArgs) =>
@@ -60,6 +62,18 @@ consumer.ReceivedAsync += async (_, eventArgs) =>
             eventArgs.DeliveryTag,
             multiple: false,
             requeue: false);
+        return;
+    }
+
+    if (!processedIds.TryAdd(evt.EventId, 0))
+    {
+        Console.WriteLine(
+            $"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Bo qua trung lap: {evt.EventId}");
+
+        await channel.BasicAckAsync(
+            eventArgs.DeliveryTag,
+            multiple: false);
+
         return;
     }
 
