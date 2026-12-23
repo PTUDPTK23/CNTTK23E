@@ -18,10 +18,10 @@ Content-Type: application/json
 GET {{api}}/api/submissions/{{id}}
 
 ### 5. Graded notification
-GET {{noti}}/api/notifications/{{id}}
+GET {{noti}}/api/submissions/{{id}}/notifications
 
 ### 6. Missing notification
-GET {{noti}}/api/notifications/999999
+GET {{noti}}/api/submissions/999999/notifications
 
 ### 7. Missing submission
 GET {{api}}/api/submissions/999999
