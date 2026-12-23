@@ -1,0 +1,14 @@
+﻿using System.Text;
+using EventContracts;
+using RabbitMQ.Client;
+using RabbitMQ.Client.Events;
+var factory = new ConnectionFactory { HostName = Environment.GetEnvironmentVariable("RabbitMQ__HostName") ?? "localhost" };
+await using var connection = await factory.CreateConnectionAsync();
+await using var channel = await connection.CreateChannelAsync();
+await channel.ExchangeDeclareAsync(EventNames.Exchange, ExchangeType.Topic, durable: true, autoDelete: false);
+var queue = await channel.QueueDeclareAsync();
+await channel.QueueBindAsync(queue.QueueName, EventNames.Exchange, "order.*");
+var consumer = new AsyncEventingBasicConsumer(channel);
+consumer.ReceivedAsync += (_, ea) => { Console.WriteLine(Encoding.UTF8.GetString(ea.Body.Span)); return Task.CompletedTask; };
+await channel.BasicConsumeAsync(queue.QueueName, autoAck: true, consumer);
+await Task.Delay(Timeout.InfiniteTimeSpan);
