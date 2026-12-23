@@ -31,7 +31,15 @@ app.MapPost("/api/submissions", async (
         DateTimeOffset.UtcNow);
 
     await publisher.PublishAsync(job, cancellationToken);
-    app.Logger.LogInformation("{Tag} Nhan bai {SubmissionId}, da day job vao hang doi",
+
+    var receivedEvent = new SubmissionReceivedEvent(
+        submissionId,
+        request.AssignmentId,
+        request.StudentId,
+        job.SubmittedAt);
+    await publisher.PublishReceivedEventAsync(receivedEvent, cancellationToken);
+
+    app.Logger.LogInformation("{Tag} Nhan bai {SubmissionId}, da day job va phat event submission.received",
         StudentInfo.Tag, submissionId);
 
     return Results.Accepted(
@@ -109,6 +117,46 @@ public sealed class RabbitMqPublisher(IConfiguration configuration)
         await channel.BasicPublishAsync(
             exchange: string.Empty,
             routingKey: MessagingNames.GradingQueue,
+            mandatory: false,
+            basicProperties: properties,
+            body: body,
+            cancellationToken: cancellationToken);
+    }
+
+    // BT1: Phat su kien submission.received len topic exchange (API khong biet ai nhan)
+    public async Task PublishReceivedEventAsync(
+        SubmissionReceivedEvent receivedEvent,
+        CancellationToken cancellationToken)
+    {
+        var factory = new ConnectionFactory
+        {
+            HostName = _hostName,
+            ClientProvidedName = $"Submission.Api-{StudentInfo.Mssv}"
+        };
+
+        await using var connection = await factory.CreateConnectionAsync(cancellationToken);
+        await using var channel = await connection.CreateChannelAsync(cancellationToken: cancellationToken);
+
+        await channel.ExchangeDeclareAsync(
+            exchange: MessagingNames.SubmissionEventsExchange,
+            type: ExchangeType.Topic,
+            durable: true,
+            autoDelete: false,
+            arguments: null,
+            cancellationToken: cancellationToken);
+
+        var body = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(receivedEvent));
+        var properties = new BasicProperties
+        {
+            ContentType = "application/json",
+            MessageId = receivedEvent.SubmissionId.ToString(CultureInfo.InvariantCulture),
+            Type = nameof(SubmissionReceivedEvent),
+            Persistent = true
+        };
+
+        await channel.BasicPublishAsync(
+            exchange: MessagingNames.SubmissionEventsExchange,
+            routingKey: MessagingNames.SubmissionReceivedRoutingKey,
             mandatory: false,
             basicProperties: properties,
             body: body,
