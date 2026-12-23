@@ -88,6 +88,8 @@ public sealed class RabbitMqGradedEventSubscriber(
     ILogger<RabbitMqGradedEventSubscriber> logger) : BackgroundService
 {
     private readonly string _hostName = configuration["RabbitMq:HostName"] ?? "localhost";
+    private readonly SemaphoreSlim _logFileLock = new(1, 1);
+    private const string NotificationLogPath = "notifications.jsonl";
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -132,6 +134,28 @@ public sealed class RabbitMqGradedEventSubscriber(
 
             if (gradedEvent is null)
             {
+                await channel.BasicNackAsync(eventArgs.DeliveryTag, multiple: false, requeue: false,
+                    cancellationToken: stoppingToken);
+                return;
+            }
+
+            // BT3: ghi nhật ký thông báo dạng JSON Lines (notifications.jsonl); lỗi thì Nack không requeue
+            try
+            {
+                await _logFileLock.WaitAsync(stoppingToken);
+                try
+                {
+                    await File.AppendAllTextAsync(NotificationLogPath, json + Environment.NewLine, stoppingToken);
+                }
+                finally
+                {
+                    _logFileLock.Release();
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "{Tag} Loi ghi nhat ky {LogPath} cho submission {SubmissionId}",
+                    StudentInfo.Tag, NotificationLogPath, gradedEvent.SubmissionId);
                 await channel.BasicNackAsync(eventArgs.DeliveryTag, multiple: false, requeue: false,
                     cancellationToken: stoppingToken);
                 return;
