@@ -3,6 +3,36 @@
 - Sinh viên: **Đàm Văn Việt**, MSSV **dtc245200682**.
 - Email Git: `dtc245200682@ictu.edu.vn`; tài khoản GitHub: `Viet0810`.
 
+## Cấu trúc thư mục
+
+```text
+Đàm Văn Việt - dtc245200682/
+└── Bai7/
+    ├── PubSubDemo/                         # Phần 2: publisher và subscriber
+    │   ├── PubSubDemo.slnx
+    │   └── src/
+    │       ├── EventContracts/
+    │       ├── EventPublisher/
+    │       └── EventSubscriber/
+    ├── EventDrivenNotificationSystem/      # Phần 3: nộp bài và thông báo
+    │   ├── EventDrivenNotificationSystem.slnx
+    │   ├── requests.http
+    │   └── src/
+    │       ├── EduSubmit.Contracts/
+    │       ├── Submission.Api/
+    │       ├── Grading.Worker/
+    │       ├── Notification.Api/
+    │       ├── Submission.RealtimeClient/
+    │       └── Analytics.Worker/
+    ├── anh/                               # B1–B7, PT1, PT2a/b, PT3, PT4a/b
+    ├── evidence/                          # Kết quả và log kiểm thử
+    ├── chay.ps1                           # Chọn chương trình để chạy
+    ├── verify.py                          # Kiểm thử tích hợp
+    ├── LENH-CHUP-ANH.md
+    ├── NOI-DUNG-PR.md
+    └── README.md
+```
+
 ## Điều kiện và cách chạy
 
 Windows PowerShell, .NET SDK 10, Docker Desktop, RabbitMQ 3 management,
