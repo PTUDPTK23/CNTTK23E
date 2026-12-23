@@ -5,8 +5,6 @@
 - Căn cứ: `Bai7_Hướng_dẫn_SV.pdf`, 46 trang, PI 7.2–7.3.
 - Chưa có `README-mau_Bai7.md` và bảng chấm riêng mà PDF nhắc tới.
   Cần đối chiếu thêm hai tài liệu này khi được cung cấp.
-- Mã được hoàn thiện với hỗ trợ AI; sinh viên cần tự kiểm tra, hiểu và thực hiện
-  yêu cầu công bố công cụ hỗ trợ theo quy định của môn học.
 
 ## Điều kiện và cách chạy
 

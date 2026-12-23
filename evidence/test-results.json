@@ -1,0 +1,211 @@
+[
+  {
+    "case": "subscriber ready order.*",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "case": "subscriber ready user.*",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "case": "subscriber ready #",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "case": "subscriber ready order.#",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "case": "publisher exit ()",
+    "passed": true,
+    "detail": "[dtc245200682] [09:01:58] Da phat EVT-0682-631963  key=order.created (155 byte)\n[dtc245200682] [09:01:58] Da phat EVT-0682-c0fbda  key=order.paid (149 byte)\n[dtc245200682] [09:01:58] Da phat EVT-0682-fb43f0  key=order.shipped (155 byte)\n[dtc245200682] [09:01:58] Da phat EVT-0682-a55706  key=user.registered (159 byte)\n[dtc245200682] [09:01:58] Da phat EVT-0682-8d8ed4  key=user.updated (153 byte)\n[dtc245200682] Xong. Publisher khong biet ai da nhan - do la viec cua  exchange.\n"
+  },
+  {
+    "case": "routing count pub-order",
+    "passed": true,
+    "detail": 3
+  },
+  {
+    "case": "routing count pub-user",
+    "passed": true,
+    "detail": 2
+  },
+  {
+    "case": "routing count pub-hash",
+    "passed": true,
+    "detail": 5
+  },
+  {
+    "case": "routing count pub-orderhash",
+    "passed": true,
+    "detail": 3
+  },
+  {
+    "case": "publisher exit ('dup',)",
+    "passed": true,
+    "detail": "[dtc245200682] [09:02:01] Da phat EVT-0682-981c9c  key=order.paid (158 byte)\n[dtc245200682] [09:02:01] Da phat EVT-0682-981c9c  key=order.paid (166 byte)\n[dtc245200682] Xong. Publisher khong biet ai da nhan - do la viec cua  exchange.\n"
+  },
+  {
+    "case": "PT4a duplicate skipped",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "case": "publisher exit ('v2',)",
+    "passed": true,
+    "detail": "[dtc245200682] [09:02:04] Da phat EVT-0682-f1efc3  key=order.created (193 byte)\n[dtc245200682] Xong. Publisher khong biet ai da nhan - do la viec cua  exchange.\n"
+  },
+  {
+    "case": "v2 compatible",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "case": "publisher exit ('order.created.v2',)",
+    "passed": true,
+    "detail": "[dtc245200682] [09:02:05] Da phat EVT-0682-a32cc1  key=order.created.v2 (164 byte)\n[dtc245200682] Xong. Publisher khong biet ai da nhan - do la viec cua  exchange.\n"
+  },
+  {
+    "case": "PT1 star/hash",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "case": "no-dedup ready",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "case": "publisher exit ('dup',)",
+    "passed": true,
+    "detail": "[dtc245200682] [09:02:07] Da phat EVT-0682-e2c232  key=order.paid (158 byte)\n[dtc245200682] [09:02:07] Da phat EVT-0682-e2c232  key=order.paid (166 byte)\n[dtc245200682] Xong. Publisher khong biet ai da nhan - do la viec cua  exchange.\n"
+  },
+  {
+    "case": "PT4b duplicate processed twice",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "case": "analytics ready",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "case": "worker ready",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "case": "HTTP 1 API",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "case": "HTTP 2 notification",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "case": "HTTP 3 POST accepted",
+    "passed": true,
+    "detail": "{\"submissionId\":68201,\"status\":\"Processing\",\"statusUrl\":\"/api/submissions/68201\"}"
+  },
+  {
+    "case": "MSSV submission id",
+    "passed": true,
+    "detail": 68201
+  },
+  {
+    "case": "HTTP 4 Processing",
+    "passed": true,
+    "detail": "{\"submissionId\":68201,\"status\":\"Processing\"}"
+  },
+  {
+    "case": "HTTP 5 Graded",
+    "passed": true,
+    "detail": {
+      "submissionId": 68201,
+      "studentId": "dtc245200682",
+      "score": 8,
+      "status": "Graded",
+      "gradedAt": "2026-12-23T02:02:13.5319524+00:00"
+    }
+  },
+  {
+    "case": "HTTP 6 404",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "case": "HTTP 7 404",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "case": "HTTP 8 malformed JSON",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "case": "HTTP 9 negotiate",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "case": "empty fields 400",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "case": "SignalR end-to-end",
+    "passed": true,
+    "detail": "[dtc245200682] Da ket noi SignalR:  http://localhost:5300/hubs/submissions\n[dtc245200682] [09:02:14] Da nop submission  68202, status=Processing\n[dtc245200682] Dang theo doi submission:68202, cho  toi da 15 giay...\n[dtc245200682] [09:02:16] SignalR: submission  68202 da cham xong, score=8\n"
+  },
+  {
+    "case": "BT1 analytics both events",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "case": "BT3 JSONL",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "case": "HTTP 3 POST accepted",
+    "passed": true,
+    "detail": "{\"submissionId\":68203,\"status\":\"Processing\",\"statusUrl\":\"/api/submissions/68203\"}"
+  },
+  {
+    "case": "HTTP 3 POST accepted",
+    "passed": true,
+    "detail": "{\"submissionId\":68204,\"status\":\"Processing\",\"statusUrl\":\"/api/submissions/68204\"}"
+  },
+  {
+    "case": "PT2 durable queue Ready=2 Consumers=0",
+    "passed": true,
+    "detail": {
+      "messages_ready": 2,
+      "consumers": 0
+    }
+  },
+  {
+    "case": "PT2 replay",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "case": "wrong worker ready",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "case": "PT3 wrong key timeout",
+    "passed": true,
+    "detail": "[dtc245200682] Da ket noi SignalR:  http://localhost:5300/hubs/submissions\n[dtc245200682] [09:02:29] Da nop submission  68205, status=Processing\n[dtc245200682] Dang theo doi submission:68205, cho  toi da 15 giay...\n[dtc245200682] Qua thoi gian cho thong bao SubmissionGraded.\n"
+  }
+]
