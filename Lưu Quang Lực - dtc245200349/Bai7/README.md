@@ -98,3 +98,4 @@ Mở [requests.http](EventDrivenNotificationSystem/requests.http). Sau ca 3, l�
 
 **BT3.** Notification.Api ghi mỗi sự kiện vào một dòng trong notifications.jsonl tại thư mục chạy. Nếu không có quyền ghi hoặc ổ đĩa đầy, requeue=true có thể khiến cùng tin lỗi quay lại ngay và chiếm tài nguyên. Bản này NACK với requeue=false, chưa cấu hình dead-letter exchange nên tin lỗi có thể mất. Tệp nhật ký không được đưa lên Git.
 
+Đã kiểm tra tệp nhật ký sau PT2. Hai dòng ứng với bài 34902 và 34903 đều có trạng thái Graded và điểm 8. Ca mất quyền ghi chưa được thử.
