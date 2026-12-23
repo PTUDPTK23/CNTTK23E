@@ -1,0 +1,151 @@
+@baseUrl = http://localhost:5000
+
+### API health
+# Mong đợi: HTTP 200; JSON báo service Submission.Api healthy.
+GET {{baseUrl}}/
+
+### Gửi bài hợp lệ, priority mặc định là 1
+# Mong đợi: HTTP 202; JSON có submissionId, status=Processing và statusUrl.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 101,
+  "studentId": "student-001",
+  "answerText": "This is a valid answer with enough explanation for asynchronous grading."
+}
+
+### Tra cứu submission
+# Mong đợi: HTTP 200; status=Processing trong luồng một chiều của bài.
+GET {{baseUrl}}/api/submissions/1
+
+### Tra cứu submission không tồn tại
+# Mong đợi: HTTP 404; JSON có thông báo submission không được tìm thấy.
+GET {{baseUrl}}/api/submissions/9999
+
+### Thiếu answerText theo BT1
+# Mong đợi: HTTP 400 khi PT1_DEMO_MODE tắt; không tạo hoặc publish job.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":101,"studentId":"student-missing-answer"}
+
+### answerText chỉ có khoảng trắng
+# Mong đợi: HTTP 400; không tạo hoặc publish job.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":101,"studentId":"student-whitespace","answerText":"   "}
+
+### JSON sai định dạng
+# Mong đợi: HTTP 400; không tạo hoặc publish job.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### Priority 3 hợp lệ
+# Mong đợi: HTTP 202; worker ghi priority=3 nếu broker và worker đang chạy.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":101,"studentId":"student-003","answerText":"Priority three answer for the urgent grading demonstration.","priority":3}
+
+### Priority 9 không hợp lệ
+# Mong đợi: HTTP 400; không tạo hoặc publish job.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":101,"studentId":"student-009","answerText":"This answer must not be queued.","priority":9}
+
+### BT2 01/10
+# Mong đợi: HTTP 202; một job cho bt2-01 được xếp vào queue.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":202,"studentId":"bt2-01","answerText":"Answer for BT2 submission 01 with enough content for grading."}
+
+### BT2 02/10
+# Mong đợi: HTTP 202; một job cho bt2-02 được xếp vào queue.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":202,"studentId":"bt2-02","answerText":"Answer for BT2 submission 02 with enough content for grading."}
+
+### BT2 03/10
+# Mong đợi: HTTP 202; một job cho bt2-03 được xếp vào queue.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":202,"studentId":"bt2-03","answerText":"Answer for BT2 submission 03 with enough content for grading."}
+
+### BT2 04/10
+# Mong đợi: HTTP 202; một job cho bt2-04 được xếp vào queue.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":202,"studentId":"bt2-04","answerText":"Answer for BT2 submission 04 with enough content for grading."}
+
+### BT2 05/10
+# Mong đợi: HTTP 202; một job cho bt2-05 được xếp vào queue.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":202,"studentId":"bt2-05","answerText":"Answer for BT2 submission 05 with enough content for grading."}
+
+### BT2 06/10
+# Mong đợi: HTTP 202; một job cho bt2-06 được xếp vào queue.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":202,"studentId":"bt2-06","answerText":"Answer for BT2 submission 06 with enough content for grading."}
+
+### BT2 07/10
+# Mong đợi: HTTP 202; một job cho bt2-07 được xếp vào queue.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":202,"studentId":"bt2-07","answerText":"Answer for BT2 submission 07 with enough content for grading."}
+
+### BT2 08/10
+# Mong đợi: HTTP 202; một job cho bt2-08 được xếp vào queue.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":202,"studentId":"bt2-08","answerText":"Answer for BT2 submission 08 with enough content for grading."}
+
+### BT2 09/10
+# Mong đợi: HTTP 202; một job cho bt2-09 được xếp vào queue.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":202,"studentId":"bt2-09","answerText":"Answer for BT2 submission 09 with enough content for grading."}
+
+### BT2 10/10
+# Mong đợi: HTTP 202; một job cho bt2-10 được xếp vào queue.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":202,"studentId":"bt2-10","answerText":"Answer for BT2 submission 10 with enough content for grading."}
+
+### Kiểm tra khi broker không khả dụng (không chạy nếu broker đang có dữ liệu thật)
+# Mong đợi: HTTP 500 Problem; không trả 202. Chi tiết BrokerUnreachableException nằm trong log server.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":303,"studentId":"broker-unavailable-check","answerText":"Valid request used only when the broker is intentionally unavailable."}
+
+### PT1: thiếu answerText (chỉ bật rõ PT1_DEMO_MODE=true ở API và worker)
+# Mong đợi CHỈ KHI chế độ PT1 bật trong Development: HTTP 202; worker ghi PT1 TEST FAILURE và giữ job unacked.
+# Khi PT1_DEMO_MODE tắt: HTTP 400, không publish.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":6101,"studentId":"pt1-demo-local"}
+
+### PT1 vẫn validate Priority
+# Mong đợi cả khi PT1 bật: HTTP 400; Priority 9 không được bỏ qua.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":6101,"studentId":"pt1-invalid-priority","priority":9}
