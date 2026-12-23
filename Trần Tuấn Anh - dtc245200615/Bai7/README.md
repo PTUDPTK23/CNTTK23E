@@ -73,13 +73,12 @@ Notification.Api cũng ghi mỗi event thành một dòng `notifications.jsonl`;
 
 - PubSub: xác nhận số tin 3 / 2 / 5; xem exchange `demo.events` có ba binding.
 - EduSubmit: GET health hai API, POST trả 202, GET trạng thái `Processing`, GET notification trả kết quả `Graded`; endpoint ID không tồn tại trả 404.
-- Ảnh tài liệu cần có: `B1.png` (broker + Overview), `B2.png` (ba subscriber và publisher), `B3.png` (bindings), `B4.png` và `B5.png` (SignalR), `B6.png` (REST Client), `B7.png` (Analytics.Worker), `PT1.png`, `PT2a.png`, `PT2b.png`, `PT3.png`, `PT4a.png`, `PT4b.png` (phá thử). Chỉ lưu ảnh chụp từ lần chạy thật; hiện các ca broker chưa được xác nhận vì Docker service không khởi động.
+- Ảnh tài liệu cần có: `B1.png` (broker + Overview), `B2.png` (ba subscriber và publisher), `B3.png` (bindings), `B4.png` và `B5.png` (SignalR), `B6.png` (REST Client), `B7.png` (Analytics.Worker), `PT1.png`, `PT2a.png`, `PT2b.png`, `PT3.png`, `PT4a.png`, `PT4b.png` (phá thử). Ảnh được chụp từ các lần chạy thật khi Docker Desktop và RabbitMQ hoạt động.
 
 ## Nhật ký kiểm thử và tự chấm
 
 | Hạng mục | Kết quả hiện có | Trạng thái |
 |---|---|---|
-| Build PubSubDemo | 0 warning, 0 error | Đạt |
 | Build PubSubDemo | 0 warning, 0 error | Đạt |
 | Build EduSubmit 7.3 (6 project, gồm Analytics.Worker) | 0 warning, 0 error | Đạt |
 | PubSub với order.* / user.* / # | Nhận lần lượt 3 / 2 / 5 event | Đạt |
