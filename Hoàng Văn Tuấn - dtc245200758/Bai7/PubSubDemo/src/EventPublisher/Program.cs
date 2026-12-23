@@ -1,15 +1,19 @@
-using System.Text;
+﻿using System.Text;
 using System.Text.Json;
 using EventContracts;
 using RabbitMQ.Client;
 
 var hostName = Environment.GetEnvironmentVariable("RabbitMQ__HostName") ?? "localhost";
+var userName = Environment.GetEnvironmentVariable("RabbitMQ__UserName") ?? "guest";
+var password = Environment.GetEnvironmentVariable("RabbitMQ__Password") ?? "guest";
 var mode = args.Length > 0 ? args[0] : "all";
 var count = args.Length > 1 && int.TryParse(args[1], out var n) ? n : 1;
 
 var factory = new ConnectionFactory
 {
     HostName = hostName,
+    UserName = userName,
+    Password = password,
     ClientProvidedName = $"EventPublisher-{StudentInfo.Mssv}"
 };
 
@@ -92,3 +96,4 @@ async Task SendAsync(string routingKey, string eventId, string eventType, string
     Console.WriteLine(
         $"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Da phat {eventId} key={routingKey} ({body.Length} byte)");
 }
+

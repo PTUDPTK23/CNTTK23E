@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.Text;
 using System.Text.Json;
 using EventContracts;
@@ -6,11 +6,15 @@ using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
 var hostName = Environment.GetEnvironmentVariable("RabbitMQ__HostName") ?? "localhost";
+var userName = Environment.GetEnvironmentVariable("RabbitMQ__UserName") ?? "guest";
+var password = Environment.GetEnvironmentVariable("RabbitMQ__Password") ?? "guest";
 var bindingPattern = args.Length > 0 ? args[0] : "order.*";
 
 var factory = new ConnectionFactory
 {
     HostName = hostName,
+    UserName = userName,
+    Password = password,
     ClientProvidedName = $"EventSubscriber-{bindingPattern}-{StudentInfo.Mssv}"
 };
 
@@ -78,3 +82,4 @@ await channel.BasicConsumeAsync(
 
 Console.WriteLine($"{StudentInfo.Tag} Nhan Ctrl+C de dung.");
 await Task.Delay(Timeout.InfiniteTimeSpan);
+
