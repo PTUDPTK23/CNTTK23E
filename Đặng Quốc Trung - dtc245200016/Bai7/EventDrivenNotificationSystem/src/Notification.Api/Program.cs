@@ -53,10 +53,13 @@ public sealed class NotificationStore
 }
 
 public sealed class RabbitMqGradedEventSubscriber(IConfiguration configuration,
-    NotificationStore store, IHubContext<SubmissionHub> hubContext,
+    IHostEnvironment environment, NotificationStore store, IHubContext<SubmissionHub> hubContext,
     ILogger<RabbitMqGradedEventSubscriber> logger) : BackgroundService
 {
     private readonly string _hostName = configuration["RabbitMq:HostName"] ?? "localhost";
+    private readonly string _logPath = Path.IsPathRooted(configuration["NotificationLog:Path"] ?? "notifications.jsonl")
+        ? configuration["NotificationLog:Path"]!
+        : Path.Combine(environment.ContentRootPath, configuration["NotificationLog:Path"] ?? "notifications.jsonl");
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         var factory = new ConnectionFactory
@@ -78,10 +81,10 @@ public sealed class RabbitMqGradedEventSubscriber(IConfiguration configuration,
         consumer.ReceivedAsync += async (_, eventArgs) =>
         {
             SubmissionGradedEvent? gradedEvent;
+            var json = Encoding.UTF8.GetString(eventArgs.Body.Span);
             try
             {
-                gradedEvent = JsonSerializer.Deserialize<SubmissionGradedEvent>(
-                    Encoding.UTF8.GetString(eventArgs.Body.Span));
+                gradedEvent = JsonSerializer.Deserialize<SubmissionGradedEvent>(json);
             }
             catch (JsonException)
             {
@@ -91,6 +94,18 @@ public sealed class RabbitMqGradedEventSubscriber(IConfiguration configuration,
             }
             if (gradedEvent is null)
             {
+                await channel.BasicNackAsync(eventArgs.DeliveryTag, multiple: false,
+                    requeue: false, cancellationToken: stoppingToken);
+                return;
+            }
+            try
+            {
+                await File.AppendAllTextAsync(_logPath, json + Environment.NewLine, stoppingToken);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                logger.LogError(exception, "{Tag} Khong ghi duoc notifications.jsonl cho submission {SubmissionId}",
+                    StudentInfo.Tag, gradedEvent.SubmissionId);
                 await channel.BasicNackAsync(eventArgs.DeliveryTag, multiple: false,
                     requeue: false, cancellationToken: stoppingToken);
                 return;
