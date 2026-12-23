@@ -133,10 +133,10 @@ toàn bộ; bảng trên là kiểm thử bản cuối và PT1–PT4.
 
 | Ca | Dự đoán trước lần chạy cá nhân | Kết quả cá nhân / ảnh | Giải thích bằng lời của sinh viên |
 |---|---|---|---|
-| PT1 | Chưa điền | Chưa chụp | Chưa điền |
-| PT2 | Chưa điền | Chưa chụp PT2a/b | Chưa điền |
-| PT3 | Chưa điền | Chưa chụp | Chưa điền |
-| PT4 | Chưa điền | Chưa chụp PT4a/b | Chưa điền |
+| PT1 | Chưa điền | [PT1.png](anh/PT1.png): order.# nhận EVT-0682-83324c; order.* không nhận | Chưa điền |
+| PT2 | Chưa điền | [PT2a](anh/PT2a.png): Ready 2, noti dừng; [PT2b](anh/PT2b.png): nhận lại 68212/68213, Ready 0. Chưa hiện Consumers 0 trong ảnh PT2a | Chưa điền |
+| PT3 | Chưa điền | [PT3.png](anh/PT3.png): submission.grade, bài 68214 chấm nhưng client timeout; chưa có vùng code như bố cục PDF | Chưa điền |
+| PT4 | Chưa điền | [PT4a](anh/PT4a.png): 712ad7 bỏ qua trùng; [PT4b](anh/PT4b.png): 66a01f nhận hai lần | Chưa điền |
 
 PT3 trong script dùng biến môi trường `Grading__RoutingKey=submission.grade`,
 thay cho sửa tạm literal trong mã như hướng dẫn. PT4 dùng `--no-dedup` để bỏ qua
@@ -178,12 +178,13 @@ cho hệ thống nhiều instance hay production. guest/guest chỉ dùng thực
 - Hoàn thiện bản cuối publisher, các dịch vụ EduSubmit, client, Analytics, JSONL;
   thêm validation và xử lý JSON lỗi.
 - Chạy tích hợp và lưu kết quả, tạo requests.http và script chụp ảnh.
-- Cần sinh viên tự chụp B4–B7, PT1–PT4 và điền nhận xét.
-- Ảnh B2 hiện có dùng order.cancelled từ bản hướng dẫn ban đầu. Đã sửa code thành
-  order.shipped cho đúng PDF; cần chụp lại B2 theo bản cuối. Ảnh cũ giữ làm nhật ký.
+- Đã kiểm tra và đặt tên ảnh B1–B7, PT1, PT2a/b, PT3, PT4a/b từ ảnh sinh viên lưu.
+  PT2a cần bổ sung Consumers=0; PT3 cần bổ sung vùng code nếu đối chiếu đúng bố cục PDF.
+  Sinh viên còn cần điền nhận xét và dự đoán cho lần tự chạy phù hợp.
+- B2 bản cuối có order.shipped đúng PDF; ảnh cũ được giữ tại anh/B2-cu.png làm nhật ký.
 
 ![B1 RabbitMQ theo MSSV](anh/B1.png)
-![B2 lần chạy trước khi sửa order.shipped](anh/B2.png)
+![B2 bản cuối nhận 3 / 2 / 5 sự kiện](anh/B2.png)
 ![B3 Bindings](anh/B3.png)
 
 ## Đối chiếu tiêu chí và phần nộp
@@ -194,7 +195,7 @@ cho hệ thống nhiều instance hay production. guest/guest chỉ dùng thực
 | Máy khách | Có REST + SignalR, xử lý lỗi kết nối và timeout |
 | requests.http | 8 ca bắt buộc + negotiate + dữ liệu rỗng |
 | README | Có thông tin, lệnh, giao thức, lý thuyết, kết quả; thiếu nhận xét cá nhân/template gốc |
-| Ảnh | B1/B3 có; B2 cần chụp lại; B4–B7/PT còn thiếu |
+| Ảnh | Đã có đủ tên B1–B7 và PT; PT2a thiếu Consumers=0, PT3 thiếu vùng code theo bố cục PDF |
 | Git | Repository cục bộ, commit thực tế trong lần triển khai; xem git log |
 | GitHub/PR | Chưa có remote, chưa push và chưa tạo PR |
 
