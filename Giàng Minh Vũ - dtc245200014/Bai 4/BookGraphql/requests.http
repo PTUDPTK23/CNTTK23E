@@ -1,0 +1,42 @@
+@baseUrl = http://localhost:5200
+
+### GET thông tin dịch vụ
+GET {{baseUrl}}/
+
+### POST truy vấn rút gọn
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ books { id title } }"}
+
+### POST truy vấn đầy đủ
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ books { id title author year genre } }"}
+
+### POST trường không hỗ trợ price
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ books { id title price } }"}
+
+### POST query rỗng
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":""}
+
+### POST sai chữ hoa Title
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ books { id Title } }"}
+
+### GET /graphql (sai HTTP method)
+GET {{baseUrl}}/graphql
+
+### POST thiếu Content-Type
+POST {{baseUrl}}/graphql
+
+{"query":"{ books { id title } }"}
