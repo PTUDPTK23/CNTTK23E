@@ -56,3 +56,21 @@ Notification.Api khong nhan duoc ket qua cua bai nay.
 Worker phat voi routing key submission.grade.
 Notification.Api dang ky submission.graded.
 Hai routing key khong khop nen su kien khong vao hang doi notification.
+
+## PT4 - Kiem thu xu ly trung
+
+### Du doan
+
+Khi bat chong trung, Subscriber chi xu ly moi EventId mot lan.
+Khi tat chong trung, Subscriber se xu ly cung EventId hai lan.
+
+### Ket qua thuc te
+
+Khi bat chong trung, Subscriber xu ly mot lan va bo qua su kien trung.
+Khi tat chong trung, cung EventId duoc xu ly hai lan.
+
+### Giai thich
+
+ConcurrentDictionary luu cac EventId da xu ly.
+Subscriber kiem tra EventId truoc khi xu ly va ack su kien trung.
+Neu bo kiem tra, mot su kien co the duoc xu ly nhieu lan.
