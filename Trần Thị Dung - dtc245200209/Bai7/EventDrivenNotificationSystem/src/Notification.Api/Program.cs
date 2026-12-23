@@ -88,6 +88,8 @@ public sealed class RabbitMqGradedEventSubscriber(
     ILogger<RabbitMqGradedEventSubscriber> logger) : BackgroundService
 {
     private readonly string _hostName = configuration["RabbitMq:HostName"] ?? "localhost";
+    private readonly SemaphoreSlim _logFileLock = new(1, 1);
+    private const string NotificationLogFile = "notifications.jsonl";
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -138,6 +140,32 @@ public sealed class RabbitMqGradedEventSubscriber(
             }
 
             store.Save(gradedEvent);
+
+            // BT3: ghi thêm mỗi sự kiện nhận được thành một dòng JSON trong tệp notifications.jsonl
+            try
+            {
+                await _logFileLock.WaitAsync(stoppingToken);
+                try
+                {
+                    await File.AppendAllTextAsync(
+                        NotificationLogFile,
+                        JsonSerializer.Serialize(gradedEvent) + Environment.NewLine,
+                        stoppingToken);
+                }
+                finally
+                {
+                    _logFileLock.Release();
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex,
+                    "{Tag} Loi ghi tep {File} cho submission {SubmissionId} -> BasicNack(requeue: false)",
+                    StudentInfo.Tag, NotificationLogFile, gradedEvent.SubmissionId);
+                await channel.BasicNackAsync(eventArgs.DeliveryTag, multiple: false, requeue: false,
+                    cancellationToken: stoppingToken);
+                return;
+            }
 
             var notification = new SubmissionNotification(
                 gradedEvent.SubmissionId,
