@@ -17,7 +17,11 @@ public static class MessagingNames
     public const string NotificationQueue =
         "edusubmit.notifications.submission-graded";
 
+    public const string SubmissionReceivedRoutingKey =
+    "submission.received";
 
+    public const string AnalyticsQueue =
+        "edusubmit.analytics.submission-events";
 }
 
 public sealed record SubmitAssignmentRequest(
@@ -55,3 +59,9 @@ public sealed record SubmissionNotification(
     int Score,
     string Status,
     DateTimeOffset GradedAt);
+
+public sealed record SubmissionReceivedEvent(
+    int SubmissionId,
+    int AssignmentId,
+    string StudentId,
+    DateTimeOffset ReceivedAt);
