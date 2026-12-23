@@ -1,0 +1,41 @@
+﻿BAI 7 - DTC245200758 - HOANG VAN TUAN
+Thoi gian: 12/23/2026 08:50:40
+
+DOTNET:
+10.0.403
+
+RABBITMQ:
+CONTAINER ID   IMAGE                   COMMAND                  CREATED       STATUS                       PORTS                                                                                          NAMES 9f7c7486d257   rabbitmq:4-management   "docker-entrypoint.sΓÇª"   6 weeks ago   Up About an hour (healthy)   0.0.0.0:5672->5672/tcp, [::]:5672->5672/tcp, 0.0.0.0:15672->15672/tcp, [::]:15672->15672/tcp   library-rabbitmq
+
+GIT:
+?? Bai6/ ?? CalcGrpc/ ?? Capture-Bai5Evidence.ps1 ?? GrpcSubmissionSystem/ ?? screenshots/
+
+PUBSUBDEMO:
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  EventContracts -> D:\Bai 4 - DTC245200758 - Ho├áng V─ân Tuß║Ñn\Ho├áng V─ân Tuß║Ñn - dtc245200758\Bai7\PubSubDemo\src\EventContracts\bin\Debug\net10.0\EventContracts.dll
+  EventPublisher -> D:\Bai 4 - DTC245200758 - Ho├áng V─ân Tuß║Ñn\Ho├áng V─ân Tuß║Ñn - dtc245200758\Bai7\PubSubDemo\src\EventPublisher\bin\Debug\net10.0\EventPublisher.dll
+  EventSubscriber -> D:\Bai 4 - DTC245200758 - Ho├áng V─ân Tuß║Ñn\Ho├áng V─ân Tuß║Ñn - dtc245200758\Bai7\PubSubDemo\src\EventSubscriber\bin\Debug\net10.0\EventSubscriber.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.90
+
+
+EDUSUBMIT:
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  EduSubmit.Contracts -> D:\Bai 4 - DTC245200758 - Ho├áng V─ân Tuß║Ñn\Ho├áng V─ân Tuß║Ñn - dtc245200758\Bai7\EventDrivenNotificationSystem\src\EduSubmit.Contracts\bin\Debug\net10.0\EduSubmit.Contracts.dll
+  Grading.Worker -> D:\Bai 4 - DTC245200758 - Ho├áng V─ân Tuß║Ñn\Ho├áng V─ân Tuß║Ñn - dtc245200758\Bai7\EventDrivenNotificationSystem\src\Grading.Worker\bin\Debug\net10.0\Grading.Worker.dll
+  Submission.RealtimeClient -> D:\Bai 4 - DTC245200758 - Ho├áng V─ân Tuß║Ñn\Ho├áng V─ân Tuß║Ñn - dtc245200758\Bai7\EventDrivenNotificationSystem\src\Submission.RealtimeClient\bin\Debug\net10.0\Submission.RealtimeClient.dll
+  Notification.Api -> D:\Bai 4 - DTC245200758 - Ho├áng V─ân Tuß║Ñn\Ho├áng V─ân Tuß║Ñn - dtc245200758\Bai7\EventDrivenNotificationSystem\src\Notification.Api\bin\Debug\net10.0\Notification.Api.dll
+  Submission.Api -> D:\Bai 4 - DTC245200758 - Ho├áng V─ân Tuß║Ñn\Ho├áng V─ân Tuß║Ñn - dtc245200758\Bai7\EventDrivenNotificationSystem\src\Submission.Api\bin\Debug\net10.0\Submission.Api.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:04.01
+
