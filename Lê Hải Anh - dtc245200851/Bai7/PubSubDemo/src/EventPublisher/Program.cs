@@ -11,7 +11,7 @@ await using var connection=await factory.CreateConnectionAsync();
 await using var channel=await connection.CreateChannelAsync(new CreateChannelOptions(publisherConfirmationsEnabled:true,publisherConfirmationTrackingEnabled:true));
 await channel.ExchangeDeclareAsync(EventNames.Exchange,ExchangeType.Topic,durable:true,autoDelete:false);
 Console.WriteLine($"{StudentInfo.Tag} Exchange={EventNames.Exchange} topic; broker={Broker.Host}:{Broker.Port}");
-string NextId()=>$"EVT-{StudentInfo.Last4}-{Guid.NewGuid():N}"[..21];
+string NextId()=>$"EVT-{StudentInfo.Last4}-{Guid.NewGuid():N}"[..15];
 switch(mode)
 {
     case "declare": Console.WriteLine($"{StudentInfo.Tag} Da khai bao exchange (chua phat)"); break;
