@@ -80,12 +80,18 @@ public sealed class RabbitMqGradedEventSubscriber(
 {
     private readonly string _hostName =
         configuration["RabbitMq:HostName"] ?? "localhost";
+    private readonly string _userName =
+        configuration["RabbitMq:UserName"] ?? "guest";
+    private readonly string _password =
+        configuration["RabbitMq:Password"] ?? "guest";
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         var factory = new ConnectionFactory
         {
             HostName = _hostName,
+            UserName = _userName,
+            Password = _password,
             ClientProvidedName = $"Notification.Api-{StudentInfo.Mssv}"
         };
 

@@ -76,6 +76,10 @@ public sealed class RabbitMqPublisher(IConfiguration configuration)
 {
     private readonly string _hostName =
         configuration["RabbitMq:HostName"] ?? "localhost";
+    private readonly string _userName =
+        configuration["RabbitMq:UserName"] ?? "guest";
+    private readonly string _password =
+        configuration["RabbitMq:Password"] ?? "guest";
 
     public async Task PublishAsync(
         GradingJobMessage job,
@@ -84,6 +88,8 @@ public sealed class RabbitMqPublisher(IConfiguration configuration)
         var factory = new ConnectionFactory
         {
             HostName = _hostName,
+            UserName = _userName,
+            Password = _password,
             ClientProvidedName = $"Submission.Api-{StudentInfo.Mssv}"
         };
 

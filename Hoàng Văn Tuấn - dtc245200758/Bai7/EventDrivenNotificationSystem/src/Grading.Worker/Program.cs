@@ -6,10 +6,14 @@ using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
 var rabbitMqHostName = Environment.GetEnvironmentVariable("RabbitMq__HostName") ?? "localhost";
+var rabbitMqUserName = Environment.GetEnvironmentVariable("RabbitMq__UserName") ?? "guest";
+var rabbitMqPassword = Environment.GetEnvironmentVariable("RabbitMq__Password") ?? "guest";
 
 var factory = new ConnectionFactory
 {
     HostName = rabbitMqHostName,
+    UserName = rabbitMqUserName,
+    Password = rabbitMqPassword,
     ClientProvidedName = $"Grading.Worker-{StudentInfo.Mssv}"
 };
 
