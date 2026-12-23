@@ -1,0 +1,6 @@
+**/bin/
+**/obj/
+*.pdf
+huong-dan.txt
+evidence/runtime/
+**/notifications.jsonl
