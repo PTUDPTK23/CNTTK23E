@@ -102,7 +102,13 @@ Hai solution đã build trên .NET SDK 10.0.403 với RabbitMQ.Client 7.2.2 và 
 | Danh sách hàng đợi | ![Queues](anh/RabbitMQ_Queues.png) |
 | Chi tiết hàng đợi notification | ![Notification queue](anh/RabbitMQ_NotificationQueue.png) |
 
-B1 cần ảnh terminal tạo container bổ sung theo tiêu chí. Các ảnh terminal khác đang giữ tên gốc để đối chiếu; chưa thay thế bộ ảnh B2/B4/B6/B7 và PT1–PT4 theo tiêu chí.
+Bổ sung [ảnh terminal B1](anh/B1_Terminal.png) có hostname, ping và commit. Các ảnh terminal gốc của buổi thực hành cũng được giữ trong `anh/` với tên theo thời gian chụp; chưa thay thế bộ ảnh B2/B4/B6/B7 và PT1–PT4 theo tiêu chí.
+
+## Ba câu giải thích
+
+1. **Vì sao dùng topic exchange thay vì gửi chung một queue?** Queue công việc chia job cho các worker; topic exchange sao chép sự kiện sang mỗi queue có binding phù hợp. Notification và Analytics có queue riêng nên cùng nhận một sự kiện, không tranh nhau lấy tin.
+2. **Vì sao publish kết quả trước ACK job?** Nếu ACK trước rồi worker sập, job đã mất nhưng kết quả chưa phát. Publish có confirms trước ACK giảm nguy cơ mất kết quả; vẫn có khả năng giao lại khi sập giữa hai thao tác nên bên nhận cần idempotency.
+3. **Vì sao Submission.Api vẫn Processing sau khi chấm?** Worker chỉ phát sự kiện, không gọi ngược API. Trong bản bài học, API chưa có subscriber cập nhật trạng thái; kết quả được lưu tại Notification.Api và gửi SignalR. Muốn cập nhật API thì thêm queue subscriber riêng như phần thảo luận bên dưới.
 
 ## Phá thử: ghi dự đoán trước, thực tế sau khi chạy
 
