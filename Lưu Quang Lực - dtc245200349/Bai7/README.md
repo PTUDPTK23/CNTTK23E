@@ -52,14 +52,14 @@ Chờ các dịch vụ báo đang nghe trước khi chạy client. Dừng từng
 
 ## Kết quả kiểm thử
 
-Mã nguồn chạy thử ở commit `5572c902`. Ảnh B6 chụp VS Code. Các ảnh nhật ký trình bày đầu ra thực của từng tiến trình theo ô và kèm ảnh trang quản trị ở các ca RabbitMQ. PT3 và PT4b dùng bản sao sửa tạm. Các lần khởi động lại API có thể dùng lại cùng mã bài vì bộ đếm nằm trong RAM.
+Mã nguồn chạy thử ở commit `5572c902`. Ảnh B2 và B4 chụp bốn ô Windows Terminal và B6 chụp VS Code. Các ảnh nhật ký trình bày đầu ra thực của từng tiến trình theo ô và kèm ảnh trang quản trị ở các ca RabbitMQ. PT3 và PT4b dùng bản sao sửa tạm. Các lần khởi động lại API có thể dùng lại cùng mã bài vì bộ đếm nằm trong RAM.
 
 | Ca | Thao tác | Kết quả quan sát | Ảnh |
 |---|---|---|---|
 | B1 | Kiểm tra container và Overview | Node rabbit@rmq-dtc245200349 | ![B1](anh/B1.png) |
 | B2 | Phát 5 sự kiện khi cả ba subscriber đã đăng ký | order.* nhận 3, user.* nhận 2, # nhận 5. EventId bắt đầu bằng EVT-0349- | ![B2](anh/B2.png) |
 | B3 | Mở Bindings của demo.events | Ba queue riêng ứng với ba mẫu | ![B3](anh/B3.png) |
-| B4 | Client nộp bài và gọi WatchSubmission | Nhóm submission:34902 nhận SignalR, điểm 8 | ![B4](anh/B4.png) |
+| B4 | Client nộp bài và gọi WatchSubmission | Nhóm submission:34901 nhận SignalR, điểm 8 | ![B4](anh/B4.png) |
 | B5 | Kiểm tra Connections | Grading.Worker và Notification.Api mang MSSV | ![B5](anh/B5.png) |
 | B6 | Gửi ca 5 từ REST Client | HTTP 200, bài 34901 Graded, điểm 8 | ![B6](anh/B6.jpg) |
 | B7 | Bật Analytics.Worker trước khi POST | Nhận submission.received rồi submission.graded cho bài 34901, đếm 1 bài nhận và 1 bài chấm | ![B7](anh/B7.png) |
