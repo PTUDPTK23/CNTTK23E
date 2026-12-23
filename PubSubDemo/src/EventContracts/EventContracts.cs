@@ -9,7 +9,7 @@ public static class RoutingKeys
 {
     public const string OrderCreated = "order.created";
     public const string OrderPaid = "order.paid";
-    public const string OrderCancelled = "order.cancelled";
+    public const string OrderShipped = "order.shipped";
     public const string UserRegistered = "user.registered";
     public const string UserUpdated = "user.updated";
 
@@ -17,7 +17,7 @@ public static class RoutingKeys
     [
         OrderCreated,
         OrderPaid,
-        OrderCancelled,
+        OrderShipped,
         UserRegistered,
         UserUpdated
     ];
