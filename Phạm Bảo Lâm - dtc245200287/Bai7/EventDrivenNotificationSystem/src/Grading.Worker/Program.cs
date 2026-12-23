@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using EduSubmit.Contracts;
@@ -24,6 +25,13 @@ await channel.QueueDeclareAsync(
     exclusive: false,
     autoDelete: false,
     arguments: null
+);
+
+await channel.ExchangeDeclareAsync(
+    exchange: MessagingNames.SubmissionEventsExchange,
+    type: ExchangeType.Topic,
+    durable: true,
+    autoDelete: false
 );
 
 var consumer = new AsyncEventingBasicConsumer(channel);
@@ -61,10 +69,21 @@ consumer.ReceivedAsync += async (_, eventArgs) =>
 
     await Task.Delay(TimeSpan.FromSeconds(2));
 
+    var gradedEvent = new SubmissionGradedEvent(
+        job.SubmissionId,
+        job.AssignmentId,
+        job.StudentId,
+        score,
+        "Graded",
+        DateTimeOffset.UtcNow
+    );
+
+    await PublishGradedEventAsync(channel, gradedEvent);
+
     Console.WriteLine(
         $"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] " +
         $"Da cham submission {job.SubmissionId}: score={score}. " +
-        "(Buoc 4: chua phat su kien)"
+        "Da phat event submission.graded."
     );
 
     await channel.BasicAckAsync(
@@ -78,10 +97,40 @@ await channel.BasicConsumeAsync(
     consumer: consumer
 );
 
-Console.WriteLine($"{StudentInfo.Tag} Grading.Worker dang nghe job.");
+Console.WriteLine(
+    $"{StudentInfo.Tag} Grading.Worker dang nghe job va se phat event submission.graded."
+);
+
 Console.WriteLine($"{StudentInfo.Tag} Nhan Ctrl+C de dung worker.");
 
 await Task.Delay(Timeout.InfiniteTimeSpan);
+
+static async Task PublishGradedEventAsync(
+    IChannel channel,
+    SubmissionGradedEvent gradedEvent)
+{
+    var body = Encoding.UTF8.GetBytes(
+        JsonSerializer.Serialize(gradedEvent)
+    );
+
+    var properties = new BasicProperties
+    {
+        ContentType = "application/json",
+        MessageId = gradedEvent.SubmissionId.ToString(
+            CultureInfo.InvariantCulture
+        ),
+        Type = nameof(SubmissionGradedEvent),
+        Persistent = true
+    };
+
+    await channel.BasicPublishAsync(
+        exchange: MessagingNames.SubmissionEventsExchange,
+        routingKey: MessagingNames.SubmissionGradedRoutingKey,
+        mandatory: false,
+        basicProperties: properties,
+        body: body
+    );
+}
 
 static int Grade(string answerText)
 {
