@@ -36,10 +36,10 @@ Work queue có nhiều worker cùng chia công việc từ một queue. Pub/sub 
 
 | Ca | Kết quả thực tế | Giải thích | Ảnh |
 |---|---|---|---|
-| PT1 | `order.#` nhận `EVT-0016-b0ed85`; `order.*` không nhận. | `*` chỉ khớp một từ sau `order`; `#` khớp nhiều từ. | Chưa chụp |
-| PT2 | Tắt Notification.Api, gửi bài 1607 và 1608: Ready=2, Consumers=0. Bật lại, cả hai được nhận, Ready=0. | Queue durable đã bind trước nên giữ bản sao sự kiện khi dịch vụ tắt. | Chưa chụp |
-| PT3 | Tạm sửa thành `submission.grade`, worker chấm bài 1609 nhưng client timeout và GET thông báo trả 404. Khôi phục mã đúng, bài 1610 được báo qua SignalR sau 2 giây. | Routing key sai không khớp binding `submission.graded`; exchange không giữ tin không có queue nhận. | Chưa chụp |
-| PT4 | Bật chống trùng: `EVT-0016-fe6d9a` được xử lý một lần, lần sau bỏ qua. Tạm vô hiệu `TryAdd`: `EVT-0016-cb8fbb` được xử lý hai lần. Mã đã khôi phục và build lại. | Giao lại tin có thể gây tính tiền hai lần nếu nghiệp vụ thanh toán thiếu idempotency. | Chưa chụp |
+| PT1 | Phát `order.created.v2` với EventId `EVT-0016-2f35d3`: `order.#` nhận, `order.*` không nhận. | `*` chỉ khớp một từ sau `order`; `#` khớp nhiều từ. | [PT1](anh/PT1.png) |
+| PT2 | Tắt Notification.Api, nộp bài 1603 và 1604: Ready=2, Consumers=0. Bật lại, cả hai được nhận, Ready=0 và Consumers=1. | Queue durable đã bind trước nên giữ bản sao sự kiện khi dịch vụ tắt. | [PT2a](anh/PT2a.png), [PT2b](anh/PT2b.png) |
+| PT3 | Tạm sửa thành `submission.grade`: worker chấm bài 1606, client timeout sau 15 giây. Ảnh thể hiện diff thực tế; mã đã khôi phục. | Routing key sai không khớp binding `submission.graded`; exchange không giữ tin không có queue nhận. | [PT3](anh/PT3.png) |
+| PT4 | Bật chống trùng: `EVT-0016-412958` được xử lý một lần, lần sau bỏ qua. Tạm vô hiệu `TryAdd`: `EVT-0016-b33707` được xử lý hai lần. Mã đã khôi phục và build lại. | Giao lại tin có thể gây tính tiền hai lần nếu nghiệp vụ thanh toán thiếu idempotency. | [PT4a](anh/PT4a.png), [PT4b](anh/PT4b.png) |
 
 Kho chống trùng trong RAM chỉ có hiệu lực trong một tiến trình; khi khởi động lại, các EventId cũ bị quên. Hệ thống thực tế cần lưu khóa nghiệp vụ bền trong cơ sở dữ liệu và xử lý cùng giao dịch với nghiệp vụ.
 
@@ -65,7 +65,7 @@ Kho chống trùng trong RAM chỉ có hiệu lực trong một tiến trình; k
 | E8 | Client nhận 202 rồi nhận điểm qua SignalR sau khoảng 2 giây; khi worker dừng, chờ đủ 15 giây rồi timeout. |
 | E9 | 8 ca REST và ca negotiate chạy thật với id=1606; mã HTTP lần lượt: 200, 200, 202, 200, 200, 404, 404, 400, 200. |
 
-`requests.http` dùng biến phản hồi của request có tên `submit` để lấy SubmissionId thực tế. Nếu chạy riêng ca 4 hoặc 5 trước ca 3, cần chạy ca 3 trước để biến này có giá trị. Các ca trong bảng đã được chạy bằng HTTP trên localhost; ảnh VS Code REST Client còn thiếu.
+`requests.http` dùng biến phản hồi của request có tên `submit` để lấy SubmissionId thực tế. Nếu chạy riêng ca 4 hoặc 5 trước ca 3, cần chạy ca 3 trước để biến này có giá trị. Các ca trong bảng đã được chạy bằng HTTP trên localhost. Ảnh REST Client ca 5 cho bài 1605 có HTTP 200, `Graded` và score=6.
 
 ## BT1 và BT3
 
@@ -75,10 +75,42 @@ BT3 ghi JSON của sự kiện đã nhận vào `src/Notification.Api/notificati
 
 Để Submission.Api cũng trả trạng thái Graded mà worker không gọi trực tiếp API, có thể thêm một subscriber riêng của Submission.Api vào `submission.graded`, dùng queue riêng và cập nhật kho trạng thái khi nhận sự kiện. Bài chính giữ trạng thái Processing theo yêu cầu kiểm thử E6/E9. Với hệ thống thật, trạng thái và khóa chống trùng nên lưu bền trong cơ sở dữ liệu.
 
-## Ảnh minh chứng cần bổ sung
+Sau khi khôi phục mã PT3 và PT4b, cả hai solution build thành công với NuGetAudit mặc định. Có cảnh báo `NU1900` vì môi trường không truy cập được chỉ mục `https://api.nuget.org/v3/index.json` để lấy dữ liệu lỗ hổng; đây không phải kết quả kiểm toán gói thành công. `dotnet test` trả mã 0 nhưng hai solution không có project test. Kiểm tra chạy thật sau khi khôi phục: hai API trả HTTP 200, client nộp bài 1601 và nhận SignalR `score=8`.
 
-Chưa có ảnh `B1.png`, `B2.png`, `B3.png`, `B4.png`, `B5.png`, `B6.png`, `B7.png`, `PT1.png`, `PT2a.png`, `PT2b.png`, `PT3.png`, `PT4a.png`, `PT4b.png`. Công cụ điều khiển màn hình Windows trả lỗi native pipe, nên không thể chụp ảnh thật từ terminal, VS Code và RabbitMQ Management trong phiên này. Các kết quả trên dựa trên lệnh và HTTP đã chạy thật, chưa phải bằng chứng ảnh.
+## Ảnh minh chứng
 
-Khi chụp bổ sung, mở terminal thật trong thư mục cá nhân, hiện `git rev-parse --short HEAD`, bố trí RabbitMQ Management tại localhost:15672 và VS Code REST Client cạnh terminal tương ứng. Chụp từng ca khi tiến trình còn chạy, bảo đảm thấy MSSV, hostname, kết quả và ảnh dưới 1 MB; lưu vào `anh/` rồi nhúng từng ảnh bằng đường dẫn tương đối vào đây.
+Ảnh chụp trực tiếp từ desktop Windows khi các chương trình, VS Code và RabbitMQ Management đang chạy. Mỗi ảnh ghi lại đường dẫn thư mục sinh viên, MSSV và HEAD tại thời điểm chụp (`507be20e`); commit chứa ảnh được tạo sau đó.
+
+### Docker và PubSubDemo
+
+Docker, hostname broker và RabbitMQ Overview: ![B1 Docker và RabbitMQ Overview](anh/B1.png)
+
+Bốn terminal Publisher và ba subscriber, số tin nhận lần lượt 3/2/5: ![B2 Publisher và subscriber](anh/B2.png)
+
+Topic exchange `demo.events` với ba binding: ![B3 demo.events bindings](anh/B3.png)
+
+### EduSubmit
+
+Bốn chương trình chạy và client nhận SignalR: ![B4 EduSubmit SignalR](anh/B4.png)
+
+RabbitMQ Connections của Grading.Worker và Notification.Api: ![B5 RabbitMQ Connections](anh/B5.png)
+
+VS Code REST Client ca 5, HTTP 200 `Graded`, score=6: ![B6 REST Client](anh/B6.png)
+
+Analytics.Worker nhận `submission.received` và `submission.graded`: ![B7 Analytics.Worker](anh/B7.png)
+
+### Phá thử
+
+`order.*` và `order.#` với key `order.created.v2`: ![PT1 topic matching](anh/PT1.png)
+
+Notification.Api tắt, Ready=2 và Consumers=0: ![PT2a queue khi API tắt](anh/PT2a.png)
+
+Notification.Api bật lại, nhận hai sự kiện và Ready=0: ![PT2b queue khi API bật lại](anh/PT2b.png)
+
+Routing key tạm thời sai, worker vẫn chấm nhưng client timeout; diff hiển thị ở dưới: ![PT3 routing key sai](anh/PT3.png)
+
+Chống trùng đang bật: ![PT4a chống trùng](anh/PT4a.png)
+
+Tạm vô hiệu chống trùng, xử lý hai lần cùng EventId; diff hiển thị bên phải: ![PT4b tắt chống trùng](anh/PT4b.png)
 
 **Cần sinh viên tự đọc và xác nhận có thể giải thích:** vì sao publisher không khai báo queue, khác nhau giữa work queue và pub/sub, vì sao publish trước ACK, giới hạn chống trùng trong RAM, hậu quả xử lý thanh toán hai lần, và cách Submission.Api nhận trạng thái Graded bằng subscriber riêng.
