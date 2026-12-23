@@ -20,7 +20,7 @@
 - **Bài 7 — Pub/Sub với Topic Exchange (Event-driven):**
   - `Grading.Worker` (hay `EventPublisher`) phát một **sự kiện** ở thì quá khứ (`submission.graded`, `order.created` — *"việc này đã xảy ra"*) lên **Topic Exchange** (`edusubmit.submission.events`, `demo.events`) kèm `routingKey`. Bên phát **không biết** có bao nhiêu bên nhận hay bên nhận là ai.
   - Mỗi dịch vụ quan tâm tự tạo **hàng đợi riêng** (`edusubmit.notifications.submission-graded`, `edusubmit.analytics.submission-events`, `demo.subscriber.order.star`...) rồi `QueueBind` vào exchange theo mẫu routing key (`*` khớp đúng 1 từ, `#` khớp 0 hoặc nhiều từ).
-  - Exchange **sao chép (fan-out theo routing key)** sự kiện sang mọi hàng đợi khớp mẫu: cùng một sự kiện `EVT-0250-db787e` xuất hiện ở cả `order.*` lẫn `#`, và cùng một sự kiện `submission.graded` được cả `Notification.Api` lẫn `Analytics.Worker` nhận song song mà không tranh nhau.
+  - Exchange **sao chép (fan-out theo routing key)** sự kiện sang mọi hàng đợi khớp mẫu: cùng một sự kiện `EVT-0250-3ed941` xuất hiện ở cả `order.*` lẫn `#`, và cùng một sự kiện `submission.graded` được cả `Notification.Api` lẫn `Analytics.Worker` nhận song song mà không tranh nhau.
   - **Exchange không lưu trữ tin:** nếu phát sự kiện khi chưa có hàng đợi nào bind khớp mẫu (hoặc gõ sai routing key như `PT3`), sự kiện sẽ bị hủy bỏ ngay mà không báo lỗi.
 
 ### Câu 2: Vì sao `Grading.Worker` phải phát sự kiện `submission.graded` TRƯỚC rồi mới gọi `BasicAck` cho job chấm bài, và vì sao Subscriber cần chống xử lý trùng (Idempotency)?
@@ -72,6 +72,10 @@
 
 ![B6](anh/B6.png)
 
+- **B7 (BT1 cộng điểm) — `Analytics.Worker` nhận đồng thời `submission.received` và `submission.graded` (`da nhan 1 bai, da cham 0 bai` → `da cham 1 bai` cho `submissionId = 25002`):**
+
+![B7](anh/B7.png)
+
 ---
 
 ## Bảng phá thử (`PT1` – `PT4`)
@@ -82,6 +86,32 @@
 | PT2 | `EduSubmit`: tắt `Notification.Api`, gửi ca 3 (`POST /api/submissions`) hai lần (`25003`, `25004`), kiểm tra tab Queues (`PT2a`); sau đó bật lại `Notification.Api` (`PT2b`) | `Grading.Worker` vẫn chấm bình thường không báo lỗi; 2 sự kiện nằm chờ ở `Ready = 2` trong hàng đợi bền `edusubmit.notifications.submission-graded`. Khi bật lại `Notification.Api`, cả 2 sự kiện được kéo về xử lý và `Ready` giảm về `0`. | `PT2a`: `Grading.Worker` chấm xong `#25003`, `#25004` (`score=10`), không có lỗi nào; tab Queues hiển thị `edusubmit.notifications.submission-graded` (`durable: true`) có `Ready = 2, Unacked = 0, Total = 2`. `PT2b`: Vừa bật lại `Notification.Api`, log lập tức nhận đủ cả 2 sự kiện `25003`, `25004` (`score=10`) và tab Queues giảm về `Ready = 0, Unacked = 0`. | Khác với `P4-3` (phát khi chưa có hàng đợi bind thì mất tin), ở đây hàng đợi của `Notification.Api` đã được khai báo **bền (`durable: true, autoDelete: false`)** và bind sẵn từ trước, nên RabbitMQ tiếp tục gom sự kiện vào hàng đợi ngay cả khi `Notification.Api` tắt. | ![PT2a](anh/PT2a.png) ![PT2b](anh/PT2b.png) |
 | PT3 | Sửa tạm trong `Grading.Worker`: `routingKey: "submission.grade"` (thiếu chữ `d`), chạy lại worker và chạy `Submission.RealtimeClient` (rồi sửa lại đúng) | Worker vẫn chấm bài và publish mà không báo lỗi; nhưng sự kiện không khớp binding `submission.graded` nên bị hủy tại exchange, khiến máy khách chờ hết 15 giây rồi báo quá giờ. | Worker in `[09:40:03] Da cham submission 25004: score=8. Da phat event submission.graded.` (không hề báo lỗi). Máy khách chờ đủ 15 giây rồi in `[dtc245200250] Qua thoi gian cho thong bao SubmissionGraded.` | Với `mandatory: false`, RabbitMQ âm thầm bỏ qua thông điệp không khớp bất kỳ binding nào trên exchange (lỗi im lặng — silent drop). Vì vậy bắt buộc phải đặt tên routing key thành hằng số dùng chung trong `EduSubmit.Contracts/Messages.cs` thay vì gõ chuỗi cứng. | ![PT3](anh/PT3.png) |
 | PT4 | `PubSubDemo`: bật `order.*`, phát `-- dup` lần 1 có khối `if (!processedIds.TryAdd(...))` (`PT4a`); sau đó comment khối này và phát `-- dup` lần 2 (`PT4b`), xong bỏ comment | `PT4a`: cùng 1 `EventId` chỉ in `Nhan` 1 lần, lần 2 in `Bo qua trung lap`. `PT4b`: khi bỏ kiểm tra trùng, cùng 1 `EventId` bị in `Nhan` và xử lý đủ 2 lần. | `PT4a`: `EVT-0250-450aae` lần 1 in `Nhan: EVT-0250-450aae [order.paid] v1.0 - Thanh toan don hang (lan 1)`, lần 2 in `Bo qua trung lap: EVT-0250-450aae`. `PT4b`: `EVT-0250-2baf5e` bị xử lý cả 2 lần (`lan 1` và `lan 2 - TRUNG`). | Vì RabbitMQ giao tin *at-least-once*, nếu thiếu Idempotency khi xử lý sự kiện `"đã thanh toán"` trong hệ thống thật sẽ gây **trừ tiền 2 lần**, **xuất kho 2 đơn hàng** hoặc **gửi email/hóa đơn trùng lặp**. | ![PT4a](anh/PT4a.png) ![PT4b](anh/PT4b.png) |
+
+### Chi tiết ảnh minh chứng phá thử (`PT1`, `PT2a`, `PT2b`, `PT3`, `PT4a`, `PT4b`)
+
+- **PT1 — Routing key 3 cấp `order.created.v2` (`order.*` không nhận, `order.#` nhận `EVT-0250-58f182`):**
+
+![PT1](anh/PT1.png)
+
+- **PT2a — Tắt `Notification.Api`, gửi 2 bài nộp → hàng đợi bền `edusubmit.notifications.submission-graded` giữ `Ready = 2`:**
+
+![PT2a](anh/PT2a.png)
+
+- **PT2b — Bật lại `Notification.Api` → nhận đủ 2 sự kiện và hàng đợi giảm về `Ready = 0`:**
+
+![PT2b](anh/PT2b.png)
+
+- **PT3 — Sửa tạm `routingKey: "submission.grade"` (thiếu `d`) → Worker không lỗi nhưng Client chờ 15s báo `Qua thoi gian cho thong bao SubmissionGraded.`:**
+
+![PT3](anh/PT3.png)
+
+- **PT4a — Phát `-- dup` khi CÓ chống trùng `processedIds.TryAdd` → `EVT-0250-450aae` lần 2 in `Bo qua trung lap`:**
+
+![PT4a](anh/PT4a.png)
+
+- **PT4b — Phát `-- dup` khi BỎ chống trùng → `EVT-0250-2baf5e` bị xử lý 2 lần (`lan 1` và `lan 2 - TRUNG`):**
+
+![PT4b](anh/PT4b.png)
 
 ---
 
