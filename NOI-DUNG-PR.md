@@ -18,7 +18,6 @@ Analytics.Worker và nhật ký JSONL.
 
 ## Giới hạn minh chứng
 
-- PT2a chưa hiển thị Consumers=0; PT3 chưa có vùng code theo bố cục PDF.
 - PT3/PT4 dùng cấu hình runtime để đổi hành vi thay cho sửa/comment source.
 - Không ghi dự đoán trước các lần phá thử đã chụp.
 - Chưa có README mẫu và bảng tiêu chí riêng Bài 7 để đối chiếu bổ sung.

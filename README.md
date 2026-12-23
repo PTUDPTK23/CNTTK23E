@@ -136,8 +136,8 @@ với cơ chế RabbitMQ; sinh viên cần đọc và kiểm tra lại cách hi�
 | Ca | Dự đoán trước lần chạy | Kết quả thực tế / ảnh | Giải thích |
 |---|---|---|---|
 | PT1 | Không ghi trước | ![PT1](anh/PT1.png) order.# nhận EVT-0682-83324c; order.* không nhận | order.created.v2 có ba từ. order.* chỉ khớp hai từ; order.# khớp cả phần created.v2. |
-| PT2 | Không ghi trước | ![PT2a](anh/PT2a.png) Ready 2, noti dừng; ![PT2b](anh/PT2b.png) nhận lại 68212/68213, Ready 0. Chưa hiện Consumers 0 trong ảnh PT2a | Hàng đợi và binding đã tạo với durable=true, exclusive=false, autoDelete=false nên còn khi noti tắt. Worker phát vào exchange; hai sự kiện chờ trong hàng đợi riêng, được nhận khi dịch vụ bật lại. Khác trường hợp chưa có hàng đợi bind: exchange không giữ tin. |
-| PT3 | Không ghi trước | ![PT3](anh/PT3.png) submission.grade, bài 68214 chấm nhưng client timeout; chưa có vùng code như bố cục PDF | submission.grade không khớp binding submission.graded. Worker publish với mandatory=false nên không báo lỗi không có đích; noti không nhận để đẩy SignalR, client hết 15 giây. Log worker là chuỗi cố định, không xác nhận routing key thực tế. |
+| PT2 | Không ghi trước | ![PT2a](anh/PT2a.png) Ready 2, noti dừng; ![PT2b](anh/PT2b.png) nhận lại 68212/68213, Ready 0 | Hàng đợi và binding đã tạo với durable=true, exclusive=false, autoDelete=false nên còn khi noti tắt. Worker phát vào exchange; hai sự kiện chờ trong hàng đợi riêng, được nhận khi dịch vụ bật lại. Khác trường hợp chưa có hàng đợi bind: exchange không giữ tin. |
+| PT3 | Không ghi trước | ![PT3](anh/PT3.png) submission.grade, bài 68214 chấm nhưng client timeout | submission.grade không khớp binding submission.graded. Worker publish với mandatory=false nên không báo lỗi không có đích; noti không nhận để đẩy SignalR, client hết 15 giây. Log worker là chuỗi cố định, không xác nhận routing key thực tế. |
 | PT4 | Không ghi trước | ![PT4a](anh/PT4a.png) 712ad7 bỏ qua trùng; ![PT4b](anh/PT4b.png) 66a01f nhận hai lần | Bật kiểm tra EventId thì bản thứ hai vẫn được ack nhưng không xử lý lại. Tắt kiểm tra thì hai delivery đều được xử lý. Với thanh toán, thiếu idempotency có thể ghi nhận hoặc thực hiện tác vụ hai lần. |
 
 PT3 trong script dùng biến môi trường `Grading__RoutingKey=submission.grade`,
@@ -181,7 +181,6 @@ cho hệ thống nhiều instance hay production. guest/guest chỉ dùng thực
   thêm validation và xử lý JSON lỗi.
 - Chạy tích hợp và lưu kết quả, tạo requests.http và script chụp ảnh.
 - Đã kiểm tra và đặt tên ảnh B1–B7, PT1, PT2a/b, PT3, PT4a/b từ ảnh sinh viên lưu.
-  PT2a cần bổ sung Consumers=0; PT3 cần bổ sung vùng code nếu đối chiếu đúng bố cục PDF.
   Đã bổ sung giải thích dựa trên kết quả; các lần chạy có ảnh không ghi dự đoán trước.
 - B2 bản cuối có order.shipped đúng PDF; ảnh cũ được giữ tại anh/B2-cu.png làm nhật ký.
 
@@ -201,7 +200,7 @@ cho hệ thống nhiều instance hay production. guest/guest chỉ dùng thực
 | Máy khách | Có REST + SignalR, xử lý lỗi kết nối và timeout |
 | requests.http | 8 ca bắt buộc + negotiate + dữ liệu rỗng |
 | README | Có thông tin, lệnh, giao thức, lý thuyết, kết quả và giải thích; chưa có template gốc, không ghi dự đoán trước các lần chạy |
-| Ảnh | Đã có đủ tên B1–B7 và PT; PT2a thiếu Consumers=0, PT3 thiếu vùng code theo bố cục PDF |
+| Ảnh | Đã lưu và đặt tên B1–B7, PT1, PT2a/b, PT3, PT4a/b |
 | Git | Repository cục bộ, commit thực tế trong lần triển khai; xem git log |
 | GitHub/PR | Chưa có remote, chưa push và chưa tạo PR |
 

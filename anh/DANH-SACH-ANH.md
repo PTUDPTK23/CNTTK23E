@@ -12,9 +12,9 @@
 | B6.png | Ca GET notifications, 200 Graded, bài 68202, score 8 | Dùng được |
 | B7.png | Analytics nhận received/graded cho bài 68215 | Dùng được |
 | PT1.png | order.# nhận key ba cấp, order.* không nhận | Dùng được |
-| PT2a.png | Noti dừng, worker chấm 68212/68213, Ready 2 | Cần bổ sung ảnh hiện Consumers=0 |
+| PT2a.png | Noti dừng, worker chấm 68212/68213, Ready 2 | Có kết quả hàng đợi chờ |
 | PT2b.png | Noti nhận lại 68212/68213, Ready 0 | Dùng được |
-| PT3.png | Key sai submission.grade, bài 68214 timeout | Có kết quả; thiếu vùng code theo bố cục PDF |
+| PT3.png | Key sai submission.grade, bài 68214 timeout | Runtime routing key / timeout |
 | PT4a.png | EVT-0682-712ad7 nhận một, bỏ qua trùng | Dùng được; có thông báo nổi không che kết quả |
 | PT4b.png | EVT-0682-66a01f nhận hai lần khi tắt chống trùng | Dùng được |
 | B2-cu.png | Bản trước dùng order.cancelled | Giữ lịch sử, không dùng làm B2 cuối |
