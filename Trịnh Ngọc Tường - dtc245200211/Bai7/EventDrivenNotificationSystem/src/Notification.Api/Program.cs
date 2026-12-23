@@ -143,6 +143,38 @@ public sealed class RabbitMqGradedEventSubscriber(
                 return;
             }
 
+            var logPath = Path.Combine(
+                AppContext.BaseDirectory,
+                "notifications.jsonl");
+
+            try
+            {
+                var line = JsonSerializer.Serialize(gradedEvent)
+                    + Environment.NewLine;
+
+                await File.AppendAllTextAsync(
+                    logPath,
+                    line,
+                    stoppingToken);
+            }
+            catch (Exception ex) when (
+                ex is IOException or UnauthorizedAccessException)
+            {
+                logger.LogError(
+                    ex,
+                    "{Tag} Khong ghi duoc nhat ky cho submission {SubmissionId}",
+                    StudentInfo.Tag,
+                    gradedEvent.SubmissionId);
+
+                await channel.BasicNackAsync(
+                    eventArgs.DeliveryTag,
+                    multiple: false,
+                    requeue: false,
+                    cancellationToken: stoppingToken);
+
+                return;
+            }
+
             store.Save(gradedEvent);
 
             var notification = new SubmissionNotification(
