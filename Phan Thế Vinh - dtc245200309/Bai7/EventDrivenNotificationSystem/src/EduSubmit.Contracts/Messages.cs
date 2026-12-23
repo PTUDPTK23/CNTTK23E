@@ -52,3 +52,4 @@ public sealed record SubmissionNotification(
     int Score,
     string Status,
     DateTimeOffset GradedAt);
+
