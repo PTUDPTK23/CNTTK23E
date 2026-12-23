@@ -1,0 +1,65 @@
+@baseUrl = http://localhost:5000
+@submissionId = 1001
+
+### 1. Thong tin sinh vien -> 200
+# Mong đợi: 200 OK, trả JSON chứa service = "EduSubmit - Bai 6", studentId = "dtc245200302", studentName = "Thùng Tuấn Bằng"
+GET {{baseUrl}}/
+
+### 2. Nop dung; Priority mac dinh 1 -> 202 + Location (can RabbitMQ)
+# Mong đợi: 202 Accepted kèm header Location (/api/submissions/{id}), body có status = "Processing", thông điệp được publish vào hàng đợi
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":6,"studentId":"dtc245200302","answerText":"Thùng Tuấn Bằng trình bày xử lý bất đồng bộ với RabbitMQ và Worker Service."}
+
+### 3. BT1: priority 3 -> 202; worker in priority=3
+# Mong đợi: 202 Accepted, Grading.Worker nhận việc và log có priority=3
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":6,"studentId":"dtc245200302","answerText":"Bài nộp mức khẩn của Thùng Tuấn Bằng.","priority":3}
+
+### 4. Lay submissionId tu lan POST thanh cong, sua bien o dau tep -> 200 Processing
+# Mong đợi: 200 OK, body trả submissionId và status = "Processing"
+GET {{baseUrl}}/api/submissions/{{submissionId}}
+
+### 5. Khong ton tai -> 404
+# Mong đợi: 404 Not Found
+GET {{baseUrl}}/api/submissions/999999
+
+### 6. Thieu answerText -> 400; khong publish
+# Mong đợi: 400 Bad Request, thông báo lỗi thiếu trường bắt buộc và không gửi thông điệp vào RabbitMQ
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":6,"studentId":"dtc245200302"}
+
+### 7. JSON hong -> 400
+# Mong đợi: 400 Bad Request, từ chối đọc body JSON không hợp lệ và không gửi vào RabbitMQ
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 8. BT1: priority 9 -> 400
+# Mong đợi: 400 Bad Request, báo lỗi priority chỉ nhận 1..3 và không publish vào RabbitMQ
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":6,"studentId":"dtc245200302","answerText":"Bài kiểm tra mức ưu tiên không hợp lệ.","priority":9}
+
+### 9. studentId rong -> 400
+# Mong đợi: 400 Bad Request, báo lỗi studentId và answerText bắt buộc, không publish vào RabbitMQ
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":6,"studentId":"","answerText":"Câu trả lời hợp lệ.","priority":1}
+
+### 10. Tat RabbitMQ bang docker compose stop rabbitmq roi gui -> 503
+# Mong đợi: 503 Service Unavailable (ProblemDetails) khi broker tắt, đồng thời xóa bản ghi Processing vừa tạo
+# Bat lai: docker compose start rabbitmq
+# Ban nay tra 503 co kiem soat thay vi 500 nhu ma minh hoa trong slide.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":6,"studentId":"dtc245200302","answerText":"Thử khi broker không hoạt động.","priority":1}
