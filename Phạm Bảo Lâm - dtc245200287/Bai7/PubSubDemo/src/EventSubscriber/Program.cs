@@ -1,14 +1,15 @@
-﻿using EventContracts;
+﻿using System.Text;
+using System.Text.Json;
+using EventContracts;
 using RabbitMQ.Client;
-
-var hostName = Environment.GetEnvironmentVariable("RabbitMQ__HostName")
-    ?? "localhost";
+using RabbitMQ.Client.Events;
 
 var bindingPattern = args.Length > 0 ? args[0] : "order.*";
 
 var factory = new ConnectionFactory
 {
-    HostName = hostName,
+    HostName = Environment.GetEnvironmentVariable("RabbitMQ__HostName")
+        ?? "localhost",
     UserName = Environment.GetEnvironmentVariable("RabbitMQ__UserName")
         ?? "guest",
     Password = Environment.GetEnvironmentVariable("RabbitMQ__Password")
@@ -46,12 +47,51 @@ await channel.QueueBindAsync(
     arguments: null
 );
 
-Console.WriteLine(
-    $"{StudentInfo.Tag} Subscriber dang lang nghe: " +
-    $"exchange={EventNames.Exchange}, pattern={bindingPattern}"
+var consumer = new AsyncEventingBasicConsumer(channel);
+
+consumer.ReceivedAsync += async (_, eventArgs) =>
+{
+    try
+    {
+        var json = Encoding.UTF8.GetString(eventArgs.Body.ToArray());
+        var evt = JsonSerializer.Deserialize<DemoEvent>(json);
+
+        if (evt is null)
+            throw new JsonException("Event rong");
+
+        Console.WriteLine(
+            $"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] " +
+            $"Nhan {evt.EventId} key={eventArgs.RoutingKey} " +
+            $"version={evt.Version} message={evt.Message}"
+        );
+
+        await channel.BasicAckAsync(
+            deliveryTag: eventArgs.DeliveryTag,
+            multiple: false
+        );
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"{StudentInfo.Tag} Loi: {ex.Message}");
+
+        await channel.BasicNackAsync(
+            deliveryTag: eventArgs.DeliveryTag,
+            multiple: false,
+            requeue: false
+        );
+    }
+};
+
+await channel.BasicConsumeAsync(
+    queue: queueName,
+    autoAck: false,
+    consumer: consumer
 );
 
+Console.WriteLine(
+    $"{StudentInfo.Tag} Subscriber dang nghe pattern={bindingPattern}"
+);
 Console.WriteLine($"{StudentInfo.Tag} Queue: {queueName}");
-Console.WriteLine($"{StudentInfo.Tag} (Buoc 5: chua nhan tin) Nhan Enter de thoat...");
+Console.WriteLine($"{StudentInfo.Tag} Nhan Enter de thoat...");
 
 Console.ReadLine();
