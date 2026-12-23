@@ -1,0 +1,28 @@
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = 28701
+
+### 1. Kiem tra Submission.Api
+GET {{api}}/
+
+### 3. Nop bai - mong doi 202
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245200287",
+  "answerText": "Su kien la mot su that da xay ra."
+}
+
+### 4. Trang thai bai nop - mong doi 200
+GET {{api}}/api/submissions/{{id}}
+
+### 7. Bai khong ton tai - mong doi 404
+GET {{api}}/api/submissions/99999
+
+### 8. JSON khong hop le - mong doi 400
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId":
