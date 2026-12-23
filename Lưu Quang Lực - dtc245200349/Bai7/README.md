@@ -52,7 +52,7 @@ Chờ các dịch vụ báo đang nghe trước khi chạy client. Dừng từng
 
 ## Kết quả kiểm thử
 
-Mã nguồn chạy thử ở commit `5572c902`. Ảnh B2 và B4 chụp bốn ô Windows Terminal và B6 chụp VS Code. Các ảnh nhật ký trình bày đầu ra thực của từng tiến trình theo ô và kèm ảnh trang quản trị ở các ca RabbitMQ. PT3 và PT4b dùng bản sao sửa tạm. Các lần khởi động lại API có thể dùng lại cùng mã bài vì bộ đếm nằm trong RAM.
+B2 và B4 ghi lại lần chạy ở commit `5572c902`. B6 ghi lại phản hồi của REST Client trong VS Code. Các ảnh B1, B3, B5, B7 và PT1–PT4 ghi lại lần kiểm tra ở `bac36f01`. PT3 và PT4b dùng bản sao sửa tạm để giữ nguyên mã nguồn bài nộp. Khi API khởi động lại, mã bài có thể lặp vì bộ đếm nằm trong RAM.
 
 | Ca | Thao tác | Kết quả quan sát | Ảnh |
 |---|---|---|---|
@@ -85,10 +85,10 @@ Mở [requests.http](EventDrivenNotificationSystem/requests.http). Sau ca 3, l�
 
 | Ca | Thao tác | Dự đoán | Kết quả thật và giải thích | Ảnh |
 |---|---|---|---|---|
-| PT1 | Bật order.* và order.# rồi phát order.created.v2 | Chỉ order.# nhận | Chỉ order.# in Nhan cho EVT-0349-ff23dd. Khóa có ba từ. Dấu * thay đúng một từ, còn # thay được cả created.v2. | ![PT1](anh/PT1.png) |
+| PT1 | Bật order.* và order.# rồi phát order.created.v2 | Chỉ order.# nhận | Chỉ order.# in Nhan cho EVT-0349-5f107a. Khóa có ba từ. Dấu * thay đúng một từ, còn # thay được cả created.v2. | ![PT1](anh/PT1.png) |
 | PT2 | Sau khi queue đã bind, dừng Notification.Api, POST hai lần rồi bật lại | Hai sự kiện chờ trong queue | Worker chấm 34902 và 34903. Ready/Consumers từ 2/0 về 0/1. Queue bền vẫn nhận khi dịch vụ tắt. Nếu chưa có binding phù hợp lúc phát thì exchange không lưu tin để phát bù. | ![PT2a](anh/PT2a.png) ![PT2b](anh/PT2b.png) |
-| PT3 | Thay khóa trong worker bằng submission.grade rồi chạy client | Client hết thời gian chờ | Worker chấm bài 34905 được 8 điểm và publish không báo lỗi. Khóa thiếu d không khớp binding. Với mandatory=false, tin không định tuyến được bị bỏ, client hết 15 giây. | ![PT3](anh/PT3.png) |
-| PT4 | Phát dup trước và sau khi comment khối TryAdd | Một lần so với hai lần | Lần đầu xử lý một lần, ACK cả bản trùng. Khi bỏ kiểm tra, cùng EventId được xử lý hai lần, có thể ghi nhận một giao dịch thanh toán hai lần. | ![PT4a](anh/PT4a.png) ![PT4b](anh/PT4b.png) |
+| PT3 | Thay khóa trong worker bằng submission.grade rồi chạy client | Client hết thời gian chờ | Worker chấm bài 34904 được 8 điểm và publish không báo lỗi. Khóa thiếu d không khớp binding. Với mandatory=false, tin không định tuyến được bị bỏ, client hết 15 giây. | ![PT3](anh/PT3.png) |
+| PT4 | Phát dup trước và sau khi comment khối TryAdd | Một lần so với hai lần | PT4a xử lý `EVT-0349-94ef95` một lần, bỏ qua và ACK bản trùng. PT4b xử lý `EVT-0349-590ae1` hai lần. Nếu mỗi lần xử lý đều ghi một giao dịch, một khoản thanh toán sẽ bị ghi hai lần. | ![PT4a](anh/PT4a.png) ![PT4b](anh/PT4b.png) |
 
 ## Giải thích
 
