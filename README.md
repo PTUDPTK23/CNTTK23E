@@ -55,11 +55,61 @@ Hướng dẫn từng ảnh và phá thử: [LENH-CHUP-ANH.md](LENH-CHUP-ANH.md)
 
 ## Luồng và giao thức
 
+### PubSubDemo
+
+```mermaid
+flowchart LR
+    P[EventPublisher] -->|AMQP: 5 sự kiện JSON| E{demo.events<br/>Topic exchange}
+    E -->|order.*| Q1[demo.subscriber.order.star]
+    E -->|user.*| Q2[demo.subscriber.user.star]
+    E -->|#| Q3[demo.subscriber.hash]
+    Q1 --> S1[Subscriber order.*<br/>Nhận 3 sự kiện]
+    Q2 --> S2[Subscriber user.*<br/>Nhận 2 sự kiện]
+    Q3 --> S3[Subscriber #<br/>Nhận 5 sự kiện]
+```
+
 PubSubDemo: EventPublisher phát JSON vào topic exchange `demo.events` qua AMQP.
 Ba subscriber tạo hàng đợi riêng, bind theo `order.*`, `user.*`, `#`.
 Publisher mặc định phát order.created, order.paid, order.shipped,
 user.registered, user.updated. Ba bên nhận lần lượt 3, 2, 5 bản sao.
 Hàng đợi subscriber exclusive, auto-delete, không durable.
+
+### EventDrivenNotificationSystem
+
+```mermaid
+sequenceDiagram
+    participant C as Submission.RealtimeClient
+    participant A as Submission.Api :5200
+    participant Q as RabbitMQ: grading.jobs
+    participant W as Grading.Worker
+    participant E as RabbitMQ: submission.events
+    participant N as Notification.Api :5300
+    participant T as Analytics.Worker
+
+    Note over N,E: Notification.Api tạo hàng đợi riêng và bind submission.graded khi khởi động
+    Note over T,E: Analytics có hàng đợi riêng bind submission.*
+    C->>N: Kết nối SignalR /hubs/submissions
+    C->>A: POST /api/submissions
+    A->>Q: Publish GradingJobMessage
+    A->>E: Publish submission.received
+    E-->>T: Chuyển bản sao qua hàng đợi Analytics
+    A-->>C: 202 Accepted, submissionId, Processing
+    C->>N: WatchSubmission(id), vào nhóm submission:id
+    Q->>W: Giao job chấm bài
+    Note over W: Chấm theo độ dài câu trả lời, chờ khoảng 2 giây
+    W->>E: Publish submission.graded
+    W->>Q: Ack job
+    E-->>N: Chuyển bản sao qua hàng đợi Notification
+    E-->>T: Chuyển bản sao qua hàng đợi Analytics
+    N->>N: Ghi JSONL và lưu thông báo
+    N-->>C: SignalR SubmissionGraded, score
+    N->>E: Ack delivery qua channel RabbitMQ
+    Note over A: Kho trạng thái vẫn là Processing
+```
+
+Sơ đồ thể hiện một lần chạy thành công; job và sự kiện được xử lý bất đồng bộ,
+nên thứ tự log giữa các tiến trình có thể khác nhau. Ack xác nhận delivery trên
+channel RabbitMQ, không phải một sự kiện nghiệp vụ mới.
 
 EduSubmit: client mở SignalR ở Notification.Api (5300), POST bài tới Submission.Api
 (5200), nhận 202 Processing và mã bài. API gửi job vào `edusubmit.grading.jobs`.
