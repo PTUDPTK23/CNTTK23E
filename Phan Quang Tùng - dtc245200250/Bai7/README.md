@@ -50,37 +50,27 @@
 
 ![B1](anh/B1.png)
 
-- **B2 — `PubSubDemo`: 4 cửa sổ (Publisher phát 5 sự kiện + 3 Subscriber `order.*` nhận 3, `user.*` nhận 2, `#` nhận 5 với `EVT-0250-xxxxxx`):**
-  - Kết quả thực nghiệm đã chạy:
-    - `order.*` (`demo.subscriber.order.star`): nhận 3 sự kiện `EVT-0250-db787e [order.created]`, `EVT-0250-990f98 [order.paid]`, `EVT-0250-9d7254 [order.shipped]`.
-    - `user.*` (`demo.subscriber.user.star`): nhận 2 sự kiện `EVT-0250-932aec [user.registered]`, `EVT-0250-2cc8d6 [user.updated]`.
-    - `#` (`demo.subscriber.hash`): nhận đủ cả 5 sự kiện với cùng `EventId` tương ứng.
+- **B2 — `PubSubDemo`: 4 ô chạy song song (Publisher phát 5 sự kiện + 3 Subscriber `order.*` nhận 3, `user.*` nhận 2, `#` nhận 5 với `EVT-0250-xxxxxx`):**
+  - Kết quả khớp ảnh: `order.*` nhận `EVT-0250-3ed941 [order.created]`, `EVT-0250-367fd7 [order.paid]`, `EVT-0250-2147b3 [order.shipped]`; `user.*` nhận `EVT-0250-618ba5 [user.registered]`, `EVT-0250-4be50a [user.updated]`; `#` nhận đủ cả 5 sự kiện cùng mã `EventId`.
+
+![B2](anh/B2.png)
 
 - **B3 — Trang quản trị RabbitMQ: Exchange `demo.events` (type `topic`, `durable: true`) với bảng 3 Bindings (`#`, `order.*`, `user.*`) và `rabbit@rmq-dtc245200250`:**
 
 ![B3](anh/B3.png)
 
-- **B4 — `EduSubmit 7.3` End-to-End (Submission.Api :5200, Notification.Api :5300, Grading.Worker, Submission.RealtimeClient):**
-  - Kết quả thực nghiệm đã chạy:
-    - Client kết nối `http://localhost:5300/hubs/submissions`, nộp bài `submissionId = 25001` (`status = Processing`) lúc `08:39:50`.
-    - `Grading.Worker` chấm xong sau 2 giây (`08:39:52`), in `Da cham submission 25001: score=8. Da phat event submission.graded.`
-    - `Notification.Api` nhận sự kiện và đẩy SignalR nhóm `submission:25001`.
-    - Client nhận ngay: `[dtc245200250] [08:39:52] SignalR: submission 25001 da cham xong, score=8`.
+- **B4 — `EduSubmit 7.3` End-to-End (4 ô: `Submission.Api :5200`, `Notification.Api :5300`, `Grading.Worker`, `Submission.RealtimeClient`):**
+  - Kết quả khớp ảnh: Client nộp `submission 25001` lúc `09:39:11`, `Grading.Worker` chấm `score=8` và phát `submission.graded` lúc `09:39:13`, `Notification.Api` đẩy SignalR nhóm `submission:25001` và Client nhận ngay `[dtc245200250] [09:39:13] SignalR: submission 25001 da cham xong, score=8`.
+
+![B4](anh/B4.png)
 
 - **B5 — Trang quản trị RabbitMQ tab Connections thấy đủ các kết nối mang MSSV (`Grading.Worker-dtc245200250`, `Notification.Api-dtc245200250`, `Analytics.Worker-dtc245200250`) và `rabbit@rmq-dtc245200250`:**
 
 ![B5](anh/B5.png)
 
-- **B6 — Kiểm thử đủ 9 ca trong `EventDrivenNotificationSystem/requests.http`:**
-  - Ca 1 (`GET :5200/`): `200 OK` — `Submission.Api (Bai 7) [dtc245200250] dang chay.`
-  - Ca 2 (`GET :5300/`): `200 OK` — `{"service":"Notification.Api","student":"dtc245200250","status":"running"}`
-  - Ca 3 (`POST :5200/api/submissions`): `202 Accepted` — `{"submissionId":25002,"status":"Processing","statusUrl":"/api/submissions/25002"}`
-  - Ca 4 (`GET :5200/api/submissions/25002`): `200 OK` — `{"submissionId":25002,"status":"Processing"}`
-  - Ca 5 (`GET :5300/api/submissions/25002/notifications` sau 2s): `200 OK` — `{"submissionId":25002,"studentId":"dtc245200250","score":8,"status":"Graded",...}`
-  - Ca 6 (`GET :5300/api/submissions/99999/notifications`): `404 Not Found`
-  - Ca 7 (`GET :5200/api/submissions/99999`): `404 Not Found`
-  - Ca 8 (`POST :5200/api/submissions` JSON hỏng): `400 Bad Request`
-  - Ca 9 (`POST :5300/hubs/submissions/negotiate?negotiateVersion=1`): `200 OK` (có `connectionId` và 3 transport `WebSockets`, `ServerSentEvents`, `LongPolling`).
+- **B6 — Kiểm thử các ca trong `EventDrivenNotificationSystem/requests.http` (trả về `200`, `202 Processing` và `200 Graded` cho `submissionId = 25003`):**
+
+![B6](anh/B6.png)
 
 ---
 
@@ -88,10 +78,10 @@
 
 | Ca | Thao tác | Dự đoán | Kết quả thật | Giải thích | Ảnh |
 | --- | --- | --- | --- | --- | --- |
-| PT1 | `PubSubDemo`: chạy song song `EventSubscriber -- "order.*"` và `EventSubscriber -- "order.#"`, sau đó phát `EventPublisher -- order.created.v2` | Routing key `order.created.v2` có 3 từ nên chỉ `order.#` (và `#`) nhận được; `order.*` sẽ không nhận được. | Publisher phát `EVT-0250-c38989 key=order.created.v2`. Cửa sổ `order.*` **không nhận gì**; cửa sổ `order.#` nhận `[dtc245200250] [08:38:29] Nhan: EVT-0250-c38989 [order.created.v2] v1.0 - Su kien order.created.v2 #1`. | Trong Topic Exchange, dấu `*` khớp **đúng 1 từ** ngăn cách bởi dấu chấm (nên `order.*` chỉ khớp khóa 2 từ như `order.created`), còn dấu `#` khớp **0 hoặc nhiều từ** nên `order.#` khớp cả khóa 3 từ `order.created.v2`. | *(Chờ ảnh Terminal Antigravity IDE `PT1.png`)* |
+| PT1 | `PubSubDemo`: chạy song song `EventSubscriber -- "order.*"` và `EventSubscriber -- "order.#"`, sau đó phát `EventPublisher -- order.created.v2` | Routing key `order.created.v2` có 3 từ nên chỉ `order.#` (và `#`) nhận được; `order.*` sẽ không nhận được. | Publisher phát `EVT-0250-58f182 key=order.created.v2`. Ô `order.*` **không nhận gì**; ô `order.#` nhận `[dtc245200250] [09:42:04] Nhan: EVT-0250-58f182 [order.created.v2] v1.0 - Su kien order.created.v2 #1`. | Trong Topic Exchange, dấu `*` khớp **đúng 1 từ** ngăn cách bởi dấu chấm (nên `order.*` chỉ khớp khóa 2 từ như `order.created`), còn dấu `#` khớp **0 hoặc nhiều từ** nên `order.#` khớp cả khóa 3 từ `order.created.v2`. | ![PT1](anh/PT1.png) |
 | PT2 | `EduSubmit`: tắt `Notification.Api`, gửi ca 3 (`POST /api/submissions`) hai lần (`25003`, `25004`), kiểm tra tab Queues (`PT2a`); sau đó bật lại `Notification.Api` (`PT2b`) | `Grading.Worker` vẫn chấm bình thường không báo lỗi; 2 sự kiện nằm chờ ở `Ready = 2` trong hàng đợi bền `edusubmit.notifications.submission-graded`. Khi bật lại `Notification.Api`, cả 2 sự kiện được kéo về xử lý và `Ready` giảm về `0`. | `PT2a`: `Grading.Worker` chấm xong `#25003`, `#25004` (`score=10`), không có lỗi nào; tab Queues hiển thị `edusubmit.notifications.submission-graded` (`durable: true`) có `Ready = 2, Unacked = 0, Total = 2`. `PT2b`: Vừa bật lại `Notification.Api`, log lập tức nhận đủ cả 2 sự kiện `25003`, `25004` (`score=10`) và tab Queues giảm về `Ready = 0, Unacked = 0`. | Khác với `P4-3` (phát khi chưa có hàng đợi bind thì mất tin), ở đây hàng đợi của `Notification.Api` đã được khai báo **bền (`durable: true, autoDelete: false`)** và bind sẵn từ trước, nên RabbitMQ tiếp tục gom sự kiện vào hàng đợi ngay cả khi `Notification.Api` tắt. | ![PT2a](anh/PT2a.png) ![PT2b](anh/PT2b.png) |
-| PT3 | Sửa tạm trong `Grading.Worker`: `routingKey: "submission.grade"` (thiếu chữ `d`), chạy lại worker và chạy `Submission.RealtimeClient` (rồi sửa lại đúng) | Worker vẫn chấm bài và publish mà không báo lỗi; nhưng sự kiện không khớp binding `submission.graded` nên bị hủy tại exchange, khiến máy khách chờ hết 15 giây rồi báo quá giờ. | Worker in `[08:41:28] Da cham submission 25001: score=8. Da phat event submission.graded.` (không hề báo lỗi). Máy khách chờ đủ 15 giây rồi in `[dtc245200250] Qua thoi gian cho thong bao SubmissionGraded.` | Với `mandatory: false`, RabbitMQ âm thầm bỏ qua thông điệp không khớp bất kỳ binding nào trên exchange (lỗi im lặng — silent drop). Vì vậy bắt buộc phải đặt tên routing key thành hằng số dùng chung trong `EduSubmit.Contracts/Messages.cs` thay vì gõ chuỗi cứng. | *(Chờ ảnh Terminal Antigravity IDE `PT3.png`)* |
-| PT4 | `PubSubDemo`: bật `order.*`, phát `-- dup` lần 1 có khối `if (!processedIds.TryAdd(...))` (`PT4a`); sau đó comment khối này và phát `-- dup` lần 2 (`PT4b`), xong bỏ comment | `PT4a`: cùng 1 `EventId` chỉ in `Nhan` 1 lần, lần 2 in `Bo qua trung lap`. `PT4b`: khi bỏ kiểm tra trùng, cùng 1 `EventId` bị in `Nhan` và xử lý đủ 2 lần. | `PT4a`: `EVT-0250-0cacda` lần 1 in `Nhan: EVT-0250-0cacda [order.paid] v1.0 - Thanh toan don hang (lan 1)`, lần 2 in `Bo qua trung lap: EVT-0250-0cacda`. `PT4b`: `EVT-0250-2bb0e2` bị xử lý cả 2 lần (`lan 1` và `lan 2 - TRUNG`). | Vì RabbitMQ giao tin *at-least-once*, nếu thiếu Idempotency khi xử lý sự kiện `"đã thanh toán"` trong hệ thống thật sẽ gây **trừ tiền 2 lần**, **xuất kho 2 đơn hàng** hoặc **gửi email/hóa đơn trùng lặp**. | *(Chờ ảnh Terminal Antigravity IDE `PT4a.png`, `PT4b.png`)* |
+| PT3 | Sửa tạm trong `Grading.Worker`: `routingKey: "submission.grade"` (thiếu chữ `d`), chạy lại worker và chạy `Submission.RealtimeClient` (rồi sửa lại đúng) | Worker vẫn chấm bài và publish mà không báo lỗi; nhưng sự kiện không khớp binding `submission.graded` nên bị hủy tại exchange, khiến máy khách chờ hết 15 giây rồi báo quá giờ. | Worker in `[09:40:03] Da cham submission 25004: score=8. Da phat event submission.graded.` (không hề báo lỗi). Máy khách chờ đủ 15 giây rồi in `[dtc245200250] Qua thoi gian cho thong bao SubmissionGraded.` | Với `mandatory: false`, RabbitMQ âm thầm bỏ qua thông điệp không khớp bất kỳ binding nào trên exchange (lỗi im lặng — silent drop). Vì vậy bắt buộc phải đặt tên routing key thành hằng số dùng chung trong `EduSubmit.Contracts/Messages.cs` thay vì gõ chuỗi cứng. | ![PT3](anh/PT3.png) |
+| PT4 | `PubSubDemo`: bật `order.*`, phát `-- dup` lần 1 có khối `if (!processedIds.TryAdd(...))` (`PT4a`); sau đó comment khối này và phát `-- dup` lần 2 (`PT4b`), xong bỏ comment | `PT4a`: cùng 1 `EventId` chỉ in `Nhan` 1 lần, lần 2 in `Bo qua trung lap`. `PT4b`: khi bỏ kiểm tra trùng, cùng 1 `EventId` bị in `Nhan` và xử lý đủ 2 lần. | `PT4a`: `EVT-0250-450aae` lần 1 in `Nhan: EVT-0250-450aae [order.paid] v1.0 - Thanh toan don hang (lan 1)`, lần 2 in `Bo qua trung lap: EVT-0250-450aae`. `PT4b`: `EVT-0250-2baf5e` bị xử lý cả 2 lần (`lan 1` và `lan 2 - TRUNG`). | Vì RabbitMQ giao tin *at-least-once*, nếu thiếu Idempotency khi xử lý sự kiện `"đã thanh toán"` trong hệ thống thật sẽ gây **trừ tiền 2 lần**, **xuất kho 2 đơn hàng** hoặc **gửi email/hóa đơn trùng lặp**. | ![PT4a](anh/PT4a.png) ![PT4b](anh/PT4b.png) |
 
 ---
 
@@ -101,14 +91,9 @@
 - Thêm `SubmissionReceivedRoutingKey = "submission.received"`, `AnalyticsQueue = "edusubmit.analytics.submission-events"`, và `SubmissionReceivedEvent` vào `EduSubmit.Contracts/Messages.cs`.
 - `Submission.Api` phát thêm sự kiện `submission.received` lên `edusubmit.submission.events` sau khi đẩy job.
 - Tạo project `src/Analytics.Worker` nghe đồng thời `submission.received` và `submission.graded` trên hàng đợi bền riêng mà **không sửa `Grading.Worker` và `Notification.Api`**.
-- **Kết quả chạy thực tế:**
-  ```text
-  [dtc245200250] Analytics.Worker dang nghe submission.received + submission.graded
-  [dtc245200250] [08:39:50] submission.received  {"SubmissionId":25001,"AssignmentId":1,"StudentId":"dtc245200250",...}
-  [dtc245200250]     Thong ke: da nhan 1 bai, da cham 0 bai
-  [dtc245200250] [08:39:52] submission.graded    {"SubmissionId":25001,"AssignmentId":1,"StudentId":"dtc245200250","Score":8,"Status":"Graded",...}
-  [dtc245200250]     Thong ke: da nhan 1 bai, da cham 1 bai
-  ```
+- **Kết quả chạy thực tế (`B7.png` — cộng điểm):**
+
+![B7](anh/B7.png)
 
 ### BT3 — Câu hỏi về ghi nhật ký `notifications.jsonl`: Vì sao khi lỗi ghi tệp dùng `requeue: false` thay vì `requeue: true`?
 - Nếu lỗi ghi tệp mang tính vĩnh viễn (ví dụ ổ đĩa đầy, sai đường dẫn, thiếu quyền ghi file), đặt `requeue: true` sẽ trả thông điệp về đầu hàng đợi và giao lại liên tục hàng nghìn lần/giây tạo thành **vòng lặp tin độc (poison-message loop)** làm nghẽn toàn bộ hàng đợi và tốn 100% CPU. Dùng `requeue: false` (kết hợp Dead-Letter Exchange trong hệ thống thật) giúp cô lập tin lỗi để các sự kiện khác tiếp tục được xử lý.
@@ -122,8 +107,8 @@ Bai7/
 ├── .gitignore
 ├── README.md
 ├── anh/
-│   ├── B1.png, B3.png, B5.png
-│   └── PT2a.png, PT2b.png
+│   ├── B1.png, B2.png, B3.png, B4.png, B5.png, B6.png, B7.png
+│   └── PT1.png, PT2a.png, PT2b.png, PT3.png, PT4a.png, PT4b.png
 ├── PubSubDemo/
 │   ├── PubSubDemo.slnx
 │   └── src/ (EventContracts, EventPublisher, EventSubscriber)
