@@ -34,9 +34,16 @@ var consumer = new AsyncEventingBasicConsumer(channel);
 consumer.ReceivedAsync += async (_, eventArgs) =>
 {
     var json = Encoding.UTF8.GetString(eventArgs.Body.Span);
-    var job = JsonSerializer.Deserialize<GradingJobMessage>(json);
+    GradingJobMessage? job;
+    try { job = JsonSerializer.Deserialize<GradingJobMessage>(json); }
+    catch (JsonException)
+    {
+        Console.WriteLine($"{StudentInfo.Tag} Job JSON loi: nack, khong requeue.");
+        await channel.BasicNackAsync(eventArgs.DeliveryTag, false, false);
+        return;
+    }
 
-    if (job is null)
+    if (job is null || string.IsNullOrWhiteSpace(job.AnswerText))
     {
         await channel.BasicNackAsync(eventArgs.DeliveryTag, multiple: false, requeue:
 false);
@@ -85,7 +92,8 @@ gradedEvent)
 
     await channel.BasicPublishAsync(
         exchange: MessagingNames.SubmissionEventsExchange,
-        routingKey: MessagingNames.SubmissionGradedRoutingKey,
+        routingKey: Environment.GetEnvironmentVariable("Grading__RoutingKey")
+            ?? MessagingNames.SubmissionGradedRoutingKey,
         mandatory: false,
         basicProperties: properties,
         body: body);

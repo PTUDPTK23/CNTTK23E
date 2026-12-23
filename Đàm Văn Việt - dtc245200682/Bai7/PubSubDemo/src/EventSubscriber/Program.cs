@@ -6,6 +6,7 @@ using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
 var pattern = args.Length > 0 ? args[0] : "order.*";
+var deduplicate = !args.Contains("--no-dedup");
 
 var factory = new ConnectionFactory
 {
@@ -52,7 +53,14 @@ var consumer = new AsyncEventingBasicConsumer(channel);
 consumer.ReceivedAsync += async (_, eventArgs) =>
 {
     var json = Encoding.UTF8.GetString(eventArgs.Body.Span);
-    var evt = JsonSerializer.Deserialize<DemoEvent>(json);
+    DemoEvent? evt;
+    try { evt = JsonSerializer.Deserialize<DemoEvent>(json); }
+    catch (JsonException)
+    {
+        Console.WriteLine($"{StudentInfo.Tag} JSON khong hop le: nack, khong requeue.");
+        await channel.BasicNackAsync(eventArgs.DeliveryTag, false, false);
+        return;
+    }
 
     if (evt is null)
     {
@@ -63,7 +71,7 @@ consumer.ReceivedAsync += async (_, eventArgs) =>
         return;
     }
 
-    if (!processedIds.TryAdd(evt.EventId, 0))
+    if (deduplicate && !processedIds.TryAdd(evt.EventId, 0))
     {
         Console.WriteLine(
             $"{StudentInfo.Tag} Bo qua trung lap: {evt.EventId}");

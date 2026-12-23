@@ -2,6 +2,8 @@ namespace EduSubmit.Contracts;
 
 public static class MessagingNames
 {
+    public const string SubmissionReceivedRoutingKey = "submission.received";
+    public const string AnalyticsQueue = "edusubmit.analytics.submission-events";
 
     public const string GradingQueue = "edusubmit.grading.jobs";
 
@@ -10,6 +12,9 @@ public static class MessagingNames
 
     public const string NotificationQueue = "edusubmit.notifications.submission-graded";
 }
+
+public sealed record SubmissionReceivedEvent(
+    int SubmissionId, int AssignmentId, string StudentId, DateTimeOffset ReceivedAt);
 
 public sealed record SubmitAssignmentRequest(
     int AssignmentId,

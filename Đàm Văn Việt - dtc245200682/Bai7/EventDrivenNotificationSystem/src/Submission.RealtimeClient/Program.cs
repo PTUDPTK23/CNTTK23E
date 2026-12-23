@@ -3,6 +3,8 @@ using System.Net.Http.Json;
 using EduSubmit.Contracts;
 using Microsoft.AspNetCore.SignalR.Client;
 
+try
+{
 var submissionApiUrl = args.Length > 0 ? args[0].TrimEnd('/') : "http://localhost:5200";
 var notificationApiUrl = args.Length > 1 ? args[1].TrimEnd('/') : "http://localhost:5300";
 
@@ -47,4 +49,10 @@ Task.Delay(TimeSpan.FromSeconds(15)));
 if (finished != gradedNotification.Task)
 {
     Console.WriteLine($"{StudentInfo.Tag} Qua thoi gian cho thong bao SubmissionGraded.");
+}
+}
+catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or TaskCanceledException)
+{
+    Console.WriteLine($"{StudentInfo.Tag} Ket noi/yeu cau that bai: {ex.Message}");
+    Environment.ExitCode = 1;
 }
