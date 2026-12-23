@@ -18,8 +18,8 @@ RabbitMQ đang chạy bằng Docker với image `rabbitmq:3-management`, hostnam
 ### Cấu trúc bài làm
 
 - `PubSubDemo/` – Phần 2 của giáo trình.
-- `EventDrivenNotificationSystem/` – Phần 3 của giáo trình.
-- `anh/` – ảnh kiểm thử B1–B6 và ảnh phá thử.
+- `EventDrivenNotificationSystem/` – thư mục để dành cho Phần 3; hiện chưa có mã nguồn.
+- `anh/` – ảnh minh chứng B1–B7.
 
 ### Cách chạy RabbitMQ
 
@@ -28,5 +28,3 @@ docker run --name edusubmit-rabbitmq --hostname rmq-dtc245200592 --rm -p 5672:56
 ```
 
 Trang quản trị: `http://localhost:15672` (tài khoản mặc định `guest` / `guest`).
-
-Ảnh B1 đã được chụp và hiển thị trong cuộc trò chuyện, nhưng chưa được lưu thành tệp trong thư mục `anh/`.
