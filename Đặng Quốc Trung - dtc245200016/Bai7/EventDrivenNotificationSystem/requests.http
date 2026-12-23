@@ -1,6 +1,6 @@
 @api = http://localhost:5200
 @noti = http://localhost:5300
-@id = 1601
+@id = {{submit.response.body.$.submissionId}}
 
 ### 1. Submission.Api health
 GET {{api}}/
@@ -9,6 +9,7 @@ GET {{api}}/
 GET {{noti}}/
 
 ### 3. Submit assignment; copy returned submissionId into @id
+# @name submit
 POST {{api}}/api/submissions
 Content-Type: application/json
 
