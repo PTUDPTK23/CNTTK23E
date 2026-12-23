@@ -117,7 +117,14 @@ stoppingToken);
         consumer.ReceivedAsync += async (_, eventArgs) =>
         {
             var json = Encoding.UTF8.GetString(eventArgs.Body.Span);
-            var gradedEvent = JsonSerializer.Deserialize<SubmissionGradedEvent>(json);
+            SubmissionGradedEvent? gradedEvent;
+            try { gradedEvent = JsonSerializer.Deserialize<SubmissionGradedEvent>(json); }
+            catch (JsonException ex)
+            {
+                logger.LogWarning(ex, "JSON loi: nack khong requeue");
+                await channel.BasicNackAsync(eventArgs.DeliveryTag, false, false);
+                return;
+            }
 
             if (gradedEvent is null)
             {
@@ -127,6 +134,18 @@ requeue: false,
                 return;
             }
 
+            try
+            {
+                await File.AppendAllTextAsync(
+                    Path.Combine(AppContext.BaseDirectory, "notifications.jsonl"),
+                    json + Environment.NewLine, stoppingToken);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                logger.LogError(ex, "Ghi nhat ky that bai: nack khong requeue");
+                await channel.BasicNackAsync(eventArgs.DeliveryTag, false, false);
+                return;
+            }
             store.Save(gradedEvent);
 
             var notification = new SubmissionNotification(
