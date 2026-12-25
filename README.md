@@ -3,6 +3,13 @@
 **Trường Đại học Công nghệ Thông tin & Truyền thông - Đại học Thái Nguyên**
 
 Thư mục nộp bài tập và đồ án của sinh viên lớp **Phát triển ứng dụng phân tán** (K23.K1.D2.2627.CNTT K23E).
+## 📢 Thông báo – Bài 7: Event-driven và pub/sub
+
+- **Hạn nộp (lớp CNTT K23E):** đến **11h25 ngày 23/12/2026**. **Không nộp đúng hạn: 0 điểm.**
+- Tên PR: `Bai7 - MSSV - Họ tên`; chỉ sửa trong thư mục của mình.
+- Thang 10: Chạy được 4 · Phá thử có ảnh 2 · Giải thích 2 · `requests.http` 1 · Git & PR 1; cộng tối đa 0,5.
+- Tiêu chí đầy đủ: [TieuChiCham_Bai7.md](TieuChiCham_Bai7.md)
+
 ## 📢 Thông báo – Bài 6: RabbitMQ và Worker Service (cập nhật 17/12/2026)
 
 **Hạn nộp (lớp CNTT K23E): đến 23h00 ngày 17/12/2026.** Không nộp: 0 điểm. Các bài cũ (Bài 1–5) không chấm trong đợt này.
