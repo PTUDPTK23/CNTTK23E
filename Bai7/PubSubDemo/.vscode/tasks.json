@@ -1,0 +1,252 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "build-PubSubDemo",
+			"type": "shell",
+			"command": "dotnet",
+			"args": [
+				"build",
+				"PubSubDemo.slnx",
+				"--nologo"
+			],
+			"isBackground": false,
+			"problemMatcher": [
+				"$msCompile"
+			]
+		},
+		{
+			"label": "build-PubSubDemo-after-MSSV",
+			"type": "shell",
+			"command": "dotnet",
+			"args": [
+				"build",
+				"PubSubDemo.slnx",
+				"--nologo"
+			],
+			"isBackground": false,
+			"problemMatcher": [
+				"$msCompile"
+			]
+		},
+		{
+			"label": "create-EduSubmit-projects",
+			"type": "shell",
+			"command": "dotnet",
+			"args": [
+				"new",
+				"sln",
+				"-n",
+				"EventDrivenNotificationSystem",
+				"-o",
+				"c:\\Thung Tuan Bang - DTC245200302\\Bai7\\EventDrivenNotificationSystem"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "create-EduSubmit-project-folders",
+			"type": "shell",
+			"command": "dotnet",
+			"args": [
+				"new",
+				"classlib",
+				"-n",
+				"EduSubmit.Contracts",
+				"-o",
+				"c:\\Thung Tuan Bang - DTC245200302\\Bai7\\EventDrivenNotificationSystem\\src\\EduSubmit.Contracts",
+				"--force"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "create-Submission-API",
+			"type": "shell",
+			"command": "dotnet",
+			"args": [
+				"new",
+				"web",
+				"-n",
+				"Submission.Api",
+				"-o",
+				"c:\\Thung Tuan Bang - DTC245200302\\Bai7\\EventDrivenNotificationSystem\\src\\Submission.Api",
+				"--force"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "create-Grading-Worker",
+			"type": "shell",
+			"command": "dotnet",
+			"args": [
+				"new",
+				"console",
+				"-n",
+				"Grading.Worker",
+				"-o",
+				"c:\\Thung Tuan Bang - DTC245200302\\Bai7\\EventDrivenNotificationSystem\\src\\Grading.Worker",
+				"--force"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "create-Notification-API",
+			"type": "shell",
+			"command": "dotnet",
+			"args": [
+				"new",
+				"web",
+				"-n",
+				"Notification.Api",
+				"-o",
+				"c:\\Thung Tuan Bang - DTC245200302\\Bai7\\EventDrivenNotificationSystem\\src\\Notification.Api",
+				"--force"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "create-Realtime-Client",
+			"type": "shell",
+			"command": "dotnet",
+			"args": [
+				"new",
+				"console",
+				"-n",
+				"Submission.RealtimeClient",
+				"-o",
+				"c:\\Thung Tuan Bang - DTC245200302\\Bai7\\EventDrivenNotificationSystem\\src\\Submission.RealtimeClient",
+				"--force"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "create-Analytics-Worker",
+			"type": "shell",
+			"command": "dotnet",
+			"args": [
+				"new",
+				"console",
+				"-n",
+				"Analytics.Worker",
+				"-o",
+				"c:\\Thung Tuan Bang - DTC245200302\\Bai7\\EventDrivenNotificationSystem\\src\\Analytics.Worker",
+				"--force"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "build-all-Bai7",
+			"type": "shell",
+			"command": "dotnet",
+			"args": [
+				"build",
+				"c:\\Thung Tuan Bang - DTC245200302\\Bai7\\EventDrivenNotificationSystem\\EventDrivenNotificationSystem.slnx",
+				"--nologo"
+			],
+			"isBackground": false,
+			"problemMatcher": [
+				"$msCompile"
+			]
+		},
+		{
+			"label": "build-EduSubmit",
+			"type": "shell",
+			"command": "dotnet",
+			"args": [
+				"build",
+				"c:\\Thung Tuan Bang - DTC245200302\\Bai7\\EventDrivenNotificationSystem\\EventDrivenNotificationSystem.slnx",
+				"--nologo"
+			],
+			"isBackground": false,
+			"problemMatcher": [
+				"$msCompile"
+			]
+		},
+		{
+			"label": "build-PubSubDemo-final",
+			"type": "shell",
+			"command": "dotnet",
+			"args": [
+				"build",
+				"PubSubDemo.slnx",
+				"--nologo"
+			],
+			"isBackground": false,
+			"problemMatcher": [
+				"$msCompile"
+			]
+		},
+		{
+			"label": "verify-PubSub-final",
+			"type": "shell",
+			"command": "dotnet",
+			"args": [
+				"build",
+				"PubSubDemo.slnx",
+				"--nologo"
+			],
+			"isBackground": false,
+			"problemMatcher": [
+				"$msCompile"
+			]
+		},
+		{
+			"label": "create-placeholder-PNG-files",
+			"type": "shell",
+			"command": "powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"$folder='C:\\Thung Tuan Bang - DTC245200302\\Bai7\\anh'; New-Item -ItemType Directory -Force -Path $folder | Out-Null; $names=@('B1','B2','B3','B4','B5','B6','B7','PT1','PT2a','PT2b','PT3','PT4a','PT4b'); $png=[Convert]::FromBase64String('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='); foreach($name in $names){[IO.File]::WriteAllBytes((Join-Path $folder ($name+'.png')),$png)}"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "make-placeholder-project",
+			"type": "shell",
+			"command": "dotnet",
+			"args": [
+				"new",
+				"console",
+				"-n",
+				"CreatePlaceholders",
+				"-o",
+				"C:\\Thung Tuan Bang - DTC245200302\\Bai7\\.CreatePlaceholders",
+				"--force"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "run-placeholder-project",
+			"type": "shell",
+			"command": "dotnet",
+			"args": [
+				"run",
+				"--project",
+				"C:\\Thung Tuan Bang - DTC245200302\\Bai7\\.CreatePlaceholders\\CreatePlaceholders.csproj"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "remove-placeholder-project",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"rmdir /s /q \"C:\\Thung Tuan Bang - DTC245200302\\Bai7\\.CreatePlaceholders\""
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}
