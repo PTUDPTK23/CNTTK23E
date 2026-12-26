@@ -67,4 +67,4 @@ Cập nhật: 26/12/2026. Hạn nộp: 11h25 ngày 23/12/2026. Không nộp đú
 | DTC245200860 | Trần Thị Huyền Trang | — | Không nộp | — | — | — | — | — | — | 0 | Không có PR Bài 7 |
 | DTC245200935 | Mã Dương Quốc | — | Không nộp | — | — | — | — | — | — | 0 | Không có PR Bài 7 |
 | DTC245200988 | Lường Thị Giang | #450 | Đúng hạn | 4 | 1,75 | 0 | 1 | 1 | 0,5 | 8,25 | 0,25: PT4; Giải thích 0/2 (tạm) |
-| DTC251200016 | Nguyễn Công Vĩnh | #436 | Đúng hạn | 4 | 2 | 0,75 | 1 | 0,75 | 0 | 8,5 | Giải thích 0.75/2 (tạm); tên PR sai |
+| DTC251200016 | Nguyễn Công Vĩnh | #436 | Đúng hạn | 4 | 2 | 0,75 | 1 | 1 | 0 | 8,75 | Giải thích 0.75/2 (tạm); đã đổi tên PR đúng hạn 26/12 |
