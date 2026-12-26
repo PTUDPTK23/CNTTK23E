@@ -1,9 +1,8 @@
-# Bảng điểm Bài 7 – CNTT K23E (tạm thời)
+# Bảng điểm Bài 7 – CNTT K23E (chấm sau hạn đổi tên 26/12)
 
-Cập nhật: 25/12/2026. Hạn nộp: 11h25 ngày 23/12/2026. Không nộp đúng hạn: 0 điểm. Tiêu chí: [TieuChiCham_Bai7.md](TieuChiCham_Bai7.md).
+Cập nhật: 26/12/2026. Hạn nộp: 11h25 ngày 23/12/2026. Không nộp đúng hạn: 0 điểm. Tiêu chí: [TieuChiCham_Bai7.md](TieuChiCham_Bai7.md).
 
-- Điểm là tạm thời, giảng viên còn rà soát. Phần giải thích và dự đoán/giải thích phá thử đang được chấm tự động.
-- Dòng "Chờ đổi tên PR": chấm sau khi PR được đặt lại đúng tên.
+- Giảng viên còn rà soát. Phần giải thích và dự đoán/giải thích phá thử đang được chấm tự động.
 - Phúc khảo bằng bình luận trên PR tương ứng.
 
 | MSSV | Họ tên | PR | Mốc nộp | Chạy được (4) | Phá thử (2) | Giải thích (2) | requests.http (1) | Git & PR (1) | Cộng (0,5) | Điểm (/10) | Ghi chú |
@@ -33,7 +32,7 @@ Cập nhật: 25/12/2026. Hạn nộp: 11h25 ngày 23/12/2026. Không nộp đú
 | DTC245200211 | Trịnh Ngọc Tường | #438 | Đúng hạn | 4 | 1,25 | 1 | 1 | 1 | 0,5 | 8,75 | 0,25: PT2 (thiếu dự đoán/giải thích), PT3 (thiếu dự đoán/giải thích), PT4 (thiếu dự đoán/giải thích); Giải thích 1/2 (tạm) |
 | DTC245200226 | Hoàng Xuân Đoàn | #423 | Đúng hạn | 1 | 0 | 0,25 | 1 | 1 | 0 | 3,25 | Thiếu/không hợp lệ ảnh B1,B2,B3,B4,B5,B6; 0 điểm PT1,PT2,PT3,PT4; Giải thích 0.25/2 (tạm) |
 | DTC245200250 | Phan Quang Tùng | #412 | Đúng hạn | 4 | 2 | 1 | 1 | 1 | 0,5 | 9,5 | Giải thích 1/2 (tạm) |
-| DTC245200287 | Phạm Bảo Lâm | #455 | Sau hạn | — | — | — | — | — | — | Chờ đổi tên PR | Bài 7 có commit trong PR đặt tên Bai6; xem bình luận trên PR |
+| DTC245200287 | Phạm Bảo Lâm | #393 | Đúng hạn | 4 | 2 | 0 | 1 | 0,75 | 0,5 | 8,25 | Chấm bản commit 11:18 ngày 23/12 (trước hạn); Giải thích 0/2: README không có 3 câu trả lời; tên PR đặt sai (Bai6), đã đổi sau hạn nộp |
 | DTC245200302 | Thùng Tuấn Bằng | #456 | Sau hạn | — | — | — | — | — | — | 0 | Nộp sau hạn → 0 |
 | DTC245200309 | Phan Thế Vinh | #452 | Sau hạn | — | — | — | — | — | — | 0 | Nộp sau hạn → 0 |
 | DTC245200327 | Nguyễn Doãn Thành Long | #448 | Đúng hạn | 2 | 2 | 1 | 1 | 1 | 0,5 | 7,5 | Thiếu/không hợp lệ ảnh B1,B2,B3,B6; Giải thích 1/2 (tạm) |
@@ -49,7 +48,7 @@ Cập nhật: 25/12/2026. Hạn nộp: 11h25 ngày 23/12/2026. Không nộp đú
 | DTC245200559 | Hoàng Công Chiến | — | Không nộp | — | — | — | — | — | — | 0 | Không có PR Bài 7 |
 | DTC245200571 | Thàng Xuân Lập | — | Không nộp | — | — | — | — | — | — | 0 | Không có PR Bài 7 |
 | DTC245200592 | Thào A Pông | #432 | Đúng hạn | 2 | 0 | 0 | 0 | 0,75 | 0,5 | 3,25 | Code thiếu thành phần; Thiếu/không hợp lệ ảnh B4,B5,B6; 0 điểm PT1,PT2,PT3,PT4; Giải thích 0/2 (tạm); requests.http không có; tên PR sai |
-| DTC245200607 | Sùng A Dà | #433 | Đúng hạn | — | — | — | — | — | — | Chờ đổi tên PR | Bài 7 có commit trong PR đặt tên Bai6; xem bình luận trên PR |
+| DTC245200607 | Sùng A Dà | #433 | Đúng hạn | 1 | 0 | 0 | 1 | 1 | 0 | 3 | Chấm lại 26/12: bỏ 0,25 đã tính nhầm từ ảnh phá thử của Bài 6; Thiếu/không hợp lệ ảnh B1,B2,B3,B4,B5,B6; 0 điểm PT1,PT2,PT3,PT4; Giải thích 0/2 (tạm) |
 | DTC245200615 | Trần Tuấn Anh | #442 | Đúng hạn | 2 | 1 | 0,75 | 1 | 1 | 0,5 | 6,25 | Thiếu/không hợp lệ ảnh B3,B4,B5,B6; 0,25: PT1 (thiếu dự đoán/giải thích), PT2 (thiếu dự đoán/giải thích), PT3 (thiếu dự đoán/giải thích), PT4 (thiếu dự đoán/giải thích); Giải thích 0.75/2 (tạm) |
 | DTC245200623 | Hoàng Lý Trần Dương | — | Không nộp | — | — | — | — | — | — | 0 | Không có PR Bài 7 |
 | DTC245200665 | Giáp Đăng Khoa | #416 | Đúng hạn | 2 | 1 | 0 | 0,5 | 0,25 | 0,5 | 4,25 | Thiếu/không hợp lệ ảnh B1,B3,B5,B6; 0,25: PT1 (thiếu dự đoán/giải thích), PT2 (thiếu dự đoán/giải thích), PT3 (thiếu dự đoán/giải thích), PT4 (thiếu dự đoán/giải thích); Giải thích 0/2 (tạm); requests.http thiếu ca/mã mong đợi; 1 commit; sửa ngoài thư mục mình |

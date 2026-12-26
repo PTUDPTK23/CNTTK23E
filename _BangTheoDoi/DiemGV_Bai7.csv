@@ -24,7 +24,7 @@ dtc245200209,Trần Thị Dung,4,2,1,1,1,0.5,9.5,Giải thích 1/2 (tạm)
 dtc245200211,Trịnh Ngọc Tường,4,1.25,1,1,1,0.5,8.75,"0,25: PT2 (thiếu dự đoán/giải thích), PT3 (thiếu dự đoán/giải thích), PT4 (thiếu dự đoán/giải thích); Giải thích 1/2 (tạm)"
 dtc245200226,Hoàng Xuân Đoàn,1,0,0.25,1,1,0,3.25,"Thiếu/không hợp lệ ảnh B1,B2,B3,B4,B5,B6; 0 điểm PT1,PT2,PT3,PT4; Giải thích 0.25/2 (tạm)"
 dtc245200250,Phan Quang Tùng,4,2,1,1,1,0.5,9.5,Giải thích 1/2 (tạm)
-dtc245200287,Phạm Bảo Lâm,,,,,,,,"Chờ đổi tên PR, chưa có điểm cuối"
+dtc245200287,Phạm Bảo Lâm,4,2,0,1,0.75,0.5,8.25,"Chấm bản commit 11:18 ngày 23/12 (trước hạn); Giải thích 0/2: README không có 3 câu trả lời; tên PR đặt sai (Bai6), đã đổi sau hạn nộp"
 dtc245200302,Thùng Tuấn Bằng,0,0,0,0,0,0,0,Nộp sau hạn → 0
 dtc245200309,Phan Thế Vinh,0,0,0,0,0,0,0,Nộp sau hạn → 0
 dtc245200327,Nguyễn Doãn Thành Long,2,2,1,1,1,0.5,7.5,"Thiếu/không hợp lệ ảnh B1,B2,B3,B6; Giải thích 1/2 (tạm)"
@@ -40,7 +40,7 @@ dtc245200501,Dương Văn Thịnh,3.75,0.25,0.25,1,1,0,6.25,"Ảnh đạt một 
 dtc245200559,Hoàng Công Chiến,0,0,0,0,0,0,0,Không có PR Bài 7
 dtc245200571,Thàng Xuân Lập,0,0,0,0,0,0,0,Không có PR Bài 7
 dtc245200592,Thào A Pông,2,0,0,0,0.75,0.5,3.25,"Code thiếu thành phần; Thiếu/không hợp lệ ảnh B4,B5,B6; 0 điểm PT1,PT2,PT3,PT4; Giải thích 0/2 (tạm); requests.http không có; tên PR sai"
-dtc245200607,Sùng A Dà,,,,,,,,"Chờ đổi tên PR, chưa có điểm cuối"
+dtc245200607,Sùng A Dà,1,0,0,1,1,0,3,"Chấm lại 26/12: bỏ 0,25 đã tính nhầm từ ảnh phá thử của Bài 6; Thiếu/không hợp lệ ảnh B1,B2,B3,B4,B5,B6; 0 điểm PT1,PT2,PT3,PT4; Giải thích 0/2 (tạm)"
 dtc245200615,Trần Tuấn Anh,2,1,0.75,1,1,0.5,6.25,"Thiếu/không hợp lệ ảnh B3,B4,B5,B6; 0,25: PT1 (thiếu dự đoán/giải thích), PT2 (thiếu dự đoán/giải thích), PT3 (thiếu dự đoán/giải thích), PT4 (thiếu dự đoán/giải thích); Giải thích 0.75/2 (tạm)"
 dtc245200623,Hoàng Lý Trần Dương,0,0,0,0,0,0,0,Không có PR Bài 7
 dtc245200665,Giáp Đăng Khoa,2,1,0,0.5,0.25,0.5,4.25,"Thiếu/không hợp lệ ảnh B1,B3,B5,B6; 0,25: PT1 (thiếu dự đoán/giải thích), PT2 (thiếu dự đoán/giải thích), PT3 (thiếu dự đoán/giải thích), PT4 (thiếu dự đoán/giải thích); Giải thích 0/2 (tạm); requests.http thiếu ca/mã mong đợi; 1 commit; sửa ngoài thư mục mình"
