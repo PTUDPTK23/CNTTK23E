@@ -2,7 +2,7 @@
 
 - **Sinh viên:** Diệp Quang Trường — **MSSV:** `dtc245200019`
 - **Mã bài nộp / tiền tố sự kiện:** `1901`, `1902`, ... (`0019 × 100 + 1`) và `EVT-0019-<6 ký tự>`
-- **Môi trường kiểm chứng:** `.NET 11 SDK` (`11.0.101`) + **RabbitMQ `4.4.2` / Erlang `28.5.0.10`** (`localhost:5672`, Management UI `http://localhost:15672`). *(Lưu ý: máy Windows chạy RabbitMQ portable trực tiếp thay cho Docker Desktop nên Management UI hiển thị node `rabbit@DESKTOP-EF8GM7D`).*
+- **Môi trường kiểm chứng:** `.NET 11 SDK` (`11.0.101`) + **RabbitMQ `4.4.2` / Erlang `28.5.0.10`** (`localhost:5672`, Management UI `http://localhost:15672`, Cluster `rabbit@rmq-dtc245200019`).
 
 ---
 
@@ -101,7 +101,45 @@ dotnet run --project src/Submission.RealtimeClient
 
 ---
 
-## 4. Phá thử `PT1` – `PT4` (Dự đoán, Kết quả thật & Giải thích)
+## 4. Giải thích kiến trúc & các câu hỏi trọng tâm
+
+### Câu 1: So sánh Bài 6 (Hàng đợi công việc) và Bài 7 (Event-driven & Pub/Sub)
+| Tiêu chí | Bài 6 (Work Queue / Hàng đợi công việc) | Bài 7 (Event-driven & Pub/Sub) |
+| --- | --- | --- |
+| **Bản chất thông điệp** | **Mệnh lệnh** (*"hãy chấm bài này"* — `GradingJobMessage`). | **Sự kiện** (*"bài X đã chấm xong"* — `SubmissionGradedEvent`, thì quá khứ). |
+| **Cách gửi** | Gửi qua exchange mặc định (`string.Empty`) với `routingKey = tên hàng đợi`. Bên gửi biết tên hàng đợi. | Gửi lên **Topic Exchange** (`edusubmit.submission.events` / `demo.events`) kèm `routingKey`. Bên phát **không biết ai nhận**. |
+| **Cách nhận** | Nhiều worker dùng **chung 1 hàng đợi** → RabbitMQ **chia việc** (mỗi tin chỉ giao cho 1 worker). | Mỗi dịch vụ quan tâm tự tạo **hàng đợi riêng** và `QueueBind` vào exchange → mỗi dịch vụ nhận **1 bản sao** độc lập. |
+
+### Câu 2: Sơ đồ luồng 7 bước của `EduSubmit 7.3` (Event-driven + SignalR)
+```text
+  [Submission.RealtimeClient] ──(1) POST /api/submissions──> [Submission.Api :5200] ──> 202 Accepted
+         │                                                           │
+         │ (SignalR WatchSubmission)                                 │ (2) job -> edusubmit.grading.jobs
+         ▼                                                           ▼
+  [Notification.Api :5300] <──(5,6) queue bền + bind──── [Topic Exchange: edusubmit.submission.events]
+    │   (SignalR Hub)                                                ▲
+    │                                                                │ (4) publish submission.graded
+    └────(7) Push SubmissionGraded (nhóm submission:{id})────> [Grading.Worker] <──(3) nhận job, chấm 2s
+```
+
+### Câu 3: Vai trò của Exchange, Routing key, Binding và phân biệt `*` vs `#`
+- **Exchange ("bảng tin"):** Nhận tin từ Publisher rồi chép sang các hàng đợi khớp quy tắc binding. Exchange **không giữ tin** — nếu phát lúc chưa có hàng đợi nào bind thì sự kiện mất hẳn (`P4-3`, `E5-4`).
+- **Routing key & Binding:** Routing key là chủ đề gắn trên mỗi tin (các từ ngăn bởi dấu chấm `.`, ví dụ `order.created`, `submission.graded`); Binding là lời đăng ký của hàng đợi theo mẫu pattern trên Topic Exchange.
+- **Phân biệt `*` và `#`:**
+  - `*` khớp **đúng 1 từ**: `order.*` khớp `order.created` nhưng **không** khớp `order.created.v2` (3 từ — chứng minh ở `PT1`).
+  - `#` khớp **0 hoặc nhiều từ**: `order.#` khớp cả `order.created` lẫn `order.created.v2`; `#` khớp mọi chủ đề.
+
+### Câu 4: Vì sao `PubSubDemo` dùng hàng đợi tạm (`exclusive`) còn `Notification.Api` dùng hàng đợi bền (`durable: true`)?
+- `PubSubDemo` dùng `durable: false, exclusive: true, autoDelete: true` để minh họa nhanh trên mỗi kết nối: tắt subscriber là hàng đợi tự xóa (và nếu mở 2 cửa sổ cùng tên `exclusive` sẽ gặp `RESOURCE_LOCKED` ở `P7-3`).
+- `Notification.Api` và `Analytics.Worker` dùng `durable: true, exclusive: false, autoDelete: false` để khi dịch vụ tạm dừng hoặc nâng cấp (`PT2a`), hàng đợi vẫn giữ toàn bộ sự kiện ở trạng thái `Ready` và tự động giao lại đầy đủ khi dịch vụ bật lại (`PT2b`).
+
+### Câu 5: Vì sao `Grading.Worker` phát `submission.graded` TRƯỚC rồi mới `BasicAckAsync` SAU, và vì sao `Submission.Api` vẫn trả `Processing`?
+- **Publish trước, Ack sau:** Nếu Ack trước rồi worker sập trước khi publish thì job bị xóa và sự kiện không bao giờ được phát → **mất kết quả vĩnh viễn**. Phát sự kiện trước rồi mới Ack giúp đảm bảo *at-least-once* (nếu sập ở giữa thì job được giao lại); phía nhận chống trùng bằng `EventId` (`ConcurrentDictionary.TryAdd` ở `PT4a`).
+- **`Submission.Api` vẫn `Processing` (`E6-5`):** Vì `Submission.Api` chỉ đẩy job vào hàng đợi công việc, còn kết quả đi theo sự kiện tới `Notification.Api`. Muốn `Submission.Api` tự cập nhật sang `Graded` mà không để worker gọi HTTP về API, chỉ cần cho `Submission.Api` đăng ký thêm một `BackgroundService` với hàng đợi riêng bind vào `submission.graded`.
+
+---
+
+## 5. Phá thử `PT1` – `PT4` (Dự đoán, Kết quả thật & Giải thích)
 
 | Ca | Thao tác phá thử | Dự đoán trước khi chạy | Kết quả thật quan sát được | Giải thích | Ảnh minh chứng |
 | --- | --- | --- | --- | --- | --- |
@@ -112,7 +150,7 @@ dotnet run --project src/Submission.RealtimeClient
 
 ---
 
-## 5. Bài tập mở rộng (Phần 5: `BT1`, `BT3`)
+## 6. Bài tập mở rộng (Phần 5: `BT1`, `BT3`)
 
 - **BT1 (`Analytics.Worker` — ảnh `B7.png`):**
   - Thêm dịch vụ thứ 3 `Analytics.Worker` lắng nghe hàng đợi bền riêng `edusubmit.analytics.submission-events` bind cả `submission.received` (do `Submission.Api` phát) và `submission.graded` (do `Grading.Worker` phát) mà **không cần sửa `Grading.Worker` hay `Notification.Api`**.
