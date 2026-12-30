@@ -1,0 +1,52 @@
+[
+  {
+    "method": "POST",
+    "url": "http://localhost:5200/api/submissions",
+    "status": 202,
+    "elapsedMs": 130,
+    "body": {
+      "submissionId": 68209,
+      "status": "Processing",
+      "statusUrl": "/api/submissions/68209"
+    }
+  },
+  {
+    "method": "GET",
+    "url": "http://localhost:5300/api/submissions/68209/notifications",
+    "status": 200,
+    "elapsedMs": 7,
+    "body": {
+      "submissionId": 68209,
+      "studentId": "dtc245200682",
+      "score": 8,
+      "status": "Graded",
+      "gradedAt": "2026-12-30T02:25:25.7114464+00:00"
+    }
+  },
+  {
+    "method": "GET",
+    "url": "http://localhost:15688/api/exchanges/%2F/edusubmit.submission.events/bindings/source",
+    "status": 200,
+    "elapsedMs": 7,
+    "body": [
+      {
+        "source": "edusubmit.submission.events",
+        "vhost": "/",
+        "destination": "edusubmit.analytics.submission-events",
+        "destination_type": "queue",
+        "routing_key": "submission.*",
+        "arguments": {},
+        "properties_key": "submission.%2A"
+      },
+      {
+        "source": "edusubmit.submission.events",
+        "vhost": "/",
+        "destination": "edusubmit.notifications.submission-graded",
+        "destination_type": "queue",
+        "routing_key": "submission.graded",
+        "arguments": {},
+        "properties_key": "submission.graded"
+      }
+    ]
+  }
+]

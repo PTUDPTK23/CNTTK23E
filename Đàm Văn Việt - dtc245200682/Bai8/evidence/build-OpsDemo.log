@@ -1,0 +1,12 @@
+PS D:\ptudpt\bai8\OpsDemo> dotnet build -c Release
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  WebApi -> D:\ptudpt\bai8\OpsDemo\src\WebApi\bin\Release\net10.0\WebApi.dll
+  BackendWorker -> D:\ptudpt\bai8\OpsDemo\src\BackendWorker\bin\Release\net10.0\BackendWorker.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.31
+

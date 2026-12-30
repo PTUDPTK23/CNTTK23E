@@ -1,0 +1,14 @@
+docker :  Container edusubmit-dtc245200682-grading-worker-1 Running 
+At D:\ptudpt\bai8\capture.ps1:61 char:4
++    docker compose run --rm realtime-client 2> "$base/evidence/B5-comp ...
++    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Container edus...rker-1 Running :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ Container edusubmit-dtc245200682-rabbitmq-1 Running 
+ Container edusubmit-dtc245200682-submission-api-1 Running 
+ Container edusubmit-dtc245200682-notification-api-1 Running 
+ Container edusubmit-dtc245200682-rabbitmq-1 Waiting 
+ Container edusubmit-dtc245200682-rabbitmq-1 Healthy 
+ Container edusubmit-dtc245200682-realtime-client-run-1f16c0baf8c8 Creating 
+ Container edusubmit-dtc245200682-realtime-client-run-1f16c0baf8c8 Created 

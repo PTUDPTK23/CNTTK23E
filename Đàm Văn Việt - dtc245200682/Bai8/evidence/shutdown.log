@@ -1,0 +1,133 @@
+[dtc245200682] 2026-12-30T09:31:54.365615+07:00 PHASE shutdown
+PS D:\ptudpt\bai8\OpsDemo> docker compose stop backendworker
+
+Container opsdemo-dtc245200682-backendworker-1 Stopping 
+ Container opsdemo-dtc245200682-backendworker-1 Stopped
+PS D:\ptudpt\bai8\OpsDemo> docker inspect opsdemo-dtc245200682-backendworker-1 --format {{.State.ExitCode}}
+0
+PS D:\ptudpt\bai8\OpsDemo> docker compose logs backendworker
+backendworker-1  | info: DemoWorkerService[0]
+backendworker-1  |       [dtc245200682] Worker bat dau. PID=1, May=4ee97b1ee638
+backendworker-1  | info: Microsoft.Hosting.Lifetime[14]
+backendworker-1  |       Now listening on: http://[::]:8080
+backendworker-1  | info: Microsoft.Hosting.Lifetime[0]
+backendworker-1  |       Application started. Press Ctrl+C to shut down.
+backendworker-1  | info: Microsoft.Hosting.Lifetime[0]
+backendworker-1  |       Hosting environment: Production
+backendworker-1  | info: Microsoft.Hosting.Lifetime[0]
+backendworker-1  |       Content root path: /app
+backendworker-1  | warn: Program[0]
+backendworker-1  |       [dtc245200682] BAT loi gia lap: fail x 2 lan (delay 3000 ms)
+backendworker-1  | info: Program[0]
+backendworker-1  |       [dtc245200682] Nhan GET /api/work lan 1 (loi gia lap: fail)
+backendworker-1  | info: Program[0]
+backendworker-1  |       [dtc245200682] Nhan GET /api/work lan 2 (loi gia lap: fail)
+backendworker-1  | info: Program[0]
+backendworker-1  |       [dtc245200682] Nhan GET /api/work lan 3 (loi gia lap: none)
+backendworker-1  | warn: Program[0]
+backendworker-1  |       [dtc245200682] BAT loi gia lap: lose-reply x 1 lan (delay 3000 ms)
+backendworker-1  | info: Program[0]
+backendworker-1  |       [dtc245200682] Nhan POST /api/tasks job=68201 key=(khong co) -> task #1
+backendworker-1  | warn: Program[0]
+backendworker-1  |       [dtc245200682] Da xu ly task #1 nhung GIA LAP MAT PHAN HOI (tra 500)
+backendworker-1  | info: DemoWorkerService[0]
+backendworker-1  |       [dtc245200682] Xu ly 1 task, tong 1 luc 02:27:23
+backendworker-1  | info: Program[0]
+backendworker-1  |       [dtc245200682] Nhan POST /api/tasks job=68201 key=(khong co) -> task #2
+backendworker-1  | info: DemoWorkerService[0]
+backendworker-1  |       [dtc245200682] Xu ly 1 task, tong 2 luc 02:27:28
+backendworker-1  | warn: Program[0]
+backendworker-1  |       [dtc245200682] BAT loi gia lap: lose-reply x 1 lan (delay 3000 ms)
+backendworker-1  | info: Program[0]
+backendworker-1  |       [dtc245200682] Nhan POST /api/tasks job=68202 key=dtc245200682-1798597651303775000 -> task #3
+backendworker-1  | warn: Program[0]
+backendworker-1  |       [dtc245200682] Da xu ly task #3 nhung GIA LAP MAT PHAN HOI (tra 500)
+backendworker-1  | info: Program[0]
+backendworker-1  |       [dtc245200682] Nhan POST /api/tasks job=68202 key=dtc245200682-1798597651303775000 -> task #3 (TRUNG KHOA - tra lai ket qua cu)
+backendworker-1  | info: DemoWorkerService[0]
+backendworker-1  |       [dtc245200682] Xu ly 1 task, tong 3 luc 02:27:33
+backendworker-1  | info: Microsoft.Hosting.Lifetime[0]
+backendworker-1  |       Application is shutting down...
+backendworker-1  | info: DemoWorkerService[0]
+backendworker-1  |       [dtc245200682] Worker dang dung (SIGTERM)... xu ly not 0 task, da xu ly 3 task. Tam biet!
+PS D:\ptudpt\bai8\OpsDemo> docker compose start backendworker
+
+Container opsdemo-dtc245200682-backendworker-1 Starting 
+ Container opsdemo-dtc245200682-backendworker-1 Started
+PS D:\ptudpt\bai8\OpsDemo> docker compose kill backendworker
+
+Container opsdemo-dtc245200682-backendworker-1 Killing 
+ Container opsdemo-dtc245200682-backendworker-1 Killed
+PS D:\ptudpt\bai8\OpsDemo> docker compose ps -a
+NAME                                   IMAGE                                COMMAND                  SERVICE         CREATED         STATUS                                PORTS
+opsdemo-dtc245200682-backendworker-1   opsdemo-dtc245200682-backendworker   "dotnet BackendWorke…"   backendworker   5 minutes ago   Exited (137) Less than a second ago   
+opsdemo-dtc245200682-webapi-1          opsdemo-dtc245200682-webapi          "dotnet WebApi.dll"      webapi          5 minutes ago   Up 5 minutes (healthy)                0.0.0.0:5000->8080/tcp, [::]:5000->8080/tcp
+PS D:\ptudpt\bai8\OpsDemo> docker inspect opsdemo-dtc245200682-backendworker-1 --format {{.State.ExitCode}}
+137
+PS D:\ptudpt\bai8\OpsDemo> docker compose logs backendworker
+backendworker-1  | info: DemoWorkerService[0]
+backendworker-1  |       [dtc245200682] Worker bat dau. PID=1, May=4ee97b1ee638
+backendworker-1  | info: Microsoft.Hosting.Lifetime[14]
+backendworker-1  |       Now listening on: http://[::]:8080
+backendworker-1  | info: Microsoft.Hosting.Lifetime[0]
+backendworker-1  |       Application started. Press Ctrl+C to shut down.
+backendworker-1  | info: Microsoft.Hosting.Lifetime[0]
+backendworker-1  |       Hosting environment: Production
+backendworker-1  | info: Microsoft.Hosting.Lifetime[0]
+backendworker-1  |       Content root path: /app
+backendworker-1  | warn: Program[0]
+backendworker-1  |       [dtc245200682] BAT loi gia lap: fail x 2 lan (delay 3000 ms)
+backendworker-1  | info: Program[0]
+backendworker-1  |       [dtc245200682] Nhan GET /api/work lan 1 (loi gia lap: fail)
+backendworker-1  | info: Program[0]
+backendworker-1  |       [dtc245200682] Nhan GET /api/work lan 2 (loi gia lap: fail)
+backendworker-1  | info: Program[0]
+backendworker-1  |       [dtc245200682] Nhan GET /api/work lan 3 (loi gia lap: none)
+backendworker-1  | warn: Program[0]
+backendworker-1  |       [dtc245200682] BAT loi gia lap: lose-reply x 1 lan (delay 3000 ms)
+backendworker-1  | info: Program[0]
+backendworker-1  |       [dtc245200682] Nhan POST /api/tasks job=68201 key=(khong co) -> task #1
+backendworker-1  | warn: Program[0]
+backendworker-1  |       [dtc245200682] Da xu ly task #1 nhung GIA LAP MAT PHAN HOI (tra 500)
+backendworker-1  | info: DemoWorkerService[0]
+backendworker-1  |       [dtc245200682] Xu ly 1 task, tong 1 luc 02:27:23
+backendworker-1  | info: Program[0]
+backendworker-1  |       [dtc245200682] Nhan POST /api/tasks job=68201 key=(khong co) -> task #2
+backendworker-1  | info: DemoWorkerService[0]
+backendworker-1  |       [dtc245200682] Xu ly 1 task, tong 2 luc 02:27:28
+backendworker-1  | warn: Program[0]
+backendworker-1  |       [dtc245200682] BAT loi gia lap: lose-reply x 1 lan (delay 3000 ms)
+backendworker-1  | info: Program[0]
+backendworker-1  |       [dtc245200682] Nhan POST /api/tasks job=68202 key=dtc245200682-1798597651303775000 -> task #3
+backendworker-1  | warn: Program[0]
+backendworker-1  |       [dtc245200682] Da xu ly task #3 nhung GIA LAP MAT PHAN HOI (tra 500)
+backendworker-1  | info: Program[0]
+backendworker-1  |       [dtc245200682] Nhan POST /api/tasks job=68202 key=dtc245200682-1798597651303775000 -> task #3 (TRUNG KHOA - tra lai ket qua cu)
+backendworker-1  | info: DemoWorkerService[0]
+backendworker-1  |       [dtc245200682] Xu ly 1 task, tong 3 luc 02:27:33
+backendworker-1  | info: Microsoft.Hosting.Lifetime[0]
+backendworker-1  |       Application is shutting down...
+backendworker-1  | info: DemoWorkerService[0]
+backendworker-1  |       [dtc245200682] Worker dang dung (SIGTERM)... xu ly not 0 task, da xu ly 3 task. Tam biet!
+backendworker-1  | info: DemoWorkerService[0]
+backendworker-1  |       [dtc245200682] Worker bat dau. PID=1, May=4ee97b1ee638
+backendworker-1  | info: Microsoft.Hosting.Lifetime[14]
+backendworker-1  |       Now listening on: http://[::]:8080
+backendworker-1  | info: Microsoft.Hosting.Lifetime[0]
+backendworker-1  |       Application started. Press Ctrl+C to shut down.
+backendworker-1  | info: Microsoft.Hosting.Lifetime[0]
+backendworker-1  |       Hosting environment: Production
+backendworker-1  | info: Microsoft.Hosting.Lifetime[0]
+backendworker-1  |       Content root path: /app
+PS D:\ptudpt\bai8\OpsDemo> docker compose start backendworker
+
+Container opsdemo-dtc245200682-backendworker-1 Starting 
+ Container opsdemo-dtc245200682-backendworker-1 Started
+PS D:\ptudpt\bai8\OpsDemo> docker compose ps -q
+4ee97b1ee63887d7497f23db051045c34377da1f8f663c41640b0d90462f1506
+357ec1528c8ab25669c29cfee5ba2379bce48589d25782d66be949f48cd6f6b2
+PS D:\ptudpt\bai8\OpsDemo> docker stats --no-stream 4ee97b1ee63887d7497f23db051045c34377da1f8f663c41640b0d90462f1506 357ec1528c8ab25669c29cfee5ba2379bce48589d25782d66be949f48cd6f6b2
+CONTAINER ID   NAME                                   CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O   PIDS
+4ee97b1ee638   opsdemo-dtc245200682-backendworker-1   4.99%     24.12MiB / 5.645GiB   0.42%     1.49kB / 816B    0B / 0B     31
+357ec1528c8a   opsdemo-dtc245200682-webapi-1          0.18%     40.18MiB / 5.645GiB   0.70%     5.9kB / 5.77kB   0B / 0B     31
+[dtc245200682] PASS shutdown

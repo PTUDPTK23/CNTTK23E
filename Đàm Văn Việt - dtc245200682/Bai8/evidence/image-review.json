@@ -1,0 +1,146 @@
+{
+  "reviewedAt": "2026-12-30T09:57:42.268808+07:00",
+  "method": "Assistant opened and visually inspected each of the 20 image files; file-size checks alone are insufficient.",
+  "images": [
+    {
+      "file": "anh/B1.png",
+      "bytes": 113740,
+      "sha256": "04a9d2ebd8e35a55ea6e9746bc8b36c4e9ff5754e3ce14d83dfe115e1d186fa7",
+      "contentVerified": true,
+      "observation": "Two native terminals and HTTP 200 status, student dtc245200682."
+    },
+    {
+      "file": "anh/B2.png",
+      "bytes": 66970,
+      "sha256": "1a5c6f41b4028cb147cbaef2eaa3864fb090e93bb7857dcdea984122a1d5edd7",
+      "contentVerified": true,
+      "observation": "Two healthy Ops containers and runMode docker-compose."
+    },
+    {
+      "file": "anh/B3.png",
+      "bytes": 73050,
+      "sha256": "ba760a0eca56ee9e43693ec385c1ff859b8080a182d7ed8da80ae379ffe1adb6",
+      "contentVerified": true,
+      "observation": "Visually checked recapture: HTTP 200, elapsedMs 2726, student dtc245200682, two retry lines for HTTP 503."
+    },
+    {
+      "file": "anh/B4.png",
+      "bytes": 66909,
+      "sha256": "ff4075e484d7643e70c94ff86e03d7d065d57b13c6915fb7fc6edb2265aacd94",
+      "contentVerified": true,
+      "observation": "Four EduSubmit containers, three healthy and port mappings."
+    },
+    {
+      "file": "anh/B5.png",
+      "bytes": 121409,
+      "sha256": "b2d84e7f055c27f16790716d55aaf8f88178ca47f3cd297a0a5ea6ea6bd33880",
+      "contentVerified": true,
+      "observation": "Real RabbitMQ Connections/node with MSSV and SignalR result 68210 score 8."
+    },
+    {
+      "file": "anh/B6.png",
+      "bytes": 208936,
+      "sha256": "b23512b2d478ebfa573b7e3e3aa2fd966b70792ba5e1a00fea53281abd0de6ad",
+      "contentVerified": true,
+      "observation": "VS Code REST Client request case 5 with HTTP 200, 68201 Graded, studentId correct."
+    },
+    {
+      "file": "anh/B7.png",
+      "bytes": 114521,
+      "sha256": "47f626bb98dac8eef1883d79ef8f4aaf8c288b72b2eb788d0fc073f4f857d10b",
+      "contentVerified": true,
+      "observation": "Analytics 68209 received/graded and separate exchange bindings."
+    },
+    {
+      "file": "anh/E3.png",
+      "bytes": 78628,
+      "sha256": "74019a36cd9db3a659a7eb40dd20e58aa64ff3e125667e90aea6140cd3d5af26",
+      "contentVerified": true,
+      "observation": "Five EduSubmit Dockerfiles/images and MSSV/correct alternate ports in env."
+    },
+    {
+      "file": "anh/O1.png",
+      "bytes": 72397,
+      "sha256": "d1f191165aeda45f11c8198efbadc1d4c8d01012eb958a0d1e722b8a558c1eec",
+      "contentVerified": true,
+      "observation": "Successful build, two solution projects and StudentInfo."
+    },
+    {
+      "file": "anh/O11.png",
+      "bytes": 80912,
+      "sha256": "d07919ba093a0b07d4401e0e5b9b1700aaa14e5fa1d85575954894c7e356b048",
+      "contentVerified": true,
+      "observation": "Clearly labelled saved transcript: SIGTERM exit 0, SIGKILL exit 137 and RAM."
+    },
+    {
+      "file": "anh/O4.png",
+      "bytes": 64412,
+      "sha256": "cd9d9ea645cf6a2491b9a15396f71592c24ff4a8cb436abbc95d7e29601d21b6",
+      "contentVerified": true,
+      "observation": "Recaptured: three individual configuration measurements with correct precedence."
+    },
+    {
+      "file": "anh/O5.png",
+      "bytes": 113491,
+      "sha256": "71e5b09c688f97b2b65a803f1a303ce919b04eb49a1a1245afbc3603fc802948",
+      "contentVerified": true,
+      "observation": "Backend stop, liveness 200/readiness 503, readiness 200 after restart."
+    },
+    {
+      "file": "anh/O7.png",
+      "bytes": 82347,
+      "sha256": "52e3b3a0b194b5db16362c8d932e9bcfa69c5dbcf426aaea2c1e90b064341e01",
+      "contentVerified": true,
+      "observation": "Multi-stage Dockerfile, health probe and actual image sizes."
+    },
+    {
+      "file": "anh/PT1a.png",
+      "bytes": 79091,
+      "sha256": "defeb1822e783ee05cef1e6a88140671c5bdfe6ad6d4a5d73e69f67fc802910d",
+      "contentVerified": true,
+      "observation": "Job 68201, tasks 1/2, count 0 to 2."
+    },
+    {
+      "file": "anh/PT1b.png",
+      "bytes": 85058,
+      "sha256": "16f29ece28fae48ab8449287a16389919d6da582a628054df70b005fbdeed22e",
+      "contentVerified": true,
+      "observation": "Job 68202 task 3, replay true, count 2 to 3."
+    },
+    {
+      "file": "anh/PT2a.png",
+      "bytes": 123479,
+      "sha256": "23916cda907a020367d205cc71d8fb63f670f9e9d65d5028a61ee409cd9e7b20",
+      "contentVerified": true,
+      "observation": "RabbitMQ queue Ready 3 and client timeout; transcript states Consumers 0."
+    },
+    {
+      "file": "anh/PT2b.png",
+      "bytes": 118577,
+      "sha256": "6f12661f33dbfec1fcfd26d8521823c4586837ed175588461073d18a2fa3e273",
+      "contentVerified": true,
+      "observation": "Worker grades 68204, 68205, 68206 in sequence."
+    },
+    {
+      "file": "anh/PT3a.png",
+      "bytes": 89330,
+      "sha256": "e99cb2b5bcba6e9b3a0d7324f5504c7f9c74961a1f80c3716308b7b3406c0634",
+      "contentVerified": true,
+      "observation": "Broker stopped, POST 503 while health 200, other services running."
+    },
+    {
+      "file": "anh/PT3b.png",
+      "bytes": 114756,
+      "sha256": "a6e9a0942cc9d5e9b4e80c80e7ad09502872a3eccc30d03fc9f17533c55be858",
+      "contentVerified": true,
+      "observation": "Broker restarted; client receives score for 68208."
+    },
+    {
+      "file": "anh/PT4.png",
+      "bytes": 63703,
+      "sha256": "bbde3de9968e6d4e439a4b422e4f09cfea120bee0dca6a49a366185cb7175850",
+      "contentVerified": true,
+      "observation": "Clearly labelled saved transcript: localhost, Exited 139, refused connection, restored rabbitmq."
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+PS D:\ptudpt\bai8\OpsDemo> docker compose ps --format table {{.Name}}	{{.Status}}	{{.Ports}}
+NAME                                   STATUS                    PORTS
+opsdemo-dtc245200682-backendworker-1   Up 53 seconds (healthy)   0.0.0.0:5100->8080/tcp, [::]:5100->8080/tcp
+opsdemo-dtc245200682-webapi-1          Up 12 minutes (healthy)   0.0.0.0:5000->8080/tcp, [::]:5000->8080/tcp
+

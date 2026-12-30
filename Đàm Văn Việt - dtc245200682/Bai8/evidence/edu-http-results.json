@@ -1,0 +1,234 @@
+[
+  {
+    "method": "GET",
+    "url": "http://localhost:5200/health",
+    "status": 200,
+    "elapsedMs": 113,
+    "body": "Healthy"
+  },
+  {
+    "method": "GET",
+    "url": "http://localhost:5300/health",
+    "status": 200,
+    "elapsedMs": 9,
+    "body": "Healthy"
+  },
+  {
+    "method": "GET",
+    "url": "http://localhost:5300/",
+    "status": 200,
+    "elapsedMs": 23,
+    "body": {
+      "service": "Notification.Api",
+      "machine": "96e3c27d7621",
+      "student": "dtc245200682",
+      "status": "running"
+    }
+  },
+  {
+    "method": "GET",
+    "url": "http://localhost:15688/api/connections",
+    "status": 200,
+    "elapsedMs": 6,
+    "body": [
+      {
+        "auth_mechanism": "PLAIN",
+        "channel_max": 2047,
+        "channels": 1,
+        "client_properties": {
+          "capabilities": {
+            "authentication_failure_close": true,
+            "basic.nack": true,
+            "connection.blocked": true,
+            "consumer_cancel_notify": true,
+            "exchange_exchange_bindings": true,
+            "publisher_confirms": true
+          },
+          "connection_name": "Notification.Api-dtc245200682",
+          "copyright": "Copyright (c) 2007-2026 Broadcom.",
+          "information": "Licensed under the MPL. See https://www.rabbitmq.com/",
+          "platform": ".NET",
+          "product": "RabbitMQ",
+          "version": "7.2.2+740faf07f04ade7d35d3539e20613c6ac6b9b46f"
+        },
+        "connected_at": 1798597140642,
+        "frame_max": 131072,
+        "garbage_collection": {
+          "fullsweep_after": 65535,
+          "max_heap_size": 0,
+          "min_bin_vheap_size": 46422,
+          "min_heap_size": 233,
+          "minor_gcs": 1
+        },
+        "host": "172.25.0.2",
+        "name": "172.25.0.4:42284 -> 172.25.0.2:5672",
+        "node": "rabbit@rmq-dtc245200682",
+        "peer_cert_issuer": null,
+        "peer_cert_subject": null,
+        "peer_cert_validity": null,
+        "peer_host": "172.25.0.4",
+        "peer_port": 42284,
+        "port": 5672,
+        "protocol": "AMQP 0-9-1",
+        "recv_cnt": 10,
+        "recv_oct": 816,
+        "recv_oct_details": {
+          "rate": 60.8
+        },
+        "reductions": 13191,
+        "reductions_details": {
+          "rate": 838.2
+        },
+        "send_cnt": 8,
+        "send_oct": 705,
+        "send_oct_details": {
+          "rate": 29.2
+        },
+        "send_pend": 0,
+        "ssl": false,
+        "ssl_cipher": null,
+        "ssl_hash": null,
+        "ssl_key_exchange": null,
+        "ssl_protocol": null,
+        "state": "running",
+        "timeout": 60,
+        "type": "network",
+        "user": "guest",
+        "user_provided_name": "Notification.Api-dtc245200682",
+        "user_who_performed_action": "guest",
+        "vhost": "/"
+      },
+      {
+        "auth_mechanism": "PLAIN",
+        "channel_max": 2047,
+        "channels": 1,
+        "client_properties": {
+          "capabilities": {
+            "authentication_failure_close": true,
+            "basic.nack": true,
+            "connection.blocked": true,
+            "consumer_cancel_notify": true,
+            "exchange_exchange_bindings": true,
+            "publisher_confirms": true
+          },
+          "connection_name": "Grading.Worker-dtc245200682",
+          "copyright": "Copyright (c) 2007-2026 Broadcom.",
+          "information": "Licensed under the MPL. See https://www.rabbitmq.com/",
+          "platform": ".NET",
+          "product": "RabbitMQ",
+          "version": "7.2.2+740faf07f04ade7d35d3539e20613c6ac6b9b46f"
+        },
+        "connected_at": 1798597140669,
+        "frame_max": 131072,
+        "garbage_collection": {
+          "fullsweep_after": 65535,
+          "max_heap_size": 0,
+          "min_bin_vheap_size": 46422,
+          "min_heap_size": 233,
+          "minor_gcs": 0
+        },
+        "host": "172.25.0.2",
+        "name": "172.25.0.5:45720 -> 172.25.0.2:5672",
+        "node": "rabbit@rmq-dtc245200682",
+        "peer_cert_issuer": null,
+        "peer_cert_subject": null,
+        "peer_cert_validity": null,
+        "peer_host": "172.25.0.5",
+        "peer_port": 45720,
+        "port": 5672,
+        "protocol": "AMQP 0-9-1",
+        "recv_cnt": 8,
+        "recv_oct": 669,
+        "recv_oct_details": {
+          "rate": 29.2
+        },
+        "reductions": 12767,
+        "reductions_details": {
+          "rate": 755.4
+        },
+        "send_cnt": 7,
+        "send_oct": 674,
+        "send_oct_details": {
+          "rate": 23.0
+        },
+        "send_pend": 0,
+        "ssl": false,
+        "ssl_cipher": null,
+        "ssl_hash": null,
+        "ssl_key_exchange": null,
+        "ssl_protocol": null,
+        "state": "running",
+        "timeout": 60,
+        "type": "network",
+        "user": "guest",
+        "user_provided_name": "Grading.Worker-dtc245200682",
+        "user_who_performed_action": "guest",
+        "vhost": "/"
+      }
+    ]
+  },
+  {
+    "method": "POST",
+    "url": "http://localhost:5200/api/submissions",
+    "status": 202,
+    "elapsedMs": 25,
+    "body": {
+      "submissionId": 68202,
+      "status": "Processing",
+      "statusUrl": "/api/submissions/68202"
+    }
+  },
+  {
+    "method": "GET",
+    "url": "http://localhost:5300/api/submissions/68202/notifications",
+    "status": 200,
+    "elapsedMs": 8,
+    "body": {
+      "submissionId": 68202,
+      "studentId": "dtc245200682",
+      "score": 8,
+      "status": "Graded",
+      "gradedAt": "2026-12-30T02:19:12.1553072+00:00"
+    }
+  },
+  {
+    "method": "GET",
+    "url": "http://localhost:5200/api/submissions/68202",
+    "status": 200,
+    "elapsedMs": 9,
+    "body": {
+      "submissionId": 68202,
+      "status": "Processing"
+    }
+  },
+  {
+    "method": "GET",
+    "url": "http://localhost:5200/api/submissions/99999",
+    "status": 404,
+    "elapsedMs": 7,
+    "body": ""
+  },
+  {
+    "method": "POST",
+    "url": "http://localhost:5200/api/submissions",
+    "status": 400,
+    "elapsedMs": 10,
+    "body": ""
+  },
+  {
+    "method": "POST",
+    "url": "http://localhost:5200/api/submissions",
+    "status": 400,
+    "elapsedMs": 8,
+    "body": {
+      "error": "AssignmentId > 0, StudentId va AnswerText bat buoc."
+    }
+  },
+  {
+    "method": "GET",
+    "url": "http://localhost:5300/api/submissions/99999/notifications",
+    "status": 404,
+    "elapsedMs": 6,
+    "body": ""
+  }
+]

@@ -1,0 +1,9 @@
+PS D:\ptudpt\bai8> docker images --filter reference=opsdemo-dtc245200682-* --filter reference=edusubmit-dtc245200682/* --format table {{.Repository}}:{{.Tag}}	{{.ID}}	{{.Size}}
+REPOSITORY:TAG                                 IMAGE ID       SIZE
+opsdemo-dtc245200682-backendworker:latest      d9ac93dc2deb   342MB
+edusubmit-dtc245200682/realtime-client:bai8    f1542c4991af   303MB
+edusubmit-dtc245200682/submission-api:bai8     34a4ecc4d6db   342MB
+edusubmit-dtc245200682/notification-api:bai8   bf6a78beb2bf   342MB
+edusubmit-dtc245200682/grading-worker:bai8     14155f49d344   302MB
+edusubmit-dtc245200682/analytics-worker:bai8   5f2e33d5b81b   302MB
+opsdemo-dtc245200682-webapi:latest             b5f6c67e55dd   343MB

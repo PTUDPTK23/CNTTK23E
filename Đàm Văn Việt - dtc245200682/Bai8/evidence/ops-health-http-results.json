@@ -1,0 +1,35 @@
+[
+  {
+    "method": "GET",
+    "url": "http://localhost:5000/health",
+    "status": 200,
+    "elapsedMs": 136,
+    "body": "Healthy"
+  },
+  {
+    "method": "GET",
+    "url": "http://localhost:5000/health/ready",
+    "status": 503,
+    "elapsedMs": 2072,
+    "body": "Unhealthy"
+  },
+  {
+    "method": "GET",
+    "url": "http://localhost:5000/api/status",
+    "status": 503,
+    "elapsedMs": 12253,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.6.4",
+      "title": "Backend khong tra loi",
+      "status": 503,
+      "detail": "Da thu toi da 4 lan trong 12167 ms. Loi: TimeoutRejectedException"
+    }
+  },
+  {
+    "method": "GET",
+    "url": "http://localhost:5000/health/ready",
+    "status": 200,
+    "elapsedMs": 192,
+    "body": "Healthy"
+  }
+]

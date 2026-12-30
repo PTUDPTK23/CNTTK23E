@@ -1,0 +1,138 @@
+PS D:\ptudpt\bai8\EduSubmitCompose> docker compose config --format json
+{
+  "name": "edusubmit-dtc245200682",
+  "networks": {
+    "default": {
+      "name": "edusubmit-dtc245200682_default",
+      "ipam": {}
+    }
+  },
+  "services": {
+    "grading-worker": {
+      "command": null,
+      "entrypoint": null,
+      "environment": {
+        "RabbitMq__HostName": "rabbitmq"
+      },
+      "image": "edusubmit-dtc245200682/grading-worker:bai8",
+      "networks": {
+        "default": null
+      },
+      "build": {
+        "context": "D:\\ptudpt\\bai8\\EduSubmitCompose",
+        "dockerfile": "docker/Grading.Worker.Dockerfile"
+      },
+      "depends_on": {
+        "rabbitmq": {
+          "condition": "service_healthy",
+          "required": true
+        }
+      }
+    },
+    "notification-api": {
+      "command": null,
+      "entrypoint": null,
+      "environment": {
+        "RabbitMq__HostName": "rabbitmq"
+      },
+      "image": "edusubmit-dtc245200682/notification-api:bai8",
+      "networks": {
+        "default": null
+      },
+      "build": {
+        "context": "D:\\ptudpt\\bai8\\EduSubmitCompose",
+        "dockerfile": "docker/Notification.Api.Dockerfile"
+      },
+      "depends_on": {
+        "rabbitmq": {
+          "condition": "service_healthy",
+          "required": true
+        }
+      },
+      "ports": [
+        {
+          "mode": "ingress",
+          "target": 8080,
+          "published": "5300",
+          "protocol": "tcp"
+        }
+      ]
+    },
+    "rabbitmq": {
+      "command": null,
+      "entrypoint": null,
+      "hostname": "rmq-dtc245200682",
+      "image": "rabbitmq:3-management",
+      "networks": {
+        "default": null
+      },
+      "volumes": [
+        {
+          "type": "volume",
+          "source": "rabbitmq-data",
+          "target": "/var/lib/rabbitmq",
+          "volume": {}
+        }
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "rabbitmq-diagnostics",
+          "-q",
+          "check_port_connectivity"
+        ],
+        "timeout": "5s",
+        "interval": "5s",
+        "retries": 12
+      },
+      "ports": [
+        {
+          "mode": "ingress",
+          "target": 5672,
+          "published": "5688",
+          "protocol": "tcp"
+        },
+        {
+          "mode": "ingress",
+          "target": 15672,
+          "published": "15688",
+          "protocol": "tcp"
+        }
+      ]
+    },
+    "submission-api": {
+      "command": null,
+      "entrypoint": null,
+      "environment": {
+        "RabbitMq__HostName": "rabbitmq"
+      },
+      "image": "edusubmit-dtc245200682/submission-api:bai8",
+      "networks": {
+        "default": null
+      },
+      "build": {
+        "context": "D:\\ptudpt\\bai8\\EduSubmitCompose",
+        "dockerfile": "docker/Submission.Api.Dockerfile"
+      },
+      "depends_on": {
+        "rabbitmq": {
+          "condition": "service_healthy",
+          "required": true
+        }
+      },
+      "ports": [
+        {
+          "mode": "ingress",
+          "target": 8080,
+          "published": "5200",
+          "protocol": "tcp"
+        }
+      ]
+    }
+  },
+  "volumes": {
+    "rabbitmq-data": {
+      "name": "edusubmit-dtc245200682_rabbitmq-data"
+    }
+  }
+}

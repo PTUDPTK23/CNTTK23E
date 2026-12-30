@@ -1,0 +1,16 @@
+PS D:\ptudpt\bai8\EduSubmitCompose> dotnet build -c Release
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  EduSubmit.Contracts -> D:\ptudpt\bai8\EduSubmitCompose\src\EduSubmit.Contracts\bin\Release\net10.0\EduSubmit.Contracts.dll
+  Analytics.Worker -> D:\ptudpt\bai8\EduSubmitCompose\src\Analytics.Worker\bin\Release\net10.0\Analytics.Worker.dll
+  Grading.Worker -> D:\ptudpt\bai8\EduSubmitCompose\src\Grading.Worker\bin\Release\net10.0\Grading.Worker.dll
+  Submission.RealtimeClient -> D:\ptudpt\bai8\EduSubmitCompose\src\Submission.RealtimeClient\bin\Release\net10.0\Submission.RealtimeClient.dll
+  Notification.Api -> D:\ptudpt\bai8\EduSubmitCompose\src\Notification.Api\bin\Release\net10.0\Notification.Api.dll
+  Submission.Api -> D:\ptudpt\bai8\EduSubmitCompose\src\Submission.Api\bin\Release\net10.0\Submission.Api.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:04.06
+

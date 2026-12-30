@@ -1,0 +1,34 @@
+[dtc245200682] 2026-12-30T09:38:29.227926+07:00 PHASE ops-health
+PS D:\ptudpt\bai8\OpsDemo> docker compose stop backendworker
+
+Container opsdemo-dtc245200682-backendworker-1 Stopping 
+ Container opsdemo-dtc245200682-backendworker-1 Stopped
+GET http://localhost:5000/health -> HTTP 200 (136 ms)
+"Healthy"
+GET http://localhost:5000/health/ready -> HTTP 503 (2072 ms)
+"Unhealthy"
+GET http://localhost:5000/api/status -> HTTP 503 (12253 ms)
+{"type": "https://tools.ietf.org/html/rfc9110#section-15.6.4", "title": "Backend khong tra loi", "status": 503, "detail": "Da thu toi da 4 lan trong 12167 ms. Loi: TimeoutRejectedException"}
+PS D:\ptudpt\bai8\OpsDemo> docker compose logs --tail 15 backendworker
+backendworker-1  |       Content root path: /app
+backendworker-1  | info: DemoWorkerService[0]
+backendworker-1  |       [dtc245200682] Worker bat dau. PID=1, May=4ee97b1ee638
+backendworker-1  | info: Microsoft.Hosting.Lifetime[14]
+backendworker-1  |       Now listening on: http://[::]:8080
+backendworker-1  | info: Microsoft.Hosting.Lifetime[0]
+backendworker-1  |       Application started. Press Ctrl+C to shut down.
+backendworker-1  | info: Microsoft.Hosting.Lifetime[0]
+backendworker-1  |       Hosting environment: Production
+backendworker-1  | info: Microsoft.Hosting.Lifetime[0]
+backendworker-1  |       Content root path: /app
+backendworker-1  | info: Microsoft.Hosting.Lifetime[0]
+backendworker-1  |       Application is shutting down...
+backendworker-1  | info: DemoWorkerService[0]
+backendworker-1  |       [dtc245200682] Worker dang dung (SIGTERM)... xu ly not 0 task, da xu ly 0 task. Tam biet!
+PS D:\ptudpt\bai8\OpsDemo> docker compose start backendworker
+
+Container opsdemo-dtc245200682-backendworker-1 Starting 
+ Container opsdemo-dtc245200682-backendworker-1 Started
+GET http://localhost:5000/health/ready -> HTTP 200 (192 ms)
+"Healthy"
+[dtc245200682] PASS ops-health

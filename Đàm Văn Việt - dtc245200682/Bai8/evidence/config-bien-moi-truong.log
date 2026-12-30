@@ -1,0 +1,11 @@
+Using launch settings from src\WebApi\Properties\launchSettings.json...
+info: WebApi[0]
+      [dtc245200682] WebApi khoi dong RunMode=bien-moi-truong, BackendUrl=http://localhost:5100, May=LAPTOP-JMIK4SIO
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5000
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\ptudpt\bai8\OpsDemo\src\WebApi

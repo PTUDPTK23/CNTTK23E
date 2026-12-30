@@ -1,0 +1,147 @@
+docker :  Image opsdemo-dtc245200682-backendworker Building 
+At line:2 char:1
++ docker compose up -d --build --wait *> ..\evidence\compose-build-ops. ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Image opsdemo-...orker Building :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ Image opsdemo-dtc245200682-webapi Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.03kB done
+#1 DONE 0.0s
+
+#2 [webapi internal] load build definition from Dockerfile
+#2 transferring dockerfile: 690B 0.0s done
+#2 DONE 0.0s
+
+#3 [backendworker internal] load build definition from Dockerfile
+#3 transferring dockerfile: 767B done
+#3 DONE 0.0s
+
+#4 [backendworker internal] load metadata for mcr.microsoft.com/dotnet/aspnet:10.0
+#4 DONE 0.7s
+
+#5 [webapi internal] load metadata for mcr.microsoft.com/dotnet/sdk:10.0
+#5 DONE 0.7s
+
+#6 [webapi internal] load .dockerignore
+#6 transferring context: 85B done
+#6 DONE 0.0s
+
+#7 [backendworker internal] load build context
+#7 DONE 0.0s
+
+#8 [webapi build 1/7] FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60
+#8 resolve mcr.microsoft.com/dotnet/sdk:10.0@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60 0.0s done
+#8 DONE 0.0s
+
+#9 [backendworker stage-1 1/3] FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:482bca7e7729e4a3231f67968b91a9ae167943e8d9f1c9b3e8f4ec0216c3afeb
+#9 resolve mcr.microsoft.com/dotnet/aspnet:10.0@sha256:482bca7e7729e4a3231f67968b91a9ae167943e8d9f1c9b3e8f4ec0216c3afeb 0.0s done
+#9 DONE 0.0s
+
+#10 [webapi internal] load build context
+#10 transferring context: 404B done
+#10 DONE 0.0s
+
+#7 [backendworker internal] load build context
+#7 transferring context: 8.48kB done
+#7 DONE 0.0s
+
+#11 [backendworker build 4/7] COPY src/BackendWorker/BackendWorker.csproj BackendWorker/
+#11 CACHED
+
+#12 [backendworker build 2/7] WORKDIR /src
+#12 CACHED
+
+#13 [backendworker build 3/7] COPY src/Shared/ Shared/
+#13 CACHED
+
+#14 [backendworker build 5/7] RUN dotnet restore BackendWorker/BackendWorker.csproj
+#14 CACHED
+
+#15 [webapi build 3/7] COPY src/Shared/ Shared/
+#15 CACHED
+
+#16 [webapi build 6/7] COPY src/WebApi/ WebApi/
+#16 CACHED
+
+#17 [webapi stage-1 2/3] WORKDIR /app
+#17 CACHED
+
+#18 [webapi build 4/7] COPY src/WebApi/WebApi.csproj WebApi/
+#18 CACHED
+
+#19 [webapi build 5/7] RUN dotnet restore WebApi/WebApi.csproj
+#19 CACHED
+
+#20 [webapi build 7/7] RUN dotnet publish WebApi/WebApi.csproj -c Release -o /app/publish --no-restore /p:UseAppHost=false
+#20 CACHED
+
+#12 [webapi build 2/7] WORKDIR /src
+#12 CACHED
+
+#21 [webapi stage-1 3/3] COPY --from=build /app/publish .
+#21 CACHED
+
+#22 [backendworker build 6/7] COPY src/BackendWorker/ BackendWorker/
+#22 DONE 0.1s
+
+#23 [webapi] exporting to image
+#23 exporting layers done
+#23 exporting manifest sha256:e4a9db1240e45817c425c9d32c8835f2f3a4623bbfb6a11c6f07c2d410e33864 done
+#23 exporting config sha256:fe4976db823c2796c13623552a7988e5cc57b72cd17ec34075cc442728231f21 done
+#23 exporting attestation manifest sha256:78653f533c8698c9a1a8c1ccc3796abcc392141dab0a1d38499fa450eb7739d0
+#23 exporting attestation manifest sha256:78653f533c8698c9a1a8c1ccc3796abcc392141dab0a1d38499fa450eb7739d0 0.0s done
+#23 exporting manifest list sha256:b5f6c67e55ddc438d1e39cedad99517a9217fd5f0c326574807bd42806b13d78 0.0s done
+#23 naming to docker.io/library/opsdemo-dtc245200682-webapi:latest done
+#23 unpacking to docker.io/library/opsdemo-dtc245200682-webapi:latest done
+#23 DONE 0.2s
+
+#24 [backendworker build 7/7] RUN dotnet publish BackendWorker/BackendWorker.csproj -c Release -o /app/publish --no-restore /p:UseAppHost=false
+#24 ...
+
+#25 [webapi] resolving provenance for metadata file
+#25 DONE 0.0s
+
+#24 [backendworker build 7/7] RUN dotnet publish BackendWorker/BackendWorker.csproj -c Release -o /app/publish --no-restore /p:UseAppHost=false
+#24 4.588   BackendWorker -> /src/BackendWorker/bin/Release/net10.0/BackendWorker.dll
+#24 4.639   BackendWorker -> /app/publish/
+#24 DONE 4.7s
+
+#17 [backendworker stage-1 2/3] WORKDIR /app
+#17 CACHED
+
+#26 [backendworker stage-1 3/3] COPY --from=build /app/publish .
+#26 DONE 0.0s
+
+#27 [backendworker] exporting to image
+#27 exporting layers 0.1s done
+#27 exporting manifest sha256:68788b0692d3dfcb5cfc79420d4ab3a20f80285af2f9c2ee4084dcb907af7583 0.0s done
+#27 exporting config sha256:16f54ed3e37a92bfb113fcda605e575348687618148fbb9cb48514397c395fe9 0.0s done
+#27 exporting attestation manifest sha256:d749731c9f878ded6b46902cdc50e7e53f5850abf8016091ce7a62efc8393a8e 0.0s done
+#27 exporting manifest list sha256:d9ac93dc2deb302a25207f48be5f16832d1aab79166ab8716b0183a9ef5271f8 0.0s done
+#27 naming to docker.io/library/opsdemo-dtc245200682-backendworker:latest
+#27 naming to docker.io/library/opsdemo-dtc245200682-backendworker:latest done
+#27 unpacking to docker.io/library/opsdemo-dtc245200682-backendworker:latest 0.0s done
+#27 DONE 0.3s
+
+#28 [backendworker] resolving provenance for metadata file
+#28 DONE 0.0s
+ Image opsdemo-dtc245200682-backendworker Built 
+ Image opsdemo-dtc245200682-webapi Built 
+ Network opsdemo-dtc245200682_default Creating 
+ Network opsdemo-dtc245200682_default Created 
+ Container opsdemo-dtc245200682-backendworker-1 Creating 
+ Container opsdemo-dtc245200682-backendworker-1 Created 
+ Container opsdemo-dtc245200682-webapi-1 Creating 
+ Container opsdemo-dtc245200682-webapi-1 Created 
+ Container opsdemo-dtc245200682-backendworker-1 Starting 
+ Container opsdemo-dtc245200682-backendworker-1 Started 
+ Container opsdemo-dtc245200682-backendworker-1 Waiting 
+ Container opsdemo-dtc245200682-backendworker-1 Healthy 
+ Container opsdemo-dtc245200682-webapi-1 Starting 
+ Container opsdemo-dtc245200682-webapi-1 Started 
+ Container opsdemo-dtc245200682-webapi-1 Waiting 
+ Container opsdemo-dtc245200682-backendworker-1 Waiting 
+ Container opsdemo-dtc245200682-backendworker-1 Healthy 
+ Container opsdemo-dtc245200682-webapi-1 Healthy 

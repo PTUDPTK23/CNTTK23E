@@ -1,0 +1,51 @@
+@api = http://localhost:5200
+@noti = http://localhost:5300
+# Bài đầu từ realtime-client là 68201 trên phiên mới.
+@id = 68201
+
+### 1. Mong đợi: 200 Healthy, kể cả khi RabbitMQ tắt (liveness nông)
+GET {{api}}/health
+
+### 2. Mong đợi: 200 Healthy, Notification.Api còn sống
+GET {{noti}}/health
+
+### 3. Mong đợi: 200, student dtc245200682, machine là hostname container
+GET {{noti}}/
+
+### 4. Mong đợi: 202 Processing; lấy submissionId trong phản hồi để cập nhật @id
+# @name submit
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200682", "answerText": "Docker Compose khoi dong ca he thong bang mot lenh." }
+
+### 5. Mong đợi: 200 Graded + score; chờ khoảng 2s sau nộp
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Mong đợi: 200 Processing; kết quả không quay lại Submission.Api (thiết kế Bài 7)
+GET {{api}}/api/submissions/{{id}}
+
+### 7. Mong đợi: 404, bài không tồn tại
+GET {{api}}/api/submissions/99999
+
+### 8. Mong đợi: 400, JSON hỏng
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId":
+
+### 9. PT3. Mong đợi: 503 khi đã docker compose stop rabbitmq; ca 1 vẫn 200
+# Bản Bài 7 của sinh viên đã bắt lỗi 503 và xóa bản ghi chưa publish, không để Processing mồ côi.
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200682", "answerText": "Nop luc RabbitMQ tat" }
+
+### 10. Mong đợi: 400 do thiếu answerText, không thêm job
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200682", "answerText": "" }
+
+### 11. Mong đợi: 404 nếu thông báo chưa có
+GET {{noti}}/api/submissions/99999/notifications
