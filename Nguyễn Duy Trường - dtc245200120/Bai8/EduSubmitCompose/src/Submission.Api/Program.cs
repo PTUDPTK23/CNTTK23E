@@ -38,6 +38,7 @@ app.MapPost("/api/submissions", async (
     SubmitAssignmentRequest request,
     SubmissionStore store,
     RabbitMqPublisher publisher,
+    HttpResponse response,
     CancellationToken cancellationToken) =>
 {
     var submissionId = store.CreateProcessingSubmission();
@@ -48,14 +49,36 @@ app.MapPost("/api/submissions", async (
         request.AnswerText,
         DateTimeOffset.UtcNow);
 
-    await publisher.PublishAsync(job, cancellationToken);
+    // BT3: khi RabbitMQ khong san sang, danh dau Failed va tra HTTP 503 + Retry-After thay vi 500
+    try
+    {
+        await publisher.PublishAsync(job, cancellationToken);
 
-    var receivedEvent = new SubmissionReceivedEvent(
-        submissionId,
-        request.AssignmentId,
-        request.StudentId,
-        job.SubmittedAt);
-    await publisher.PublishReceivedEventAsync(receivedEvent, cancellationToken);
+        var receivedEvent = new SubmissionReceivedEvent(
+            submissionId,
+            request.AssignmentId,
+            request.StudentId,
+            job.SubmittedAt);
+        await publisher.PublishReceivedEventAsync(receivedEvent, cancellationToken);
+    }
+    catch (Exception ex)
+    {
+        store.MarkFailed(submissionId);
+        app.Logger.LogWarning(ex,
+            "{Tag} Khong day duoc bai {SubmissionId} vao RabbitMQ -> danh dau Failed, tra HTTP 503",
+            StudentInfo.Tag, submissionId);
+
+        response.Headers["Retry-After"] = "5";
+        return Results.Json(new
+        {
+            title = "Hang doi tam thoi khong san sang",
+            detail = $"Bai {submissionId} chua duoc nhan cham do RabbitMQ tam dung. Vui long thu lai sau.",
+            submissionId,
+            status = "Failed",
+            retryAfterSeconds = 5,
+            student = StudentInfo.Mssv
+        }, statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
 
     app.Logger.LogInformation("{Tag} Nhan bai {SubmissionId}, da day job va phat event submission.received",
         StudentInfo.Tag, submissionId);
@@ -93,6 +116,11 @@ public sealed class SubmissionStore
         var submissionId = Interlocked.Increment(ref _nextSubmissionId);
         _statuses[submissionId] = "Processing";
         return submissionId;
+    }
+
+    public void MarkFailed(int submissionId)
+    {
+        _statuses[submissionId] = "Failed";
     }
 
     public string? GetStatus(int submissionId) =>

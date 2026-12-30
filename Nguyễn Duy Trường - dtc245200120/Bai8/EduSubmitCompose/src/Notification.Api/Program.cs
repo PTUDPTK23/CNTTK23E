@@ -115,7 +115,7 @@ public sealed class RabbitMqGradedEventSubscriber(
             ClientProvidedName = $"Notification.Api-{StudentInfo.Mssv}"
         };
 
-        await using var connection = await factory.CreateConnectionAsync(stoppingToken);
+        await using var connection = await ConnectWithRetryAsync(factory, _hostName, logger, stoppingToken);
         await using var channel = await connection.CreateChannelAsync(cancellationToken: stoppingToken);
 
         // (1) cung exchange voi worker
@@ -187,5 +187,35 @@ public sealed class RabbitMqGradedEventSubscriber(
             StudentInfo.Tag, MessagingNames.SubmissionGradedRoutingKey);
 
         await Task.Delay(Timeout.InfiniteTimeSpan, stoppingToken);
+    }
+
+    // BT3: thu ket noi RabbitMQ toi da 6 lan voi backoff 1-2-4-8s + jitter
+    private static async Task<IConnection> ConnectWithRetryAsync(
+        ConnectionFactory factory,
+        string hostName,
+        ILogger logger,
+        CancellationToken ct)
+    {
+        const int maxAttempts = 6;
+        for (var attempt = 1; attempt <= maxAttempts; attempt++)
+        {
+            try
+            {
+                var conn = await factory.CreateConnectionAsync(ct);
+                logger.LogInformation("{Tag} Ket noi RabbitMQ '{HostName}' thanh cong o lan thu {Attempt}.",
+                    StudentInfo.Tag, hostName, attempt);
+                return conn;
+            }
+            catch (Exception ex) when (attempt < maxAttempts && !ct.IsCancellationRequested)
+            {
+                var delaySeconds = Math.Min(Math.Pow(2, attempt - 1), 8) + Random.Shared.NextDouble();
+                logger.LogWarning(
+                    "{Tag} Chua ket noi duoc RabbitMQ '{HostName}' (lan {Attempt}/{Max}). Thu lai sau {Delay:F1} s... ({Error})",
+                    StudentInfo.Tag, hostName, attempt, maxAttempts, delaySeconds, ex.GetType().Name);
+                await Task.Delay(TimeSpan.FromSeconds(delaySeconds), ct);
+            }
+        }
+
+        throw new InvalidOperationException($"{StudentInfo.Tag} Khong ket noi duoc RabbitMQ '{hostName}' sau {maxAttempts} lan thu.");
     }
 }

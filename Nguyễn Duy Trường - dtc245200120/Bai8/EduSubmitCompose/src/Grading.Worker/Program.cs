@@ -15,7 +15,7 @@ var factory = new ConnectionFactory
     ClientProvidedName = $"Grading.Worker-{StudentInfo.Mssv}"
 };
 
-await using var connection = await factory.CreateConnectionAsync();
+await using var connection = await ConnectWithRetryAsync(factory, rabbitMqHostName);
 await using var channel = await connection.CreateChannelAsync();
 
 // Vung 1a: hang doi cong viec - giu nguyen Bai 6
@@ -102,4 +102,29 @@ static int Grade(string answerText)
         >= 12 => 6,
         _ => 3
     };
+}
+
+// BT3: thu ket noi RabbitMQ toi da 6 lan voi backoff 1-2-4-8s + jitter
+static async Task<IConnection> ConnectWithRetryAsync(ConnectionFactory factory, string hostName)
+{
+    const int maxAttempts = 6;
+    for (var attempt = 1; attempt <= maxAttempts; attempt++)
+    {
+        try
+        {
+            var conn = await factory.CreateConnectionAsync();
+            Console.WriteLine($"{StudentInfo.Tag} Ket noi RabbitMQ '{hostName}' thanh cong o lan thu {attempt}.");
+            return conn;
+        }
+        catch (Exception ex) when (attempt < maxAttempts)
+        {
+            var baseSeconds = Math.Pow(2, attempt - 1); // 1, 2, 4, 8, 16...
+            var delaySeconds = Math.Min(baseSeconds, 8) + Random.Shared.NextDouble();
+            Console.WriteLine(
+                $"{StudentInfo.Tag} Chua ket noi duoc RabbitMQ '{hostName}' (lan {attempt}/{maxAttempts}). Thu lai sau {delaySeconds:F1} s... ({ex.GetType().Name})");
+            await Task.Delay(TimeSpan.FromSeconds(delaySeconds));
+        }
+    }
+
+    throw new InvalidOperationException($"{StudentInfo.Tag} Khong ket noi duoc RabbitMQ '{hostName}' sau {maxAttempts} lan thu.");
 }
