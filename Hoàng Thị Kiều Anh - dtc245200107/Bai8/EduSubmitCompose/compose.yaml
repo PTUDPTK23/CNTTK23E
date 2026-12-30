@@ -11,6 +11,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 8
+    restart: on-failure
   submission-api:
     build: { context: ., dockerfile: docker/Submission.Api.Dockerfile }
     container_name: submission-api-dtc245200107
@@ -24,9 +25,16 @@ services:
     ports: ["5300:8080"]
     environment: { ASPNETCORE_URLS: http://+:8080, RabbitMq__HostName: rabbitmq }
     depends_on: { rabbitmq: { condition: service_healthy } }
+    restart: on-failure
   grading-worker:
     build: { context: ., dockerfile: docker/Grading.Worker.Dockerfile }
     container_name: grading-worker-dtc245200107
+    environment: { RabbitMq__HostName: rabbitmq }
+    depends_on: { rabbitmq: { condition: service_healthy } }
+    restart: on-failure
+  analytics-worker:
+    build: { context: ., dockerfile: docker/Analytics.Worker.Dockerfile }
+    container_name: analytics-worker-dtc245200107
     environment: { RabbitMq__HostName: rabbitmq }
     depends_on: { rabbitmq: { condition: service_healthy } }
     restart: on-failure
@@ -42,6 +50,7 @@ services:
       submission-api: { condition: service_healthy }
       notification-api: { condition: service_healthy }
       grading-worker: { condition: service_started }
+    restart: on-failure
 
 
 

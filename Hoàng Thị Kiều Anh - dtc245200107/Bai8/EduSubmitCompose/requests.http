@@ -1,7 +1,7 @@
 ﻿# Bài 8 – PI 8.3 – EduSubmit Compose (9 ca theo PDF)
 @api = http://localhost:5200
 @noti = http://localhost:5300
-@id = 10702
+@id = 10701
 
 ### 1. Mong đợi: 200 Healthy – Submission.Api còn sống
 GET {{api}}/health
@@ -33,7 +33,7 @@ Content-Type: application/json
 
 { "assignmentId": 1, "studentId":
 
-### 9. PT3 – gửi khi RabbitMQ dừng; dự đoán được ghi trước trong README
+### 9. PT3/BT3 – gửi khi RabbitMQ dừng, mong đợi 503 Failed
 POST {{api}}/api/submissions
 Content-Type: application/json
 

@@ -6,6 +6,7 @@ public static class MessagingNames
     public const string SubmissionEventsExchange = "edusubmit.submission.events";
     public const string SubmissionGradedRoutingKey = "submission.graded";
     public const string NotificationQueue = "edusubmit.notifications.submission-graded";
+    public const string AnalyticsQueue = "edusubmit.analytics.submissions";
 }
 
 public sealed record SubmitAssignmentRequest(int AssignmentId, string StudentId, string AnswerText);
