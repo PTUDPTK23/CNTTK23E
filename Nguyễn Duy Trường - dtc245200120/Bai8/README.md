@@ -17,6 +17,26 @@
 
 (Sẽ cập nhật đầy đủ các lệnh build, up, ps, logs, run client, stop, start, down.)
 
+### Kiểm thử cấu hình phân lớp (OpsDemo — Bước 2)
+
+Trong `OpsDemo/src/WebApi/Program.cs`, các nguồn cấu hình được nạp theo thứ tự **nguồn sau ghi đè nguồn trước**:
+
+1. `appsettings.json` (thấp nhất — giá trị mặc định).
+2. `appsettings.Development.json` (ghi đè khi `ASPNETCORE_ENVIRONMENT=Development`).
+3. Biến môi trường có tiền tố `DEMO_` (`AddEnvironmentVariables("DEMO_")`, ví dụ `DEMO_RunMode` → khóa `RunMode`).
+4. Tham số dòng lệnh (`AddCommandLine(args)`, ví dụ `--RunMode=dong-lenh` — cao nhất).
+
+Kết quả chạy thực tế `GET http://localhost:5000/api/config`:
+
+| Lần chạy | Nguồn ưu tiên thắng | JSON thực tế |
+| --- | --- | --- |
+| 1 (`Production`) | `appsettings.json` | `{"student":"dtc245200120","runMode":"appsettings.json","backendUrl":"http://localhost:5100","machine":"DESKTOP-143FKPD","processId":16368}` |
+| 2 (`Development`) | `appsettings.Development.json` | `{"student":"dtc245200120","runMode":"appsettings.Development.json","backendUrl":"http://localhost:5100","machine":"DESKTOP-143FKPD","processId":14192}` |
+| 3 (`DEMO_RunMode=bien-moi-truong`) | Biến môi trường `DEMO_` | `{"student":"dtc245200120","runMode":"bien-moi-truong","backendUrl":"http://localhost:5100","machine":"DESKTOP-143FKPD","processId":964}` |
+| 4 (`DEMO_RunMode=bien-moi-truong` + `--RunMode=dong-lenh`) | Dòng lệnh `--RunMode` | `{"student":"dtc245200120","runMode":"dong-lenh","backendUrl":"http://localhost:5100","machine":"DESKTOP-143FKPD","processId":23572}` |
+
+Thứ tự ưu tiên thực tế: **Dòng lệnh (`--RunMode`) > Biến môi trường (`DEMO_RunMode`) > `appsettings.Development.json` > `appsettings.json`**.
+
 ## 4. Bảng phá thử bắt buộc
 
 | Ca | Thao tác | Dự đoán trước khi chạy | Kết quả thực tế | Ảnh minh chứng | Giải thích nguyên nhân |

@@ -4,6 +4,11 @@ using OpsDemo.Shared;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Cau hinh phan lop: nguon nap SAU thang nguon nap TRUOC
+// 1. appsettings.json -> 2. appsettings.Development.json -> 3. DEMO_* -> 4. CommandLine
+builder.Configuration.AddEnvironmentVariables("DEMO_");
+builder.Configuration.AddCommandLine(args);
+
 var backendUrl = builder.Configuration["BackendUrl"] ?? "http://localhost:5100";
 
 builder.Services.AddHttpClient("Backend", client =>
@@ -14,6 +19,15 @@ builder.Services.AddHttpClient("Backend", client =>
 var app = builder.Build();
 
 app.MapGet("/health", () => Results.Text("Healthy", "text/plain"));
+
+app.MapGet("/api/config", (IConfiguration config) => Results.Ok(new
+{
+    student = StudentInfo.Mssv,
+    runMode = config["RunMode"] ?? "(chua dat)",
+    backendUrl = config["BackendUrl"] ?? "http://localhost:5100",
+    machine = Environment.MachineName,
+    processId = Environment.ProcessId
+}));
 
 app.MapGet("/api/status", async (IHttpClientFactory factory, ILogger<Program> logger, CancellationToken ct) =>
 {
