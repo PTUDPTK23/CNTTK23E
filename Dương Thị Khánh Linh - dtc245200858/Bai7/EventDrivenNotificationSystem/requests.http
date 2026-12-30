@@ -1,0 +1,42 @@
+﻿### 1. Submission.Api health
+# Mong đợi: 200 OK, service Submission.Api
+GET http://localhost:5200/
+
+### 2. Notification.Api health
+# Mong đợi: 200 OK, student dtc245200858
+GET http://localhost:5300/
+
+### 3. Submit a grading job
+# Mong đợi: 202 Accepted, submissionId 85801, status Processing
+POST http://localhost:5200/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 7,
+  "studentId": "dtc245200858",
+  "answerText": "Bai lam du dai de worker cham diem va phat thong bao qua SignalR.",
+  "priority": 1
+}
+
+### 4. Read submission status
+# Mong đợi: 200 OK, status Processing
+GET http://localhost:5200/api/submissions/85801
+
+### 5. Read graded notification (run after Notification.Api consumes the event)
+# Mong đợi: 200 OK, status Graded, có score
+GET http://localhost:5300/api/submissions/85801/notifications
+
+### 6. Missing notification
+# Mong đợi: 404 Not Found
+GET http://localhost:5300/api/submissions/99999/notifications
+
+### 7. Missing submission
+# Mong đợi: 404 Not Found
+GET http://localhost:5200/api/submissions/99999
+
+### 8. Invalid JSON body
+# Mong đợi: 400 Bad Request
+POST http://localhost:5200/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 7, "studentId": "dtc245200858", "answerText":
