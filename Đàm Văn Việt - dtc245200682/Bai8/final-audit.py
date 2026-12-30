@@ -23,7 +23,7 @@ for base in ['OpsDemo','EduSubmitCompose']:
     count=sum(1 for x in (root/base/'requests.http').read_text(encoding='utf-8').splitlines() if x.startswith('###'))
     check('HTTP cases '+base,count>=(12 if base=='OpsDemo' else 8))
     check('MSSV .env '+base,'MSSV=dtc245200682' in (root/base/'.env').read_text())
-run('docker-images.log',['docker','images','--filter','reference=*dtc245200682*','--format','table {{.Repository}}:{{.Tag}}\t{{.ID}}\t{{.Size}}'])
+run('docker-images.log',['docker','images','--filter','reference=opsdemo-dtc245200682-*','--filter','reference=edusubmit-dtc245200682/*','--format','table {{.Repository}}:{{.Tag}}\t{{.ID}}\t{{.Size}}'])
 for base in ['OpsDemo','EduSubmitCompose']:
     run('ps-'+base+'.log',['docker','compose','ps','--format','table {{.Name}}\t{{.Status}}\t{{.Ports}}'],root/base)
 for path in ['OpsDemo/src/Shared/StudentInfo.cs','EduSubmitCompose/src/EduSubmit.Contracts/StudentInfo.cs']:
