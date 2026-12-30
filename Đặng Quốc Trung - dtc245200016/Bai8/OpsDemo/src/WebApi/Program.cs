@@ -1,6 +1,10 @@
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
+using Microsoft.Extensions.Http.Resilience;
+using Polly;
+using Polly.CircuitBreaker;
+using Polly.Timeout;
 
 if (args.Contains("--health"))
 {
@@ -15,8 +19,32 @@ builder.Configuration.AddCommandLine(args);
 var backendUrl = builder.Configuration["BackendUrl"] ?? "http://localhost:5100";
 var runMode = builder.Configuration["RunMode"] ?? "(khong co)";
 builder.Services.AddHealthChecks();
-builder.Services.AddHttpClient("Backend", client => client.BaseAddress = new Uri(backendUrl));
+ILogger? retryLogger = null;
+builder.Services.AddHttpClient("Backend", client => client.BaseAddress = new Uri(backendUrl))
+    .AddStandardResilienceHandler(options =>
+    {
+        options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(2);
+        options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(15);
+        options.Retry.MaxRetryAttempts = 3;
+        options.Retry.BackoffType = DelayBackoffType.Exponential;
+        options.Retry.Delay = TimeSpan.FromSeconds(1);
+        options.Retry.UseJitter = true;
+        options.Retry.OnRetry = args =>
+        {
+            var reason = args.Outcome.Exception?.GetType().Name
+                ?? $"HTTP {(int)args.Outcome.Result!.StatusCode}";
+            retryLogger?.LogWarning("{Tag} Thu lai lan {Attempt} sau {Ms} ms. Ly do: {Reason}",
+                StudentInfo.Tag, args.AttemptNumber + 1, (int)args.RetryDelay.TotalMilliseconds, reason);
+            return ValueTask.CompletedTask;
+        };
+    });
+builder.Services.AddHttpClient("BackendNoRetry", client =>
+{
+    client.BaseAddress = new Uri(backendUrl);
+    client.Timeout = TimeSpan.FromSeconds(2);
+});
 var app = builder.Build();
+retryLogger = app.Logger;
 app.Logger.LogInformation("{Tag} WebApi khoi dong. RunMode={RunMode}, BackendUrl={BackendUrl}, May={Machine}",
     StudentInfo.Tag, runMode, backendUrl, Environment.MachineName);
 app.MapHealthChecks("/health", new() { Predicate = _ => false });
@@ -26,7 +54,7 @@ app.MapGet("/health/ready", async (IHttpClientFactory factory, CancellationToken
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(TimeSpan.FromSeconds(2));
-        using var response = await factory.CreateClient("Backend").GetAsync("/health", timeout.Token);
+        using var response = await factory.CreateClient("BackendNoRetry").GetAsync("/health", timeout.Token);
         return response.IsSuccessStatusCode ? Results.Ok("Healthy") : Results.StatusCode(503);
     }
     catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
@@ -48,47 +76,25 @@ async Task<(int Code, JsonElement? Body, long Ms)> CallBackend(
     string path, HttpMethod method, object? payload, CancellationToken ct, string? key = null)
 {
     var clock = Stopwatch.StartNew();
-    using var totalTimeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-    totalTimeout.CancelAfter(TimeSpan.FromSeconds(15));
     var client = app.Services.GetRequiredService<IHttpClientFactory>().CreateClient("Backend");
-    for (var attempt = 1; attempt <= 4; attempt++)
+    try
     {
-        try
-        {
-            using var attemptTimeout = CancellationTokenSource.CreateLinkedTokenSource(totalTimeout.Token);
-            attemptTimeout.CancelAfter(TimeSpan.FromSeconds(2));
-            using var message = new HttpRequestMessage(method, path);
-            if (payload is not null)
-                message.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
-            if (!string.IsNullOrWhiteSpace(key)) message.Headers.Add("Idempotency-Key", key);
-            using var response = await client.SendAsync(message, attemptTimeout.Token);
-            var status = (int)response.StatusCode;
-            if (status >= 500 && attempt < 4)
-            {
-                await WaitToRetry(attempt, $"HTTP {status}");
-                continue;
-            }
-            var body = await response.Content.ReadAsStringAsync(totalTimeout.Token);
-            return (status, string.IsNullOrWhiteSpace(body) ? null : JsonSerializer.Deserialize<JsonElement>(body),
-                clock.ElapsedMilliseconds);
-        }
-        catch (Exception ex) when ((ex is HttpRequestException or OperationCanceledException) && !ct.IsCancellationRequested)
-        {
-            if (attempt == 4 || totalTimeout.IsCancellationRequested)
-                return (503, null, clock.ElapsedMilliseconds);
-            var reason = ex is OperationCanceledException ? "TimeoutRejectedException" : ex.GetType().Name;
-            await WaitToRetry(attempt, reason);
-        }
+        using var message = new HttpRequestMessage(method, path);
+        if (payload is not null)
+            message.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+        if (!string.IsNullOrWhiteSpace(key)) message.Headers.Add("Idempotency-Key", key);
+        using var response = await client.SendAsync(message, ct);
+        var body = await response.Content.ReadAsStringAsync(ct);
+        return ((int)response.StatusCode,
+            string.IsNullOrWhiteSpace(body) ? null : JsonSerializer.Deserialize<JsonElement>(body),
+            clock.ElapsedMilliseconds);
     }
-    return (503, null, clock.ElapsedMilliseconds);
-
-    async Task WaitToRetry(int attempt, string reason)
+    catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException
+        or TimeoutRejectedException or BrokenCircuitException)
     {
-        var baseMs = 1000 * (1 << (attempt - 1));
-        var waitMs = (int)(baseMs * (0.8 + Random.Shared.NextDouble() * 0.4));
-        app.Logger.LogWarning("{Tag} Thu lai lan {Attempt} sau {Ms} ms. Ly do: {Reason}",
-            StudentInfo.Tag, attempt, waitMs, reason);
-        await Task.Delay(waitMs, totalTimeout.Token);
+        app.Logger.LogError("{Tag} Goi Backend that bai sau {Ms} ms: {Reason}",
+            StudentInfo.Tag, clock.ElapsedMilliseconds, ex.GetType().Name);
+        return (503, null, clock.ElapsedMilliseconds);
     }
 }
 

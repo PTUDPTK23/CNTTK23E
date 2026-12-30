@@ -40,12 +40,14 @@ Invoke-RestMethod "$be/admin/fault" -Method Post -Body '{"mode":"fail","count":2
 $retry = Invoke-RestMethod "$web/api/status"
 Assert (($retry.student -eq 'dtc245200016') -and ($retry.elapsedMs -gt 1000)) 'Retry after two 503 responses'
 Invoke-RestMethod "$be/admin/fault" -Method Post -Body '{"mode":"lose-reply","count":1}' -ContentType 'application/json' | Out-Null
-$without = Invoke-RestMethod "$web/api/jobs" -Method Post -Body '{"title":"smoke no key"}' -ContentType 'application/json'
+$withoutTitle = 'smoke no key ' + [guid]::NewGuid().ToString('N')
+$without = Invoke-RestMethod "$web/api/jobs" -Method Post -Body (@{title=$withoutTitle} | ConvertTo-Json -Compress) -ContentType 'application/json'
 Invoke-RestMethod "$be/admin/fault" -Method Post -Body '{"mode":"lose-reply","count":1}' -ContentType 'application/json' | Out-Null
-$with = Invoke-RestMethod "$web/api/jobs" -Method Post -Headers @{'Idempotency-Key'=("$key-pt1")} -Body '{"title":"smoke with key"}' -ContentType 'application/json'
+$withTitle = 'smoke with key ' + [guid]::NewGuid().ToString('N')
+$with = Invoke-RestMethod "$web/api/jobs" -Method Post -Headers @{'Idempotency-Key'=("$key-pt1")} -Body (@{title=$withTitle} | ConvertTo-Json -Compress) -ContentType 'application/json'
 $tasks = Invoke-RestMethod "$be/api/tasks"
-Assert ((@($tasks.tasks | Where-Object jobId -eq $without.jobId)).Count -eq 2) 'PT1 no key creates two tasks'
-Assert ((@($tasks.tasks | Where-Object jobId -eq $with.jobId)).Count -eq 1) 'PT1 with key creates one task'
+Assert ((@($tasks.tasks | Where-Object title -eq $withoutTitle)).Count -eq 2) 'PT1 no key creates two tasks'
+Assert ((@($tasks.tasks | Where-Object title -eq $withTitle)).Count -eq 1) 'PT1 with key creates one task'
 Assert ($with.backend.replay -eq $true) 'PT1 replay response'
 Assert ((HttpStatus "$web/api/jobs" 'Post' '{"title":') -eq 400) 'Ops invalid JSON 400'
 Assert ((HttpStatus "$web/api/jobs" 'Post' '{"title":"normal create"}') -eq 201) 'Ops normal job 201'
