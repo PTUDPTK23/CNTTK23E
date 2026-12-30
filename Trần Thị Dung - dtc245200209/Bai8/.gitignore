@@ -1,0 +1,9 @@
+# Tai lieu huong dan & bai giang
+*.pdf
+
+# Build outputs
+bin/
+obj/
+.vs/
+*.user
+*.suo
