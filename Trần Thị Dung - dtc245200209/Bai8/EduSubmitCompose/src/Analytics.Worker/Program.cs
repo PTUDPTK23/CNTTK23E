@@ -1,4 +1,4 @@
-﻿// ===== Bài 7 – Phần 5, BT1: Analytics.Worker = DỊCH VỤ THỨ BA đếm số bài đã nhận và số bài đã chấm =====
+// ===== Bài 7 – Phần 5, BT1: Analytics.Worker = DỊCH VỤ THỨ BA đếm số bài đã nhận và số bài đã chấm =====
 // Không sửa Grading.Worker và Notification.Api: dịch vụ mới chỉ tạo hàng đợi bền riêng và bind vào exchange sự kiện.
 // Chạy: dotnet run --project src/Analytics.Worker
 using System.Text;
@@ -14,8 +14,29 @@ var factory = new ConnectionFactory
     ClientProvidedName = $"Analytics.Worker-{StudentInfo.Mssv}"
 };
 
-await using var connection = await factory.CreateConnectionAsync();
-await using var channel = await connection.CreateChannelAsync();
+// BT3/BT4: thử kết nối RabbitMQ tối đa 6 lần với backoff tăng dần + jitter
+IConnection? connection = null;
+const int maxAttempts = 6;
+for (var attempt = 1; attempt <= maxAttempts; attempt++)
+{
+    try
+    {
+        connection = await factory.CreateConnectionAsync();
+        if (attempt > 1)
+            Console.WriteLine($"{StudentInfo.Tag} Analytics.Worker ket noi RabbitMQ '{rabbitMqHostName}' thanh cong o lan thu {attempt}.");
+        break;
+    }
+    catch (Exception) when (attempt < maxAttempts)
+    {
+        var baseDelay = Math.Min(Math.Pow(2, attempt - 1), 8.0);
+        var delaySec = baseDelay + Random.Shared.NextDouble() * 0.6;
+        Console.WriteLine($"{StudentInfo.Tag} Analytics.Worker chua ket noi duoc RabbitMQ '{rabbitMqHostName}' (lan {attempt}/{maxAttempts}). Thu lai sau {delaySec:F1} s...");
+        await Task.Delay(TimeSpan.FromSeconds(delaySec));
+    }
+}
+
+await using var activeConnection = connection ?? await factory.CreateConnectionAsync();
+await using var channel = await activeConnection.CreateChannelAsync();
 
 // (1) Khai báo cùng topic exchange sự kiện
 await channel.ExchangeDeclareAsync(

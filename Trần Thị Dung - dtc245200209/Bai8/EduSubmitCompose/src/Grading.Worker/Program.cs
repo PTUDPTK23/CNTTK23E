@@ -1,4 +1,4 @@
-﻿// ===== Bài 7 – PI 7.3: Grading.Worker – nhận JOB (như Bài 6) rồi PHÁT SỰ KIỆN khi chấm xong (Mã nguồn 7.9) =====
+// ===== Bài 7 – PI 7.3: Grading.Worker – nhận JOB (như Bài 6) rồi PHÁT SỰ KIỆN khi chấm xong (Mã nguồn 7.9) =====
 // Worker KHÔNG gọi Notification.Api (không HTTP, không gRPC). Worker chỉ publish "submission.graded"
 // lên topic exchange; ai quan tâm thì tự bind hàng đợi của mình vào.
 // Chạy: dotnet run --project src/Grading.Worker
@@ -17,8 +17,29 @@ var factory = new ConnectionFactory
     ClientProvidedName = $"Grading.Worker-{StudentInfo.Mssv}"
 };
 
-await using var connection = await factory.CreateConnectionAsync();
-await using var channel = await connection.CreateChannelAsync();
+// BT3: thử kết nối RabbitMQ tối đa 6 lần với backoff tăng dần (1, 2, 4, 8 s) + jitter
+IConnection? connection = null;
+const int maxAttempts = 6;
+for (var attempt = 1; attempt <= maxAttempts; attempt++)
+{
+    try
+    {
+        connection = await factory.CreateConnectionAsync();
+        if (attempt > 1)
+            Console.WriteLine($"{StudentInfo.Tag} Ket noi RabbitMQ '{rabbitMqHostName}' thanh cong o lan thu {attempt}.");
+        break;
+    }
+    catch (Exception) when (attempt < maxAttempts)
+    {
+        var baseDelay = Math.Min(Math.Pow(2, attempt - 1), 8.0); // 1, 2, 4, 8, 8 s
+        var delaySec = baseDelay + Random.Shared.NextDouble() * 0.6; // cộng jitter ngẫu nhiên
+        Console.WriteLine($"{StudentInfo.Tag} Chua ket noi duoc RabbitMQ '{rabbitMqHostName}' (lan {attempt}/{maxAttempts}). Thu lai sau {delaySec:F1} s...");
+        await Task.Delay(TimeSpan.FromSeconds(delaySec));
+    }
+}
+
+await using var activeConnection = connection ?? await factory.CreateConnectionAsync();
+await using var channel = await activeConnection.CreateChannelAsync();
 
 // Vùng 1a: hàng đợi CÔNG VIỆC – giữ nguyên Bài 6
 await channel.QueueDeclareAsync(
