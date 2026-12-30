@@ -1,0 +1,85 @@
+# Bai 8 - OpsDemo. Run WebApi and BackendWorker directly or with Docker Compose.
+@web = http://localhost:5000
+@be = http://localhost:5100
+
+### 1. WebApi liveness: 200
+GET {{web}}/health
+
+### 2. Readiness: 200 when BackendWorker is reachable; 503 when stopped
+GET {{web}}/health/ready
+
+### 3. Effective configuration: 200, dtc245200016
+GET {{web}}/api/config
+
+### 4. Normal backend call: 200, elapsedMs
+GET {{web}}/api/status
+
+### 5. Simulate two transient HTTP 503 responses
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{"mode":"fail","count":2}
+
+### 6. Still 200 after two retries; inspect WebApi retry logs
+GET {{web}}/api/status
+
+### 7. Simulate a 3-second response, longer than the 2-second attempt timeout
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{"mode":"slow","count":1,"delayMs":3000}
+
+### 8. 200 after timeout and retry; inspect elapsedMs and logs
+GET {{web}}/api/status
+
+### 9. Simulate a sustained outage
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{"mode":"fail","count":10}
+
+### 10. 503 after four attempts
+GET {{web}}/api/status
+
+### 11. Clear the fault before the PT1 cases
+DELETE {{be}}/admin/fault
+
+### 12. PT1a: Backend creates the task then loses the response
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{"mode":"lose-reply","count":1}
+
+### 13. PT1a: no key; retry creates the same job twice
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{"title":"Nop bai khong co khoa"}
+
+### 14. PT1b: turn on lose-reply again
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{"mode":"lose-reply","count":1}
+
+### 15. PT1b: with key; retry replays the first task
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: dtc245200016-bai-01
+
+{"title":"Nop bai co khoa"}
+
+### 16. List tasks and compare counts for the two jobId values
+GET {{be}}/api/tasks
+
+### 17. Invalid JSON: 400
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{"title":
+
+### 18. Normal POST: 201 and jobId based on the last four digits of MSSV
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{"title":"Nop bai binh thuong"}

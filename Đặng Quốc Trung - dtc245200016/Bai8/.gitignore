@@ -1,0 +1,5 @@
+**/bin/
+**/obj/
+**/.vs/
+*.user
+anh/_*.ps1

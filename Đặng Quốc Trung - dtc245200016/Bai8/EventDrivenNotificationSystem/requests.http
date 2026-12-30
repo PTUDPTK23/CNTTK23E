@@ -1,0 +1,40 @@
+@submission = http://localhost:5200
+@notification = http://localhost:5300
+@student = dtc245200016
+@id = 1601
+
+### E7-1 health Submission
+GET {{submission}}/health
+
+### E7-2 health Notification
+GET {{notification}}/health
+
+### 3. 200 service information
+GET {{notification}}/
+
+### 4. 202 Processing; set @id to the returned submissionId
+POST {{submission}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"{{student}}","answerText":"Docker Compose khoi dong ca he thong bang mot lenh."}
+
+### 5. 200 Graded after approximately two seconds
+GET {{notification}}/api/submissions/{{id}}/notifications
+
+### 6. 200 Processing in Submission.Api (Bai 7 design)
+GET {{submission}}/api/submissions/{{id}}
+
+### 7. 404 unknown submission
+GET {{submission}}/api/submissions/99999
+
+### 8. 400 malformed JSON
+POST {{submission}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":
+
+### 9. PT3: submit when RabbitMQ is stopped; expect 503 Failed
+POST {{submission}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"{{student}}","answerText":"Nop luc RabbitMQ tat"}

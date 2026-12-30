@@ -1,0 +1,13 @@
+name: opsdemo-dtc245200016
+services:
+  backendworker:
+    build: { context: ., dockerfile: src/BackendWorker/Dockerfile }
+    environment: { ASPNETCORE_URLS: http://+:8080, DEMO_RunMode: docker-compose }
+    ports: ["5100:8080"]
+    healthcheck: { test: ["CMD", "dotnet", "BackendWorker.dll", "--health"], interval: 10s, timeout: 5s, retries: 5 }
+  webapi:
+    build: { context: ., dockerfile: src/WebApi/Dockerfile }
+    environment: { ASPNETCORE_URLS: http://+:8080, DEMO_RunMode: docker-compose, BackendUrl: http://backendworker:8080 }
+    ports: ["5000:8080"]
+    depends_on: { backendworker: { condition: service_healthy } }
+    healthcheck: { test: ["CMD", "dotnet", "WebApi.dll", "--health"], interval: 10s, timeout: 5s, retries: 5 }
