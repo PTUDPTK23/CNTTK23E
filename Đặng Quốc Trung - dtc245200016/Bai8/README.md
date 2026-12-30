@@ -45,22 +45,22 @@ Máy khách chạy một lần bằng `docker compose -f .\EventDrivenNotificati
 | Bước | Nội dung có trong bài | Trạng thái mã/chạy |
 |---|---|---|
 | O1 | Solution, WebApi, BackendWorker, StudentInfo | PASS |
-| O2 | Chạy hai project trên máy; cổng và launch settings | PASS trên cổng thay thế 6000/6100 do cổng 5000/5100 đang được Docker giữ; ảnh B1 cần chụp lại |
-| O3 | WebApi gọi Backend và hiển thị MSSV | PASS trực tiếp và qua Compose; ảnh B1 cần chụp lại |
+| O2 | Chạy hai project trên máy; cổng và launch settings | PASS trên cổng 5000/5100, ảnh B1 ghi hai lệnh `dotnet run` |
+| O3 | WebApi gọi Backend và hiển thị MSSV | PASS trực tiếp và qua Compose; B1 có HTTP 200 và MSSV |
 | O4 | Cấu hình phân lớp, `DEMO_RunMode`, `/api/config` | PASS |
 | O5 | Liveness và readiness phân biệt Backend mất kết nối | PASS |
 | O6 | Fault fail/slow/lose-reply, TaskStore, worker nền | PASS |
 | O7 | Dockerfile nhiều giai đoạn, runtime image | PASS |
 | O8 | Compose DNS, healthcheck, `depends_on` | PASS |
-| O9 | Timeout, retry, backoff, jitter, 503 kéo dài | PASS qua API; ảnh B3 cần chụp lại |
+| O9 | Timeout, retry, backoff, jitter, 503 kéo dài | PASS qua API; B3 có hai lần retry và `elapsedMs=2237` |
 | O10 | POST job, task list, idempotency, 18 ca HTTP | PASS qua API |
 | O11 | Stop, kill, logs, stats, images | PASS: SIGTERM log; kill exit 137; image 342 MB |
 | E1–E3 | Code EduSubmit, health, Dockerfiles | PASS |
 | E4–E5 | Compose Edu, hostname `rmq-dtc245200016`, service healthy | PASS |
-| E6 | RealtimeClient và SignalR | PASS qua chạy thật; ảnh B5 cần chụp lại |
-| E7 | 9 ca HTTP và kết quả Graded | PASS qua API; ảnh B6 cần chụp lại |
+| E6 | RealtimeClient và SignalR | PASS; B5 có SignalR score=8 và RabbitMQ Connections |
+| E7 | 9 ca HTTP và kết quả Graded | PASS; B6 có ca 5 HTTP 200, `Graded`, score=8 |
 | BT3 | Retry RabbitMQ có jitter, restart, Failed/503 | PASS |
-| BT4 | Analytics.Worker, hai routing key | PASS qua log; cần ảnh B7 rõ hơn |
+| BT4 | Analytics.Worker, hai routing key | PASS; B7 có hai binding và hai sự kiện của ID 1629 |
 
 BT1 và BT2 không được giao trong PDF Bài 8. Phần 5 chỉ gợi ý BT3 và BT4, cộng tối đa 0,5 điểm nếu giảng viên chấp nhận. PDF không công bố bảng phân bổ điểm 10 chi tiết; README chung của lớp tại thời điểm đối chiếu cũng không có thang riêng cho Bài 8.
 
@@ -68,39 +68,63 @@ BT1 và BT2 không được giao trong PDF Bài 8. Phần 5 chỉ gợi ý BT3 v
 
 | Thử nghiệm | Dự đoán trước khi chạy | Kết quả quan sát ngày 30/12/2026 | Giải thích |
 |---|---|---|---|
-| PT1a | Mất phản hồi sau xử lý khiến WebApi gửi lại POST; thiếu key sinh hai task | Cùng `jobId=1601` có 2 task trong `/api/tasks` | Lỗi mất phản hồi, không phải lỗi chưa xử lý; retry POST không tự lũy đẳng |
-| PT1b | Cùng key sẽ trả kết quả task đầu tiên | `jobId=1602` có 1 task; phản hồi `replay=true` | Key nhận diện một thao tác nghiệp vụ dù HTTP gọi lại |
-| PT2 | Worker dừng, client timeout, queue giữ job; bật lại sẽ chấm | Client timeout với ID 1609; `edusubmit.grading.jobs` Ready=3, Consumers=0; bật lại worker chấm 1609, 1610, 1611 | Lỗi một phần; Submission và RabbitMQ vẫn hoạt động; queue bền giữ job. Lệnh client dùng `--no-deps` |
-| PT3 | Broker tắt, health của API vẫn 200 nhưng POST mới thất bại; phục hồi chấm được bài mới | HTTP 503 và `Failed` cho ID 1612; sau bật broker, ID 1613 thành `Graded`, score=8 | Liveness không kiểm tra broker; phụ thuộc chung bị ngắt, kết nối phục hồi |
+| PT1a | Mất phản hồi sau xử lý khiến WebApi gửi lại POST; thiếu key sinh hai task | Cùng `jobId=1610` có 2 task trong `/api/tasks` | Lỗi mất phản hồi, không phải lỗi chưa xử lý; retry POST không tự lũy đẳng |
+| PT1b | Cùng key sẽ trả kết quả task đầu tiên | `jobId=1611` có 1 task; phản hồi `replay=true` | Key nhận diện một thao tác nghiệp vụ dù HTTP gọi lại |
+| PT2 | Worker dừng, client timeout, queue giữ job; bật lại sẽ chấm | Client timeout với ID 1624; `edusubmit.grading.jobs` Ready=6, Consumers=0 (gồm các job 1621–1626); bật lại worker chấm đủ 1621–1626 | Lỗi một phần; Submission và RabbitMQ vẫn hoạt động; queue bền giữ job. Lệnh client dùng `--no-deps` |
+| PT3 | Broker tắt, health của API vẫn 200 nhưng POST mới thất bại; phục hồi chấm được bài mới | HTTP 503 và `Failed` cho ID 1628, `/health` vẫn 200; sau bật broker, ID 1629 nhận SignalR score=8 | Liveness không kiểm tra broker; phụ thuộc chung bị ngắt, kết nối phục hồi |
 | PT4 | Worker dùng `localhost` sẽ kết nối tới chính container, không tới broker | Log `BrokerUnreachableException` và retry; đổi lại `rabbitmq`, worker chạy | DNS tên service là địa chỉ đúng trong mạng Compose |
 
 Các ID, số lượng Ready và thời gian là dữ liệu của lần chạy này; lần chạy mới sẽ khác. PT4 đã khôi phục `RabbitMq__HostName: rabbitmq`. Cả hai stack được kiểm tra lại sau phép thử.
 
 ## Minh chứng ảnh
 
-Các file dưới đây là ảnh màn hình từ các phiên trước. Định dạng PNG đã được sửa đúng chữ ký tệp và tất cả dưới 1 MB, nhưng **nhiều ảnh chưa đạt nội dung theo PDF**. Không dùng chúng để kết luận đủ minh chứng. Cần chụp lại trên desktop tương tác trước khi nộp.
+Đã chụp lại trực tiếp từ desktop Windows ngày 30/12/2026 bằng `System.Drawing.Graphics.CopyFromScreen` trong phiên đăng nhập. Tất cả 14 tệp PNG có kích thước 1920×1080, nhỏ hơn 1 MB. Đã mở từng tệp sau khi lưu và đối chiếu thao tác, kết quả, MSSV, đường dẫn thư mục và `git rev-parse --short HEAD` thực tế (`b3c8b022` tại thời điểm chụp). Các thông báo lỗi trong PT3/PT4 là kết quả phá thử có chủ đích; cấu hình đã khôi phục sau ảnh.
 
-| Ảnh | Yêu cầu cần nhìn thấy | Đánh giá hiện tại |
+| Ảnh | Nội dung quan sát được | Đánh giá |
 |---|---|---|
-| [B1](anh/B1.png) | Hai terminal `dotnet run` và HTTP ca 4 | Cần chụp lại: thiếu một ứng dụng và phản hồi |
-| [B2](anh/B2.png) | Compose Ops healthy, cấu hình/ca 3 | Cần chụp lại: chưa đủ cấu hình |
-| [B3](anh/B3.png) | Ca 6 elapsedMs, log retry | Cần chụp lại: đường dẫn/HEAD bị cuộn mất |
-| [B4](anh/B4.png) | Compose Edu services | Cần chụp lại: cửa sổ chồng lấn |
-| [B5](anh/B5.png) | Client nhận điểm và RabbitMQ Connections | Cần chụp lại: thiếu client và tab Connections |
-| [B6](anh/B6.png) | VS Code ca 5 bên trái, response Graded bên phải | Cần chụp lại: hiện chỉ có terminal |
-| [PT1a](anh/PT1a.png) | Ca 13 và danh sách task ca 16 | Cần chụp lại: thiếu danh sách; mã đã sửa |
-| [PT1b](anh/PT1b.png) | Ca 15 và danh sách task ca 16 | Cần chụp lại: dữ liệu cũ không còn đúng |
-| [PT2a](anh/PT2a.png) | Client timeout và Queues Ready/Consumers | Cần chụp lại: thiếu tab Queues |
-| [PT2b](anh/PT2b.png) | Worker bật lại, log chấm bài tồn | Cần chụp lại: ảnh cũ trùng PT2a |
-| [PT3a](anh/PT3a.png) | Ca 9 HTTP 503, ca 1 HTTP 200, `compose ps` | Cần chụp lại: thiếu phản hồi 503/200 |
-| [PT3b](anh/PT3b.png) | Nộp bài mới sau khi broker bật lại | Cần chụp lại: thiếu kết quả bài mới |
-| [PT4](anh/PT4.png) | Dòng tạm `localhost`, `ps -a`, log lỗi | Cần chụp lại: ảnh cũ dùng `wrong-rabbit` |
-| [B7](anh/B7.png) | Analytics nhận hai loại sự kiện | Có log nhưng nhiều cửa sổ; nên chụp lại |
+| [B1](anh/B1.png) | Hai `dotnet run`, WebApi gọi Backend, HTTP 200 ca 4 | Đạt |
+| [B2](anh/B2.png) | Ops Compose hai service healthy; `/api/config` dùng DNS `backendworker` | Đạt |
+| [B3](anh/B3.png) | Ca 6 HTTP 200, `elapsedMs=2237`, hai dòng retry | Đạt |
+| [B4](anh/B4.png) | Edu Compose năm service, hostname RabbitMQ theo MSSV, health 200 | Đạt |
+| [B5](anh/B5.png) | RabbitMQ Connections và client SignalR ID 1620, score 8 | Đạt |
+| [B6](anh/B6.png) | VS Code ca 5 và response HTTP 200 `Graded`, ID 1620, score 8 | Đạt |
+| [PT1a](anh/PT1a.png) | Không có key: job 1610 xuất hiện hai task | Đạt |
+| [PT1b](anh/PT1b.png) | Có key: job 1611 một task, `replay=true` | Đạt |
+| [PT2a](anh/PT2a.png) | Worker tắt, client timeout; queue Ready=6, Consumers=0 | Đạt |
+| [PT2b](anh/PT2b.png) | Worker bật lại, Ready=0, Consumers=1; log chấm ID 1621–1626 | Đạt |
+| [PT3a](anh/PT3a.png) | Broker tắt, POST HTTP 503/Failed ID 1628, health HTTP 200 | Đạt |
+| [PT3b](anh/PT3b.png) | Broker phục hồi, bài mới ID 1629 nhận SignalR score 8 | Đạt |
+| [PT4](anh/PT4.png) | Dòng `localhost` tạm trong Compose và log `BrokerUnreachableException` | Đạt |
+| [B7](anh/B7.png) | Analytics có hai binding, nhận hai sự kiện của ID 1629 | Đạt |
 
-Khi chụp lại, cần thấy thư mục chứa MSSV, MSSV trong dữ liệu/log, thao tác và kết quả, ngày giờ, `git rev-parse --short HEAD` cùng kết quả thật; mở từng file sau khi lưu. Không chỉnh mã commit hay dựng lại terminal từ log. Những ảnh hiện tại được giữ để không mất lịch sử minh chứng cho tới khi thay bằng ảnh desktop mới.
+<details><summary>Mở ảnh OpsDemo: B1–B3, PT1a–PT1b</summary>
 
-Trình tự chụp và khôi phục từng thí nghiệm: [CHUP_ANH.md](CHUP_ANH.md).
+![B1: hai tiến trình và HTTP 200](anh/B1.png)
+![B2: Compose và cấu hình](anh/B2.png)
+![B3: retry](anh/B3.png)
+![PT1a: hai task không có key](anh/PT1a.png)
+![PT1b: một task có key](anh/PT1b.png)
+
+</details>
+
+<details><summary>Mở ảnh EduSubmit: B4–B7, PT2a–PT4</summary>
+
+![B4: Compose EduSubmit](anh/B4.png)
+![B5: Connections và SignalR](anh/B5.png)
+![B6: VS Code và kết quả chấm](anh/B6.png)
+![PT2a: queue khi worker tắt](anh/PT2a.png)
+![PT2b: worker xử lý job tồn](anh/PT2b.png)
+![PT3a: broker tắt](anh/PT3a.png)
+![PT3b: broker phục hồi](anh/PT3b.png)
+![PT4: cấu hình sai tạm thời](anh/PT4.png)
+![B7: Analytics nhận hai sự kiện](anh/B7.png)
+
+</details>
+
+Trình tự tái chụp và khôi phục từng thí nghiệm: [CHUP_ANH.md](CHUP_ANH.md).
 
 ## Kiểm thử
 
-Sau sửa mã, `dotnet build` hai solution trả 0 warning/0 error. `tests/smoke.ps1 -SkipCompose` đạt 20/20 kiểm tra: liveness/readiness, MSSV, DNS, retry, PT1 không khóa/có khóa, JSON lỗi, Edu health, 404/400, POST 202, Processing và Graded. Thử riêng O9: 10 lần fault trả 503 sau khoảng 7,3 giây; một lần slow 3 giây phục hồi HTTP 200 sau khoảng 2,9 giây. PT2–PT4 đã chạy và khôi phục như bảng trên. Sau khi chụp ảnh mới, cần chạy lại smoke và kiểm tra trạng thái Git lần cuối.
+Ngày 30/12/2026, sau khi khôi phục cấu hình PT4, `dotnet build` cả OpsDemo và EduSubmit với NuGetAudit mặc định đều thành công, mỗi solution **0 warning, 0 error**. `tests/smoke.ps1 -SkipCompose` đạt **20/20**: liveness/readiness, MSSV, DNS, retry, PT1 không khóa/có khóa, JSON lỗi, Edu health, 404/400, POST 202, Processing và Graded. `docker compose config --quiet` của hai hệ thống hợp lệ; Ops có hai service healthy, Edu có RabbitMQ/Submission.Api/Notification.Api healthy, Grading.Worker và Analytics.Worker running. PT2–PT4 đã chạy bằng dịch vụ thật và khôi phục như bảng trên. Phép thử O9 riêng trước đó: 10 lần fault trả 503 sau khoảng 7,3 giây; một lần slow 3 giây phục hồi HTTP 200 sau khoảng 2,9 giây.
+
+Ảnh ghi HEAD `b3c8b022` vì được chụp trước commit cập nhật ảnh và README. Không sửa hay dựng lại mã commit trong ảnh. Khi nộp, dùng HEAD mới nhất; ảnh vẫn chứng minh trạng thái mã đã được chạy và kiểm thử.

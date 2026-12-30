@@ -1,6 +1,6 @@
 # Chụp lại minh chứng Bài 8 trên desktop thật
 
-Các ảnh hiện có đúng tên, đúng định dạng PNG và dưới 1 MB, nhưng nhiều ảnh thiếu nội dung hoặc cửa sổ chồng lên nhau. Phiên tự động hiện tại không truy cập được desktop tương tác: PowerShell `CopyFromScreen` trả `The handle is invalid`; Computer Use báo `native pipe is unavailable`. Tài liệu này hướng dẫn chụp thủ công từ ứng dụng thật, không dựng ảnh từ log.
+Ngày 30/12/2026 đã chụp lại đủ 14 ảnh từ desktop Windows thật bằng PowerShell `System.Drawing.Graphics.CopyFromScreen` trong phiên đăng nhập, sau khi các lệnh chạy trong sandbox không truy cập được desktop. Tất cả ảnh là PNG 1920×1080, dưới 1 MB và đã mở xem trực tiếp. Tài liệu này giữ trình tự thao tác để có thể tái chụp khi cần; không dựng ảnh từ log.
 
 ## Quy tắc chung
 
@@ -35,7 +35,7 @@ Sau PT1, tắt Ops Compose nếu cần giải phóng cổng: `docker compose dow
 | PT4.png | Trong `compose.yaml`, tạm sửa **chỉ** `grading-worker` thành `RabbitMq__HostName: localhost`. Chạy `docker compose up -d`, `docker compose ps -a`, `docker compose logs --tail 25 grading-worker`. Ảnh đồng thời thấy dòng localhost trong VS Code và log `BrokerUnreachableException`. Sau ảnh, sửa lại `rabbitmq`, `docker compose up -d`, xác nhận worker Up. |
 | B7.png | Nộp bài mới; chạy `docker compose logs --tail 35 analytics-worker` và mở Management tab Exchanges → `edusubmit.submission.events` → Bindings. Ảnh có log `submission.received`, `submission.graded` cùng ID, MSSV và binding Analytics. |
 
-Sau khi thay ảnh, mở lần lượt 14 file, kiểm tra README link ảnh, rồi chạy:
+Sau khi tái chụp, mở lần lượt 14 file, kiểm tra README link ảnh, rồi chạy:
 
 ```powershell
 dotnet build .\OpsDemo\OpsDemo.slnx
@@ -44,4 +44,4 @@ powershell -ExecutionPolicy Bypass -File .\tests\smoke.ps1 -SkipCompose
 git status -sb
 ```
 
-Chỉ push sau khi tất cả 13 ảnh bắt buộc cùng B7 đã được xem trực tiếp và nội dung khớp bảng trong README. Nếu ảnh vẫn có chỗ thiếu, chụp lại đúng ca đó; không sửa kết quả trong ảnh.
+Đã xem trực tiếp đủ 13 ảnh bắt buộc cùng B7 và đối chiếu bảng trong README. Hai solution build 0 warning/0 error, smoke 20/20 sau khi khôi phục PT4. Nếu tái chụp, tiếp tục kiểm tra đúng ca đó và không sửa kết quả trong ảnh.
