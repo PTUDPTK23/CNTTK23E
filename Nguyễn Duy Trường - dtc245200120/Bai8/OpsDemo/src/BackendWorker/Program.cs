@@ -1,6 +1,21 @@
 using System.Collections.Concurrent;
 using OpsDemo.Shared;
 
+// Tu kham suc khoe cho Docker HEALTHCHECK (khong phu thuoc curl)
+if (args.Contains("--health"))
+{
+    try
+    {
+        using var probe = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+        var r = await probe.GetAsync("http://localhost:8080/health");
+        return r.IsSuccessStatusCode ? 0 : 1;
+    }
+    catch
+    {
+        return 1;
+    }
+}
+
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<TaskStore>();
 builder.Services.AddHostedService<DemoWorkerService>();
@@ -29,6 +44,7 @@ app.Logger.LogInformation("{Tag} BackendWorker khoi dong. PID={PID}, May={Machin
     StudentInfo.Tag, Environment.ProcessId, Environment.MachineName);
 
 app.Run();
+return 0;
 
 public sealed class TaskStore
 {

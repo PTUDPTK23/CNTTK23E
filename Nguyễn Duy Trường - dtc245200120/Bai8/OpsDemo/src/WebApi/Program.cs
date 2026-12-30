@@ -2,6 +2,21 @@ using System.Diagnostics;
 using System.Text.Json;
 using OpsDemo.Shared;
 
+// Tu kham suc khoe cho Docker HEALTHCHECK (khong phu thuoc curl)
+if (args.Contains("--health"))
+{
+    try
+    {
+        using var probe = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+        var r = await probe.GetAsync("http://localhost:8080/health");
+        return r.IsSuccessStatusCode ? 0 : 1;
+    }
+    catch
+    {
+        return 1;
+    }
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Cau hinh phan lop: nguon nap SAU thang nguon nap TRUOC
@@ -86,3 +101,4 @@ app.Logger.LogInformation("{Tag} WebApi khoi dong. PID={PID}, BackendUrl={Backen
     StudentInfo.Tag, Environment.ProcessId, backendUrl);
 
 app.Run();
+return 0;
