@@ -1,0 +1,162 @@
+# ============================================================
+# BÀI 8 - KIỂM THỬ OPSDEMO VỚI DOCKER COMPOSE
+# Họ và tên: Nguyễn Thị Hồng Nhung
+# MSSV: dtc245200413
+# Lớp: CNTT K23E
+# Học phần: Phát triển ứng dụng phân tán
+# ============================================================
+
+@web = http://localhost:5000
+@be = http://localhost:5100
+
+### 1. Kiểm tra trạng thái WebApi
+# Mong đợi: HTTP 200 OK, Healthy.
+GET {{web}}/health
+
+### 2. Kiểm tra khả năng kết nối BackendWorker
+# Mong đợi: HTTP 200 Healthy khi BackendWorker hoạt động.
+# HTTP 503 Unhealthy khi BackendWorker bị dừng.
+GET {{web}}/health/ready
+
+### 3. Kiểm tra cấu hình hệ thống - B2
+# Mong đợi: HTTP 200 OK.
+# student = dtc245200413.
+# runMode = docker-compose khi chạy bằng Docker.
+# backendUrl = http://backendworker:8080.
+GET {{web}}/api/config
+
+### 4. Kiểm tra WebApi gọi BackendWorker - B1
+# Mong đợi: HTTP 200 OK.
+# Hiển thị thông tin WebApi, BackendWorker và elapsedMs.
+# Kết quả thực hành B1: elapsedMs = 682.
+GET {{web}}/api/status
+
+### 5. Giả lập BackendWorker trả lỗi 503 hai lần
+# Mong đợi: HTTP 200 OK.
+# Hai lần gọi tiếp theo đến backend sẽ trả lỗi 503.
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{
+    "mode": "fail",
+    "count": 2
+}
+
+### 6. Kiểm tra cơ chế Retry - B3
+# Mong đợi: HTTP 200 OK sau hai lần thử lại.
+# Log hiển thị Thu lai lan 1 và Thu lai lan 2.
+# Kết quả thực hành: elapsedMs = 1947.
+# Lần 1 chờ 623 ms, lần 2 chờ 1183 ms.
+GET {{web}}/api/status
+
+### 7. Giả lập BackendWorker phản hồi chậm
+# Mong đợi: HTTP 200 OK.
+# Backend phản hồi chậm 3000 ms trong một lần gọi.
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{
+    "mode": "slow",
+    "count": 1,
+    "delayMs": 3000
+}
+
+### 8. Kiểm tra Timeout và Retry
+# Mong đợi: HTTP 200 OK sau khi thử lại.
+# Log hiển thị TimeoutRejectedException.
+# Thời gian chờ mỗi lần gọi tối đa 2 giây.
+GET {{web}}/api/status
+
+### 9. Giả lập BackendWorker lỗi liên tục
+# Mong đợi: HTTP 200 OK.
+# Backend trả lỗi 503 trong 10 lần gọi tiếp theo.
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{
+    "mode": "fail",
+    "count": 10
+}
+
+### 10. Kiểm tra khi vượt quá số lần Retry
+# Mong đợi: HTTP 503 Service Unavailable.
+# WebApi thực hiện tối đa 4 lần gọi.
+# Bao gồm 1 lần đầu và 3 lần thử lại.
+GET {{web}}/api/status
+
+### 11. Tắt lỗi giả lập
+# Mong đợi: HTTP 204 No Content.
+# BackendWorker trở về trạng thái hoạt động bình thường.
+DELETE {{be}}/admin/fault
+
+### 12. Phá thử PT1a - Giả lập mất phản hồi
+# Mong đợi: HTTP 200 OK.
+# Backend xử lý xong task rồi trả lỗi 500 một lần.
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{
+    "mode": "lose-reply",
+    "count": 1
+}
+
+### 13. PT1a - Tạo job không có Idempotency-Key
+# Mong đợi: HTTP 201 Created.
+# WebApi thử lại POST khi mất phản hồi.
+# Kết quả thực hành: jobId 41301 tạo task 1 và task 2.
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{
+    "title": "Nop bai khong co khoa"
+}
+
+### 14. Phá thử PT1b - Bật lại lỗi mất phản hồi
+# Mong đợi: HTTP 200 OK.
+# Backend xử lý xong rồi trả lỗi 500 một lần.
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{
+    "mode": "lose-reply",
+    "count": 1
+}
+
+### 15. PT1b - Tạo job có Idempotency-Key
+# Mong đợi: HTTP 200 OK, replay = true.
+# Backend nhận diện khóa trùng và trả lại kết quả cũ.
+# Kết quả thực hành: jobId 41302 chỉ tạo task 3.
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: dtc245200413-bai-01
+
+{
+    "title": "Nop bai co khoa"
+}
+
+### 16. Kiểm tra danh sách task trong BackendWorker
+# Mong đợi: HTTP 200 OK.
+# Sau PT1a có 2 task cùng jobId 41301.
+# Sau PT1b có thêm 1 task với jobId 41302.
+# Tổng cộng 3 task trong phiên thực hành.
+GET {{be}}/api/tasks
+
+### 17. Kiểm tra dữ liệu JSON không hợp lệ
+# Mong đợi: HTTP 400 Bad Request.
+# Cố ý gửi JSON thiếu dữ liệu.
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{
+    "title":
+
+### 18. Tạo job bình thường
+# Mong đợi: HTTP 201 Created.
+# Tạo thành công một job mới khi không bật lỗi giả lập.
+# JobId tăng dần và replay = false.
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{
+    "title": "Nop bai binh thuong"
+}
