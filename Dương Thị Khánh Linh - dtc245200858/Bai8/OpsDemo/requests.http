@@ -1,0 +1,48 @@
+### Ca 1: process health
+GET http://localhost:5000/health
+
+### Ca 2: live / readiness
+GET http://localhost:5000/health/ready
+
+### Ca 3: runtime configuration (expected runMode docker-compose)
+GET http://localhost:5000/api/config
+
+### Ca 4: call backend synchronously
+GET http://localhost:5000/api/status
+
+### Ca 5: configure two transient failures, then retry GET
+POST http://localhost:5100/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 2 }
+
+### Ca 6: retry evidence: expected 200 and elapsedMs > 1000
+GET http://localhost:5000/api/status
+
+### PT1a: lose reply once, POST is retried without idempotency key (two tasks)
+POST http://localhost:5100/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### Run without the header
+POST http://localhost:5000/api/jobs
+Content-Type: application/json
+
+{ "jobId": "085801" }
+
+### PT1b: lose reply once, retry is deduplicated by key (one task)
+POST http://localhost:5100/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### Run with key
+POST http://localhost:5000/api/jobs
+Idempotency-Key: dtc245200858-bai-01
+Content-Type: application/json
+
+{ "jobId": "085802" }
+
+### Count tasks
+GET http://localhost:5100/api/tasks
