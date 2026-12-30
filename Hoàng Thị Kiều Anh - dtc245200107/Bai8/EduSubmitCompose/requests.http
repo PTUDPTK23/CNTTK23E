@@ -1,0 +1,25 @@
+﻿@submission = http://localhost:5200
+@notification = http://localhost:5300
+@id = 10701
+### 1 submission health
+GET {{submission}}/health
+### 2 notification health
+GET {{notification}}/health
+### 3 submit assignment
+POST {{submission}}/api/submissions
+Content-Type: application/json
+{"assignmentId":1,"studentId":"dtc245200107","answerText":"Phan tan dung RabbitMQ de tach publisher va consumer."}
+### 4 check processing or graded state
+GET {{submission}}/api/submissions/{{id}}
+### 5 notification result
+GET {{notification}}/api/submissions/{{id}}/notifications
+### 6 missing submission
+GET {{submission}}/api/submissions/999999
+### 7 invalid body
+POST {{submission}}/api/submissions
+Content-Type: application/json
+{"assignmentId":
+### 8 service root identity
+GET {{notification}}/
+### 9 RabbitMQ down/recovery observation
+GET {{submission}}/health
