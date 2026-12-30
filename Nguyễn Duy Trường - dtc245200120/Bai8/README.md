@@ -37,6 +37,16 @@ Kết quả chạy thực tế `GET http://localhost:5000/api/config`:
 
 Thứ tự ưu tiên thực tế: **Dòng lệnh (`--RunMode`) > Biến môi trường (`DEMO_RunMode`) > `appsettings.Development.json` > `appsettings.json`**.
 
+### Kiểm thử Health check hai mức (OpsDemo — Bước 5)
+
+| Thời điểm | `GET :5000/health` (Liveness) | `GET :5000/health/ready` (Readiness) | `GET :5000/api/status` | Trạng thái `webapi` trong `docker compose ps` |
+| --- | --- | --- | --- | --- |
+| Bình thường | `200 Healthy` | `200 Healthy` | `200` (`elapsedMs: 26`) | `Up (healthy)` |
+| Sau `docker compose stop backendworker` | `200 Healthy` | `503 Unhealthy` | `503` (`elapsedMs: 5963`, `Name or service not known (backendworker:8080)`) | `Up 23 seconds (healthy)` |
+
+- **Liveness (`/health`, `Predicate = _ => false`)**: Chỉ hỏi "tiến trình WebApi còn sống và trả lời HTTP được không?" — không gọi sang dịch vụ phụ thuộc, để Docker không khởi động lại `webapi` một cách vô ích khi lỗi nằm ở `backendworker`.
+- **Readiness (`/health/ready`, tag `"ready"`)**: Hỏi "WebApi đã sẵn sàng phục vụ nghiệp vụ (gọi được Backend) chưa?" — khi `backendworker` dừng, endpoint này trả `503 Unhealthy` dù container `webapi` vẫn hiển thị `Up (healthy)`.
+
 ## 4. Bảng phá thử bắt buộc
 
 | Ca | Thao tác | Dự đoán trước khi chạy | Kết quả thực tế | Ảnh minh chứng | Giải thích nguyên nhân |

@@ -17,12 +17,13 @@ if (args.Contains("--health"))
 }
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddHealthChecks();
 builder.Services.AddSingleton<TaskStore>();
 builder.Services.AddHostedService<DemoWorkerService>();
 
 var app = builder.Build();
 
-app.MapGet("/health", () => Results.Text("Healthy", "text/plain"));
+app.MapHealthChecks("/health");
 
 app.MapGet("/api/work", (TaskStore store, ILogger<Program> logger) =>
 {
