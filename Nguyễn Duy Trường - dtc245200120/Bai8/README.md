@@ -57,6 +57,21 @@ Thứ tự ưu tiên thực tế: **Dòng lệnh (`--RunMode`) > Biến môi tr�
 
 > Ghi chú về số liệu: Giá trị `DelayMs` không tròn (ví dụ `1093 ms`, `520 ms`, `1167 ms`, `107 ms`, `1416 ms`, `2101 ms`) là bằng chứng rõ ràng cho **jitter (nhiễu ngẫu nhiên)** kết hợp **exponential backoff** của `AddStandardResilienceHandler`.
 
+### Kiểm thử Graceful Shutdown và quan sát hệ thống (OpsDemo — Bước 8)
+
+| Thao tác | Tín hiệu | `StopAsync` chạy? | Mã thoát (`docker compose ps -a`) | Log thực tế |
+| --- | --- | --- | --- | --- |
+| `docker compose stop backendworker` | `SIGTERM` (chờ tối đa `stop_grace_period: 10s`) | Có | `Exited (0)` | `Application is shutting down...` → `[dtc245200120] Worker dang dung (SIGTERM)... xu ly not 0 task, da xu ly 3 task. Tam biet!` |
+| `docker compose kill backendworker` | `SIGKILL` ngay lập tức | Không | `Exited (137)` (`128 + 9`) | Không có dòng `Tam biet!`; dừng ngay sau health check cuối |
+
+Kết quả `docker stats --no-stream` thực tế trên `OpsDemo`:
+
+```text
+NAME                                   CPU %     MEM USAGE / LIMIT     NET I/O
+opsdemo-dtc245200120-webapi-1          14.36%    34.68MiB / 7.649GiB   5.07kB / 4.89kB
+opsdemo-dtc245200120-backendworker-1   0.06%     15.43MiB / 7.649GiB   872B / 126B
+```
+
 ## 4. Bảng phá thử bắt buộc
 
 | Ca | Thao tác | Dự đoán trước khi chạy | Kết quả thực tế | Ảnh minh chứng | Giải thích nguyên nhân |
