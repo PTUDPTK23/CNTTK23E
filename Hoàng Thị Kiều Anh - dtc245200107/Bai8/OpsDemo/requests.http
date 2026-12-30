@@ -1,0 +1,63 @@
+﻿@web = http://localhost:5000
+@worker = http://localhost:5100
+### 01 status
+GET {{web}}/api/status
+### 02 config default
+GET {{web}}/api/config
+### 03 liveness
+GET {{web}}/health
+### 04 readiness
+GET {{web}}/health/ready
+### 05 fail once
+POST {{worker}}/admin/fault
+Content-Type: application/json
+{"mode":"fail","count":1}
+### 06 status retry through proxy
+GET {{web}}/api/status
+### 07 slow fault
+POST {{worker}}/admin/fault
+Content-Type: application/json
+{"mode":"slow","count":1}
+### 08 request work
+POST {{web}}/api/work
+Content-Type: application/json
+{"payload":"ordinary work"}
+### 09 list tasks
+GET {{web}}/api/tasks
+### 10 clear fault
+POST {{worker}}/admin/fault
+Content-Type: application/json
+{"mode":"none","count":0}
+### 11 job no key
+POST {{web}}/api/jobs
+Content-Type: application/json
+{"payload":"no idempotency"}
+### 12 job key
+POST {{web}}/api/jobs
+Idempotency-Key: dtc245200107-case12
+Content-Type: application/json
+{"payload":"idempotent"}
+### 13 same key replay
+POST {{web}}/api/jobs
+Idempotency-Key: dtc245200107-case12
+Content-Type: application/json
+{"payload":"idempotent"}
+### 14 lose reply
+POST {{worker}}/admin/fault
+Content-Type: application/json
+{"mode":"lose-reply","count":1}
+### 15 job under lost reply
+POST {{web}}/api/jobs
+Content-Type: application/json
+{"payload":"lost reply path"}
+### 16 list after retry
+GET {{web}}/api/tasks
+### 17 invalid JSON
+POST {{web}}/api/jobs
+Content-Type: application/json
+{"payload":
+### 18 extended idempotency repeat
+POST {{web}}/api/jobs
+Idempotency-Key: dtc245200107-case18
+Content-Type: application/json
+{"payload":"additional repeated request"}
