@@ -69,8 +69,10 @@ static async Task<IConnection> ConnectWithRetryAsync(ConnectionFactory factory)
         catch (Exception ex) when (attempt < 5)
         {
             last = ex;
-            Console.WriteLine($"{StudentInfo.Tag} RabbitMQ chua san sang, thu lai lan {attempt} sau {1 << (attempt - 1)}s: {ex.GetType().Name}");
-            await Task.Delay(TimeSpan.FromSeconds(1 << (attempt - 1)));
+            var delay = TimeSpan.FromMilliseconds((1 << (attempt - 1)) * 1000
+                * (0.8 + Random.Shared.NextDouble() * 0.4));
+            Console.WriteLine($"{StudentInfo.Tag} RabbitMQ chua san sang, thu lai lan {attempt} sau {delay.TotalMilliseconds:F0}ms: {ex.GetType().Name}");
+            await Task.Delay(delay);
         }
     }
     throw last ?? new InvalidOperationException("RabbitMQ connection failed");
