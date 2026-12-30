@@ -1,0 +1,42 @@
+# Bài 8 – PI 8.3 – EduSubmit Compose
+# Gửi ca 4 trước ca 5 và 6. REST Client lấy submissionId từ phản hồi ca 4.
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = {{submit.response.body.$.submissionId}}
+
+### 1. Mong đợi: 200 Healthy từ Submission.Api
+GET {{api}}/health
+
+### 2. Mong đợi: 200 Healthy từ Notification.Api
+GET {{noti}}/health
+
+### 3. Mong đợi: 200, JSON có MSSV và machine của container
+GET {{noti}}/
+
+### 4. Mong đợi: 202 Processing
+# @name submit
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200859","answerText":"Docker Compose khoi dong ca he thong bang mot lenh."}
+
+### 5. Mong đợi: 200 Graded và score sau khoảng hai giây
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Mong đợi: 200 Processing, theo luồng sự kiện của Bài 7
+GET {{api}}/api/submissions/{{id}}
+
+### 7. Mong đợi: 404, bài không tồn tại
+GET {{api}}/api/submissions/99999
+
+### 8. Mong đợi: 400, JSON hỏng
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId":
+
+### 9. Mong đợi: 500 khi RabbitMQ đã dừng (PT3). Gửi tiếp ca 1 để đối chiếu.
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200859","answerText":"Nop luc RabbitMQ tat"}
