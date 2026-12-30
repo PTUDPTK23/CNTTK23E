@@ -1,17 +1,17 @@
-# ===== Bài 8 – PI 8.3: Mã nguồn 8.14 (đã chỉnh) – EduSubmit nhiều tiến trình bằng Docker Compose =====
-# MSSV lấy từ tệp .env -> container: edusubmit-<MSSV>-submission-api-1, ... ; RabbitMQ: rabbit@rmq-<MSSV>
+# ===== BÃ i 8 â€“ PI 8.3: MÃ£ nguá»“n 8.14 (Ä‘Ã£ chá»‰nh) â€“ EduSubmit nhiá»u tiáº¿n trÃ¬nh báº±ng Docker Compose =====
+# MSSV láº¥y tá»« tá»‡p .env -> container: edusubmit-<MSSV>-submission-api-1, ... ; RabbitMQ: rabbit@rmq-<MSSV>
 name: edusubmit-${MSSV}
 
 services:
   rabbitmq:
     image: rabbitmq:3-management
-    hostname: rmq-${MSSV}                 # tên node RabbitMQ hiện ở góc phải trang quản trị
+    hostname: rmq-${MSSV}                 # tÃªn node RabbitMQ hiá»‡n á»Ÿ gÃ³c pháº£i trang quáº£n trá»‹
     ports:
-      - "5672:5672"                       # AMQP – để chạy thử dịch vụ bằng dotnet run từ máy thật
-      - "15672:15672"                     # trang quản trị http://localhost:15672 (guest/guest)
+      - "5672:5672"                       # AMQP â€“ Ä‘á»ƒ cháº¡y thá»­ dá»‹ch vá»¥ báº±ng dotnet run tá»« mÃ¡y tháº­t
+      - "15672:15672"                     # trang quáº£n trá»‹ http://localhost:15672 (guest/guest)
     healthcheck:
-      # "ping" chỉ cho biết tiến trình RabbitMQ còn sống – CHƯA chắc cổng 5672 đã nhận kết nối.
-      # "check_port_connectivity" thử kết nối vào các cổng (5672...) -> healthy = dịch vụ khác kết nối được.
+      # "ping" chá»‰ cho biáº¿t tiáº¿n trÃ¬nh RabbitMQ cÃ²n sá»‘ng â€“ CHÆ¯A cháº¯c cá»•ng 5672 Ä‘Ã£ nháº­n káº¿t ná»‘i.
+      # "check_port_connectivity" thá»­ káº¿t ná»‘i vÃ o cÃ¡c cá»•ng (5672...) -> healthy = dá»‹ch vá»¥ khÃ¡c káº¿t ná»‘i Ä‘Æ°á»£c.
       test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
       interval: 5s
       timeout: 5s
@@ -23,12 +23,12 @@ services:
       dockerfile: docker/Submission.Api.Dockerfile
     image: edusubmit/submission-api:bai8
     ports:
-      - "5200:8080"                       # máy thật :5200 -> container :8080
+      - "5200:8080"                       # mÃ¡y tháº­t :5200 -> container :8080
     environment:
-      RabbitMq__HostName: rabbitmq        # "__" = dấu ":" -> khóa RabbitMq:HostName; "rabbitmq" = TÊN service
+      RabbitMq__HostName: rabbitmq        # "__" = dáº¥u ":" -> khÃ³a RabbitMq:HostName; "rabbitmq" = TÃŠN service
     depends_on:
       rabbitmq:
-        condition: service_healthy        # chờ RabbitMQ KHỎE (nhận kết nối), không chỉ "container đã chạy"
+        condition: service_healthy        # chá» RabbitMQ KHá»ŽE (nháº­n káº¿t ná»‘i), khÃ´ng chá»‰ "container Ä‘Ã£ cháº¡y"
 
   notification-api:
     build:
@@ -49,7 +49,7 @@ services:
       dockerfile: docker/Grading.Worker.Dockerfile
     image: edusubmit/grading-worker:bai8
     environment:
-      RabbitMq__HostName: rabbitmq        # worker không có "ports": nó chỉ nói chuyện với RabbitMQ
+      RabbitMq__HostName: rabbitmq        # worker khÃ´ng cÃ³ "ports": nÃ³ chá»‰ nÃ³i chuyá»‡n vá»›i RabbitMQ
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -59,7 +59,7 @@ services:
       context: .
       dockerfile: docker/Submission.RealtimeClient.Dockerfile
     image: edusubmit/realtime-client:bai8
-    profiles: ["client"]                  # KHÔNG tự chạy với "up"; chạy bằng: docker compose run --rm realtime-client
+    profiles: ["client"]                  # KHÃ”NG tá»± cháº¡y vá»›i "up"; cháº¡y báº±ng: docker compose run --rm realtime-client
     command:
       - "http://submission-api:8080"
       - "http://notification-api:8080"
@@ -67,3 +67,4 @@ services:
       - submission-api
       - notification-api
       - grading-worker
+

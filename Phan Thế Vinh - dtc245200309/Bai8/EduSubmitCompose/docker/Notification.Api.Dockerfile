@@ -25,3 +25,4 @@ HEALTHCHECK --interval=10s --timeout=5s --start-period=15s --retries=3 \
   CMD ["dotnet", "Notification.Api.dll", "--health"]
 
 ENTRYPOINT ["dotnet", "Notification.Api.dll"]
+
