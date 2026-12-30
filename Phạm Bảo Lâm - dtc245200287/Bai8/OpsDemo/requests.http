@@ -1,0 +1,85 @@
+# Bai 8 - OpsDemo. Chay voi dotnet run hoac docker compose up -d --build.
+@web = http://localhost:5000
+@be = http://localhost:5100
+
+### 1. WebApi con song: 200 Healthy
+GET {{web}}/health
+
+### 2. WebApi goi duoc Backend: 200 Healthy
+GET {{web}}/health/ready
+
+### 3. Cau hinh co hieu luc
+GET {{web}}/api/config
+
+### 4. WebApi goi Backend
+GET {{web}}/api/status
+
+### 5. Bat 2 loi 503
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 2 }
+
+### 6. Retry che duoc loi tam thoi: 200
+GET {{web}}/api/status
+
+### 7. Bat loi cham 3 giay
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "slow", "count": 1, "delayMs": 3000 }
+
+### 8. Timeout mot lan roi retry: 200
+GET {{web}}/api/status
+
+### 9. Bat 10 loi 503
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 10 }
+
+### 10. Retry khong cuu duoc loi keo dai: 503
+GET {{web}}/api/status
+
+### 11. Tat loi gia lap
+DELETE {{be}}/admin/fault
+
+### 12. Backend xu ly xong roi tra 500
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 13. PT1a: POST khong co Idempotency-Key
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai khong co khoa" }
+
+### 14. Bat lai lose-reply
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 15. PT1b: POST co Idempotency-Key
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: dtc245200287-bai-01
+
+{ "title": "Nop bai co khoa" }
+
+### 16. Danh sach task
+GET {{be}}/api/tasks
+
+### 17. JSON hong: 400
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title":
+
+### 18. Tao job binh thuong: 201
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai binh thuong" }

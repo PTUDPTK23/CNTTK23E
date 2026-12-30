@@ -1,0 +1,40 @@
+# Bai 8 - EduSubmit Docker Compose
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = 28701
+
+### 1. Submission.Api health: 200
+GET {{api}}/health
+
+### 2. Notification.Api health: 200
+GET {{noti}}/health
+
+### 3. MSSV va ten container
+GET {{noti}}/
+
+### 4. Nop bai: 202 Processing
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200287", "answerText": "Docker Compose khoi dong ca he thong bang mot lenh." }
+
+### 5. Sau 2 giay: 200 Graded. Cap nhat @id theo submissionId cua ca 4.
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Submission.Api van giu Processing
+GET {{api}}/api/submissions/{{id}}
+
+### 7. Khong ton tai: 404
+GET {{api}}/api/submissions/99999
+
+### 8. JSON hong: 400
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId":
+
+### 9. PT3: gui khi RabbitMQ da dung
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200287", "answerText": "Nop luc RabbitMQ tat" }

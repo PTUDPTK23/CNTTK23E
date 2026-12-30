@@ -1,0 +1,12 @@
+ Container edusubmit-dtc245200287-rabbitmq-1 Running 
+ Container edusubmit-dtc245200287-submission-api-1 Running 
+ Container edusubmit-dtc245200287-notification-api-1 Running 
+ Container edusubmit-dtc245200287-grading-worker-1 Running 
+ Container edusubmit-dtc245200287-rabbitmq-1 Waiting 
+ Container edusubmit-dtc245200287-rabbitmq-1 Healthy 
+ Container edusubmit-dtc245200287-realtime-client-run-6edbe4a4ff98 Creating 
+ Container edusubmit-dtc245200287-realtime-client-run-6edbe4a4ff98 Created 
+[dtc245200287] Da ket noi SignalR: http://notification-api:8080/hubs/submissions
+[dtc245200287] Da nop submission 28708, status=Processing
+[dtc245200287] Dang theo doi submission:28708, cho toi da 15 giay...
+[dtc245200287] [02:41:18] SignalR: submission 28708 da cham xong, score=8

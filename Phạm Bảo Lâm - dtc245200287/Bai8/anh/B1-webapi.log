@@ -1,0 +1,22 @@
+info: WebApi[0]
+      [dtc245200287] WebApi khoi dong. RunMode=appsettings.json, BackendUrl=http://127.0.0.1:5101, May=LIAMLUZ
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:5002
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\CNTTK23E\Ph?m B?o Lƒm - dtc245200287\Bai8\OpsDemo\src\WebApi\bin\Debug\net10.0
+info: System.Net.Http.HttpClient.Backend.LogicalHandler[100]
+      Start processing HTTP request GET http://127.0.0.1:5101/api/work
+info: System.Net.Http.HttpClient.Backend.ClientHandler[100]
+      Sending HTTP request GET http://127.0.0.1:5101/api/work
+info: System.Net.Http.HttpClient.Backend.ClientHandler[101]
+      Received HTTP response headers after 322.2007ms - 200
+info: Polly[3]
+      Execution attempt. Source: 'Backend-standard//Standard-Retry', Operation Key: '', Result: '200', Handled: 'False', Attempt: '0', Execution Time: 361,6185ms
+info: System.Net.Http.HttpClient.Backend.LogicalHandler[101]
+      End processing HTTP request after 425.9613ms - 200
+info: WebApi[0]
+      [dtc245200287] /api/status OK sau 546 ms

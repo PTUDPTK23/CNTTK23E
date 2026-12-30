@@ -1,0 +1,12 @@
+> POST /api/submissions (RabbitMQ stopped)
+ HTTP_STATUS:500
+
+> GET /health
+Healthy HTTP_STATUS:200
+
+> docker compose ps -a
+NAME                                        IMAGE                             COMMAND                  SERVICE            CREATED         STATUS                      PORTS
+edusubmit-dtc245200287-grading-worker-1     edusubmit/grading-worker:bai8     "dotnet Grading.Work…"   grading-worker     9 minutes ago   Up 3 minutes                
+edusubmit-dtc245200287-notification-api-1   edusubmit/notification-api:bai8   "dotnet Notification…"   notification-api   9 minutes ago   Up 8 minutes (healthy)      0.0.0.0:5300->8080/tcp, [::]:5300->8080/tcp
+edusubmit-dtc245200287-rabbitmq-1           rabbitmq:3-management             "docker-entrypoint.s…"   rabbitmq           9 minutes ago   Exited (0) 14 seconds ago   
+edusubmit-dtc245200287-submission-api-1     edusubmit/submission-api:bai8     "dotnet Submission.A…"   submission-api     9 minutes ago   Up 8 minutes (healthy)      0.0.0.0:5200->8080/tcp, [::]:5200->8080/tcp

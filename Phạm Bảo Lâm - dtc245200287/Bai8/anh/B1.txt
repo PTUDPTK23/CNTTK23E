@@ -1,0 +1,26 @@
+> BackendWorker process
+PID=8860, URL=http://127.0.0.1:5101
+      [dtc245200287] Worker bat dau. PID=8860, May=LIAMLUZ
+      Now listening on: http://127.0.0.1:5101
+      Content root path: D:\CNTTK23E\Ph?m B?o L�m - dtc245200287\Bai8\OpsDemo\src\BackendWorker\bin\Debug\net10.0
+      [dtc245200287] Nhan GET /api/work lan 1 (loi gia lap: none)
+> WebApi process
+PID=25764, URL=http://127.0.0.1:5002
+      [dtc245200287] WebApi khoi dong. RunMode=appsettings.json, BackendUrl=http://127.0.0.1:5101, May=LIAMLUZ
+      Now listening on: http://127.0.0.1:5002
+      Content root path: D:\CNTTK23E\Ph?m B?o L�m - dtc245200287\Bai8\OpsDemo\src\WebApi\bin\Debug\net10.0
+      [dtc245200287] /api/status OK sau 546 ms
+> GET http://127.0.0.1:5002/api/status
+{
+  "student": "dtc245200287",
+  "webapi": "LIAMLUZ",
+  "elapsedMs": 546,
+  "backend": {
+    "student": "dtc245200287",
+    "backend": "LIAMLUZ",
+    "processId": 8860,
+    "calls": 1,
+    "tasksReceived": 0,
+    "tasksProcessed": 0
+  }
+}

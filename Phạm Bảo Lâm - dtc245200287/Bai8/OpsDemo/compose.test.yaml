@@ -1,0 +1,4 @@
+services:
+  webapi:
+    ports:
+      - "5001:8080"

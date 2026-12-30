@@ -1,0 +1,7 @@
+> docker compose -f compose.yaml -f compose.test.yaml ps
+NAME                                   IMAGE                                COMMAND                  SERVICE         CREATED         STATUS                   PORTS
+opsdemo-dtc245200287-backendworker-1   opsdemo-dtc245200287-backendworker   "dotnet BackendWorke…"   backendworker   8 minutes ago   Up 8 minutes (healthy)   0.0.0.0:5100->8080/tcp, [::]:5100->8080/tcp
+opsdemo-dtc245200287-webapi-1          opsdemo-dtc245200287-webapi          "dotnet WebApi.dll"      webapi          8 minutes ago   Up 8 minutes (healthy)   0.0.0.0:5000->8080/tcp, 0.0.0.0:5001->8080/tcp, [::]:5000->8080/tcp, [::]:5001->8080/tcp
+
+> GET http://127.0.0.1:5001/api/config
+{"student":"dtc245200287","runMode":"docker-compose","backendUrl":"http://backendworker:8080","machine":"c65139486111"}
