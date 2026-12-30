@@ -1,0 +1,94 @@
+@web = http://localhost:5000
+@be = http://localhost:5100
+
+### 1. Mong đợi: 200 Healthy, tiến trình WebApi còn sống
+GET {{web}}/health
+
+### 2. Mong đợi: 200 Healthy; 503 Unhealthy khi backendworker dừng
+GET {{web}}/health/ready
+
+### 3. Mong đợi: 200, student dtc245200682, runMode docker-compose trong Docker
+GET {{web}}/api/config
+
+### 4. Mong đợi: 200, backend.calls tăng, elapsedMs và MSSV đúng
+GET {{web}}/api/status
+
+### 5. Mong đợi: 200, bật 2 lượt fail (503)
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 2 }
+
+### 6. Mong đợi: 200 sau retry; log Thu lai lan 1, 2; elapsedMs thường >1000
+GET {{web}}/api/status
+
+### 7. Mong đợi: 200, bật chậm 3s một lần
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "slow", "count": 1, "delayMs": 3000 }
+
+### 8. Mong đợi: 200 sau timeout 2s và retry thành công
+GET {{web}}/api/status
+
+### 9. Mong đợi: 200, bật 10 lượt fail
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 10 }
+
+### 10. Mong đợi: 503 ProblemDetails sau tối đa 4 lần thử, tổng ngân sách 15s
+GET {{web}}/api/status
+
+### 11. Mong đợi: 204, xóa lỗi còn lại (chờ circuit breaker đóng nếu gửi nhiều lỗi liên tục)
+DELETE {{be}}/admin/fault
+
+### 12. Mong đợi: 200, bật lose-reply một lần để chạy PT1a
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 13. PT1a. Mong đợi: 201; một job tạo HAI task vì phản hồi lần đầu mất
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai khong co khoa" }
+
+### 14. Mong đợi: 200, bật lại lose-reply một lần cho PT1b
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 15. PT1b. Mong đợi: 200, backend.replay true; chỉ thêm MỘT task
+# Dùng khóa mới nếu muốn lặp lại thí nghiệm sau khi đã gửi ca này.
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: dtc245200682-pt1b-001
+
+{ "title": "Nop bai co khoa" }
+
+### 16. Mong đợi: 200; trên phiên mới PT1a+PT1b tổng 3 task, 2 cùng job đầu
+GET {{be}}/api/tasks
+
+### 17. Mong đợi: 200 Healthy kể cả khi công tắc lỗi đang fail
+GET {{be}}/health
+
+### 18. Mong đợi: 400, title bắt buộc
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "" }
+
+### 19. Mong đợi: 400, mode không hợp lệ
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "invalid", "count": 1 }
+
+### 20. Mong đợi: 400, JSON không hợp lệ
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title":
