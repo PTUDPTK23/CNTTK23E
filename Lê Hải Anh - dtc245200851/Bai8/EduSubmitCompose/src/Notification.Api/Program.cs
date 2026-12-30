@@ -6,12 +6,28 @@ using Microsoft.AspNetCore.SignalR;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
+if (args.Contains("--health"))
+{
+    using var probe = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+    try
+    {
+        var r = await probe.GetAsync("http://localhost:8080/health");
+        Environment.ExitCode = r.IsSuccessStatusCode ? 0 : 1;
+    }
+    catch
+    {
+        Environment.ExitCode = 1;
+    }
+    return;
+}
 var builder=WebApplication.CreateBuilder(args);
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<NotificationStore>();
 builder.Services.AddHostedService<RabbitMqGradedEventSubscriber>();
+builder.Services.AddHealthChecks();
 var app=builder.Build();
-app.MapGet("/",()=>Results.Ok(new {service="Notification.Api",student=StudentInfo.Mssv,status="running"}));
+app.MapHealthChecks("/health");
+app.MapGet("/",()=>Results.Ok(new {service="Notification.Api",student=StudentInfo.Mssv,machine=Environment.MachineName,status="running"}));
 app.MapGet("/api/submissions/{submissionId:int}/notifications",(int submissionId,NotificationStore store)=>
     store.Get(submissionId) is {} item ? Results.Ok(item):Results.NotFound());
 app.MapHub<SubmissionHub>("/hubs/submissions");

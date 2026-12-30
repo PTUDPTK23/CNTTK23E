@@ -3,11 +3,27 @@ using System.Text.Json;
 using EduSubmit.Contracts;
 using RabbitMQ.Client;
 
+if (args.Contains("--health"))
+{
+    using var probe = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+    try
+    {
+        var r = await probe.GetAsync("http://localhost:8080/health");
+        Environment.ExitCode = r.IsSuccessStatusCode ? 0 : 1;
+    }
+    catch
+    {
+        Environment.ExitCode = 1;
+    }
+    return;
+}
 var builder=WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<SubmissionStore>();
 builder.Services.AddSingleton<RabbitMqPublisher>();
+builder.Services.AddHealthChecks();
 var app=builder.Build();
-app.MapGet("/",()=>$"Submission.Api (Bai 7) {StudentInfo.Tag} dang chay.");
+app.MapHealthChecks("/health");
+app.MapGet("/",()=>Results.Ok(new {service="Submission.Api",student=StudentInfo.Mssv,machine=Environment.MachineName,status="running"}));
 app.MapPost("/api/submissions",async(SubmitAssignmentRequest request,SubmissionStore store,RabbitMqPublisher publisher,CancellationToken ct)=>
 {
     if(request.AssignmentId<=0 || string.IsNullOrWhiteSpace(request.StudentId) || string.IsNullOrWhiteSpace(request.AnswerText))
