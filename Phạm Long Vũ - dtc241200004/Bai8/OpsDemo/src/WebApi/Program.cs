@@ -1,6 +1,109 @@
+// ===== Bài 8 – WebApi, Bước O5 (O4 + health check, sẵn sàng cho Docker Compose O8) =====
+using System.Diagnostics;
+using System.Net;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+
+// ---- Chế độ "tự khám sức khỏe" cho HEALTHCHECK của Docker ----
+if (args.Contains("--health"))
+{
+    using var probe = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+    try
+    {
+        var r = await probe.GetAsync("http://localhost:8080/health");
+        return r.IsSuccessStatusCode ? 0 : 1;
+    }
+    catch
+    {
+        return 1;
+    }
+}
+
 var builder = WebApplication.CreateBuilder(args);
+
+// ---- Cấu hình phân lớp (Mã nguồn 8.2) ----
+builder.Configuration.AddEnvironmentVariables("DEMO_");
+builder.Configuration.AddCommandLine(args);
+
+var backendUrl = builder.Configuration["BackendUrl"] ?? "http://localhost:5100";
+var runMode = builder.Configuration["RunMode"] ?? "(khong co)";
+
+// ---- Health check (Mã nguồn 8.8) ----
+builder.Services.AddHealthChecks()
+    .AddCheck<BackendReachableCheck>("backend", tags: ["ready"]);
+
+builder.Services.AddHttpClient("Backend", client =>
+{
+    client.BaseAddress = new Uri(backendUrl);
+    client.Timeout = TimeSpan.FromSeconds(5); // Bước O9 sẽ thay bằng AddStandardResilienceHandler
+});
+
+builder.Services.AddHttpClient("BackendNoRetry", c =>
+{
+    c.BaseAddress = new Uri(backendUrl);
+    c.Timeout = TimeSpan.FromSeconds(2);
+});
+
 var app = builder.Build();
 
-app.MapGet("/", () => "Hello World!");
+app.Logger.LogInformation("{Tag} WebApi khoi dong. RunMode={RunMode}, BackendUrl={BackendUrl}, May={Machine}",
+    StudentInfo.Tag, runMode, backendUrl, Environment.MachineName);
+
+app.MapHealthChecks("/health", new() { Predicate = _ => false });
+app.MapHealthChecks("/health/ready", new() { Predicate = c => c.Tags.Contains("ready") });
+
+app.MapGet("/", () => $"WebApi (Bai 8) {StudentInfo.Tag} dang chay tren may {Environment.MachineName}.");
+
+app.MapGet("/api/config", () => Results.Ok(new
+{
+    student = StudentInfo.Mssv,
+    runMode,
+    backendUrl,
+    machine = Environment.MachineName
+}));
+
+app.MapGet("/api/status", async (IHttpClientFactory factory, CancellationToken ct) =>
+{
+    var http = factory.CreateClient("Backend");
+    var sw = Stopwatch.StartNew();
+    try
+    {
+        var backend = await http.GetFromJsonAsync<BackendWork>("/api/work", ct);
+        return Results.Ok(new
+        {
+            student = StudentInfo.Mssv,
+            webapi = Environment.MachineName,
+            elapsedMs = sw.ElapsedMilliseconds,
+            backend
+        });
+    }
+    catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+    {
+        return Results.Problem(
+            title: "Backend khong tra loi",
+            detail: $"Sau {sw.ElapsedMilliseconds} ms. Loi: {ex.GetType().Name}",
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+});
 
 app.Run();
+return 0;
+
+public sealed record BackendWork(string Student, string Backend, int ProcessId, long Calls, int TasksReceived, int TasksProcessed);
+
+public sealed class BackendReachableCheck(IHttpClientFactory factory) : IHealthCheck
+{
+    public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken ct = default)
+    {
+        try
+        {
+            var r = await factory.CreateClient("BackendNoRetry").GetAsync("/health", ct);
+            return r.StatusCode == HttpStatusCode.OK
+                ? HealthCheckResult.Healthy("Backend tra loi 200")
+                : HealthCheckResult.Unhealthy($"Backend tra {(int)r.StatusCode}");
+        }
+        catch (Exception ex)
+        {
+            return HealthCheckResult.Unhealthy($"Khong goi duoc Backend: {ex.GetType().Name}");
+        }
+    }
+}
