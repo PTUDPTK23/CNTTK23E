@@ -1,0 +1,115 @@
+@web = http://localhost:5000
+@backend = http://localhost:5100
+@mssv = dtc245200155
+
+### Ca 1: Liveness health check WebApi
+# Mong đợi: 200 OK, body "Healthy" (kiểm tra tiến trình WebApi còn sống)
+GET {{web}}/health
+
+### Ca 2: Readiness health check WebApi (kiểm tra cả BackendWorker)
+# Mong đợi: 200 OK "Healthy" khi Backend đang chạy; 503 Unhealthy khi Backend dừng
+GET {{web}}/health/ready
+
+### Ca 3: Xem cấu hình phân lớp hiện tại của WebApi
+# Mong đợi: 200 OK, JSON có "student": "dtc245200155", "runMode": "docker-compose" (khi chạy compose) và "backendUrl": "http://backendworker:8080"
+GET {{web}}/api/config
+
+### Ca 4: WebApi gọi BackendWorker qua /api/work (bình thường)
+# Mong đợi: 200 OK, JSON có "student": "dtc245200155", "elapsedMs", và thông tin "backend" (processId, calls)
+GET {{web}}/api/status
+
+### Ca 5: Bật công tắc lỗi fail x2 trên BackendWorker (chuẩn bị cho Ca 6)
+# Mong đợi: 200 OK, xác nhận mode="fail", count=2
+POST {{backend}}/admin/fault
+Content-Type: application/json
+
+{
+  "mode": "fail",
+  "count": 2
+}
+
+### Ca 6: Gọi /api/status khi Backend lỗi 503 2 lần đầu (kiểm chứng Retry)
+# Mong đợi: 200 OK sau khi WebApi tự thử lại lần 1 và lần 2 (elapsedMs > 1000 ms)
+GET {{web}}/api/status
+
+### Ca 7: Bật công tắc lỗi slow 3000ms x1 trên BackendWorker (vượt AttemptTimeout 2s)
+# Mong đợi: 200 OK, xác nhận mode="slow", count=1, delayMs=3000
+POST {{backend}}/admin/fault
+Content-Type: application/json
+
+{
+  "mode": "slow",
+  "count": 1,
+  "delayMs": 3000
+}
+
+### Ca 8: Gọi /api/status khi lần 1 bị quá giờ (TimeoutRejectedException → Retry thành công)
+# Mong đợi: 200 OK sau ~3000 ms, log WebApi hiện "Thu lai lan 1 ... TimeoutRejectedException"
+GET {{web}}/api/status
+
+### Ca 9: Bật công tắc lỗi fail x10 (vượt quá MaxRetryAttempts = 3)
+# Mong đợi: 200 OK, xác nhận mode="fail", count=10
+POST {{backend}}/admin/fault
+Content-Type: application/json
+
+{
+  "mode": "fail",
+  "count": 10
+}
+
+### Ca 10: Gọi /api/status khi Backend lỗi kéo dài (thử tối đa 4 lần vẫn thất bại)
+# Mong đợi: 503 Service Unavailable, JSON báo "Da thu toi da 4 lan..."
+GET {{web}}/api/status
+
+### Ca 11: Tắt công tắc lỗi trên BackendWorker (đưa về bình thường)
+# Mong đợi: 200 OK, xác nhận mode="none", count=0
+POST {{backend}}/admin/fault
+Content-Type: application/json
+
+{
+  "mode": "none",
+  "count": 0
+}
+
+### Ca 12 (PT1a): Bật lỗi lose-reply x1 (Backend xử lý xong nhưng giả lập mất phản hồi 500)
+# Mong đợi: 200 OK, xác nhận mode="lose-reply", count=1
+POST {{backend}}/admin/fault
+Content-Type: application/json
+
+{
+  "mode": "lose-reply",
+  "count": 1
+}
+
+### Ca 13 (PT1a): Gửi POST /api/jobs KHÔNG có Idempotency-Key (Retry tạo trùng 2 task)
+# Mong đợi: 201 Created sau 1 lần retry, nhưng Backend tạo 2 task (#1 và #2) cho cùng job 15501
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{
+  "title": "PT1a - Khong co Idempotency-Key"
+}
+
+### Ca 14 (PT1b): Bật lại lỗi lose-reply x1 (chuẩn bị cho thử nghiệm có Idempotency-Key)
+# Mong đợi: 200 OK, xác nhận mode="lose-reply", count=1
+POST {{backend}}/admin/fault
+Content-Type: application/json
+
+{
+  "mode": "lose-reply",
+  "count": 1
+}
+
+### Ca 15 (PT1b): Gửi POST /api/jobs CÓ Idempotency-Key (Retry trả lại kết quả cũ, không trùng)
+# Mong đợi: 201 Created sau 1 lần retry, Backend ghi "TRUNG KHOA - tra lai ket qua cu", replay=true
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: {{mssv}}-bai-01
+
+{
+  "title": "PT1b - Co Idempotency-Key"
+}
+
+### Ca 16 (PT1b): Kiểm tra toàn bộ danh sách task đã lưu trong BackendWorker
+# Mong đợi: 200 OK, count=3: task #1 và #2 cùng jobId=15501 (trùng), task #3 duy nhất jobId=15502
+GET {{backend}}/api/tasks
