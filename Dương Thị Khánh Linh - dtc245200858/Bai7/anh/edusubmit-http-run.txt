@@ -1,0 +1,9 @@
+﻿Live HTTP checks against running Bài 7 processes
+GET submission root: {"service":"Submission.Api","student":"dtc245200858","queue":"edusubmit.grading.jobs"} HTTP_STATUS:200
+GET notification root: {"service":"Notification.Api","student":"dtc245200858","status":"running"} HTTP_STATUS:200
+POST submission 85801: response captured at publish time: 202 {"submissionId":85801,"status":"Processing","statusUrl":"/api/submissions/85801"}
+GET status 85801: {"submissionId":85801,"status":"Processing"} HTTP_STATUS:200
+GET notification 85801: {"submissionId":85801,"studentId":"dtc245200858","score":8,"status":"Graded","gradedAt":"2026-12-30T02:20:11.6526756+00:00"} HTTP_STATUS:200
+GET missing notification:  HTTP_STATUS:404
+GET missing submission:  HTTP_STATUS:404
+POST malformed JSON: {"error":"JSON khong hop le"} HTTP_STATUS:400

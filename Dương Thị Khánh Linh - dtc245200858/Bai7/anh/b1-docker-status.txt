@@ -1,0 +1,5 @@
+﻿Actual Docker inspection captured for Bài 7; existing broker reused, not removed.
+Command: docker ps --filter name=edusubmit-rabbitmq
+edusubmit-rabbitmq Up 2 hours 0.0.0.0:5672->5672/tcp, [::]:5672->5672/tcp, 0.0.0.0:15672->15672/tcp, [::]:15672->15672/tcp
+Command: docker inspect edusubmit-rabbitmq --format hostname/status
+hostname=cc51946769d0 status=running

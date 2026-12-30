@@ -1,0 +1,9 @@
+﻿ACTUAL PT4a runtime transcript
+Publisher:
+[dtc245200858] Publisher connected; exchange=demo.events; mode=dup
+[dtc245200858] Da phat EVT-0858-8211c1 key=order.paid v1.0
+[dtc245200858] Da phat EVT-0858-8211c1 key=order.paid v1.0
+[dtc245200858] Xong. Publisher khong biet ai da nhan.
+Deduplicating subscriber:
+[dtc245200858] [09:23:09] Nhan: EVT-0858-8211c1 [order.paid] v1.0 - Thanh toan don hang (lan 1)
+[dtc245200858] [09:23:09] Bo qua trung lap: EVT-0858-8211c1

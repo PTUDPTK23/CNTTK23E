@@ -1,0 +1,10 @@
+﻿Timeout: 60.0 seconds ...
+Listing queues for vhost / ...
+name	messages_ready	messages_unacknowledged	consumers
+amq.gen-FGDPL0Ye0QTUD5wmMLB1hg	0	0	1
+edusubmit.notifications.submission-graded	0	0	1
+amq.gen-5atBwSv0OKFXGyHzHXR6EA	0	0	1
+amq.gen-7XIXRI8TwKnR32ZX9oUP-A	0	0	1
+amq.gen-eEd7cCnA0BWuyrPawqMZcA	0	0	1
+workshop.materials	0	0	0
+edusubmit.grading.jobs	0	0	1

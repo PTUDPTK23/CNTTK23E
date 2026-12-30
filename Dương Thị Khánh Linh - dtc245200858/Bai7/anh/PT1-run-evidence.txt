@@ -1,0 +1,19 @@
+﻿ACTUAL PT1 runtime transcript
+Publisher:
+[dtc245200858] Publisher connected; exchange=demo.events; mode=order.created.v2
+[dtc245200858] Da phat EVT-0858-61ea67 key=order.created.v2 v1.0
+[dtc245200858] Xong. Publisher khong biet ai da nhan.
+order.* subscriber (no order.created.v2 line after the PT1 publish):
+[dtc245200858] Subscriber dang lang nghe: exchange=demo.events, pattern=order.*
+[dtc245200858] Queue: amq.gen-7XIXRI8TwKnR32ZX9oUP-A
+[dtc245200858] [09:18:39] Nhan: EVT-0858-821369 [order.created] v1.0 - Su kien order.created
+[dtc245200858] [09:18:39] Nhan: EVT-0858-7dc0ae [order.paid] v1.0 - Su kien order.paid
+[dtc245200858] [09:18:40] Nhan: EVT-0858-9cd215 [order.shipped] v1.0 - Su kien order.shipped
+[dtc245200858] [09:23:09] Nhan: EVT-0858-8211c1 [order.paid] v1.0 - Thanh toan don hang (lan 1)
+[dtc245200858] [09:23:09] Bo qua trung lap: EVT-0858-8211c1
+order.# subscriber (contains EVT-0858-61ea67):
+[dtc245200858] Subscriber dang lang nghe: exchange=demo.events, pattern=order.#
+[dtc245200858] Queue: amq.gen-5atBwSv0OKFXGyHzHXR6EA
+[dtc245200858] [09:21:36] Nhan: EVT-0858-61ea67 [order.created.v2] v1.0 - Su kien order.created.v2 #1
+[dtc245200858] [09:23:09] Nhan: EVT-0858-8211c1 [order.paid] v1.0 - Thanh toan don hang (lan 1)
+[dtc245200858] [09:23:09] Bo qua trung lap: EVT-0858-8211c1
