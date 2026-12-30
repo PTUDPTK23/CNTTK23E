@@ -4,7 +4,7 @@
 # Đổi 2501 thành mã bài nộp  (4 số cuối MSSV x 100 + 1).
 @api = http://localhost:5200
 @noti = http://localhost:5300
-@id = 2501
+@id = 2502
 
 ### 1. Mong đợi: 200 "Healthy" – Submission.Api (container) còn sống
 GET {{api}}/health

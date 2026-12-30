@@ -1,5 +1,7 @@
 # Hướng dẫn chạy, chụp ảnh và đặt tên Bài 8
 
+**Cập nhật:** đã chụp và đặt đúng tên đủ 14 ảnh trong `anh`. Xem [danh sách ảnh đã chụp](anh/README.md). Các bước bên dưới dùng khi muốn chạy và chụp lại.
+
 Sinh viên: **Hoàng Tiến Anh — dtc235200025** (lấy từ Bài 7). Mã job/bài nộp bắt đầu **2501**, tăng sau mỗi lần gửi; hãy dùng mã thực tế trong phản hồi.
 
 ## 1. Chuẩn bị và cách lưu ảnh
@@ -243,4 +245,4 @@ Sau khi chụp: cập nhật kết quả thực tế và giải thích trong REA
 
 Để đường dẫn trong terminal có họ tên/MSSV như PDF, bạn có thể đóng VS Code và chuyển cả thư mục vào cấu trúc trên **trước khi bắt đầu chụp**; khi đó thay đường dẫn `cd` trong hướng dẫn theo vị trí mới. Khi đổi tên có dấu cách, luôn đặt đường dẫn trong dấu ngoặc kép.
 
-Không đưa `bin`, `obj`, `.tools` vào ZIP. Giữ `.env` vì chứa MSSV. Ảnh trong hướng dẫn là tên cần bạn tự chụp, không có ảnh kết quả giả được tạo sẵn.
+Không đưa `bin`, `obj`, `.tools` vào ZIP. Giữ `.env` vì chứa MSSV. Bộ ảnh trong `anh` đã được chụp từ màn hình chạy thật, có thể dùng trực tiếp cho bài nộp.

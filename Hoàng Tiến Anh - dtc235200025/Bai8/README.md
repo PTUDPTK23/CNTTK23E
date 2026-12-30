@@ -2,6 +2,8 @@
 
 **Hoàng Tiến Anh — dtc235200025 — CNTT K23E**
 
+**Đã chụp đủ 14 ảnh B1–B7, PT1a–PT4**, có MSSV và đồng hồ Windows. Xem [danh sách ảnh](anh/README.md). Cấu hình lỗi PT4 đã khôi phục và container đã dừng sau khi chụp.
+
 Nguồn yêu cầu: `Bai8_Huong-dan-lam-bai_SV.pdf`. EduSubmit dùng lại mã nguồn Bài 7 trong thư mục kế bên, thêm health check, Dockerfile và Docker Compose. MSSV trong hai `.env` trùng với `StudentInfo.cs`; mã khởi đầu là 2501.
 
 ## Chạy và chụp ảnh
@@ -58,11 +60,11 @@ Ba kết quả runMode tương ứng: `appsettings.json`, `bien-moi-truong`, `do
 
 | Ca | Dự đoán và lý do | Kết quả tự quan sát, mã job/bài và ảnh |
 |---|---|---|
-| PT1a | Backend tạo task nhưng trả 500 mô phỏng send-omission; WebApi retry POST, không khóa nên có hai task cho một job. | Chạy trực tiếp: job 2501 có task 1 và 2; HTTP 201 sau 1361 ms. Dự đoán đúng: retry lặp lại tác dụng phụ vì không có khóa. Ảnh tự chụp: `anh/PT1a.png`. |
-| PT1b | Cùng lỗi mất phản hồi, retry mang cùng khóa nên trả kết quả cũ, chỉ một task và replay=true. | Chạy trực tiếp: job 2502 chỉ có task 3, HTTP 200 sau 826 ms, replay=true. Dự đoán đúng: Backend nhận ra khóa và trả kết quả đã lưu, không tạo task thứ hai. Ảnh tự chụp: `anh/PT1b.png`. |
-| PT2 | Worker tắt nhưng API/broker còn sống: bài được nhận, client hết 15 giây chờ; Ready tăng, Consumers=0. Bật worker thì chấm các job đang chờ. | Kiểm thử với RabbitMQ Compose: ba bài 2503–2505 đều nhận 202, chưa có notification khi worker tắt. Bật worker thì lần lượt Graded, score=8 lúc 02:58:10, 02:58:12, 02:58:14 UTC ngày 30/12/2026. Hàng đợi giữ việc, các thành phần khác vẫn chạy. Ảnh tự chụp: `anh/PT2a.png`, `anh/PT2b.png`. |
-| PT3 | Broker là phụ thuộc chung; publish thất bại trong khi liveness API có thể vẫn Healthy. Kết nối consumer mặc định tự phục hồi khi broker trở lại; cần kiểm tra thực tế. | Docker thực tế: POST khi broker tắt trả 500, health vẫn 200. Sau khi bật broker, kết nối tự phục hồi; submission 2507 nhận score=8 qua SignalR lúc 03:03:59 UTC. Không cần restart các dịch vụ .NET. Publish lỗi không được lưu vào SubmissionStore vì store.Save nằm sau publish. Ảnh tự chụp: `anh/PT3a.png`, `anh/PT3b.png`. |
-| PT4 | localhost chỉ container worker, không phải RabbitMQ, nên kết nối ban đầu thất bại và worker thoát. Tên service rabbitmq được Docker DNS phân giải đúng. | Docker thực tế: worker Exited (139), log BrokerUnreachableException, không kết nối được endpoint. Đã khôi phục RabbitMq__HostName=rabbitmq. Bài 7 chạy trên máy thật nên localhost trỏ tới broker được ánh xạ cổng; trong container thì localhost trỏ về worker. Ảnh tự chụp: `anh/PT4.png`. |
+| PT1a | Backend tạo task nhưng trả 500 mô phỏng send-omission; WebApi retry POST, không khóa nên có hai task cho một job. | Lần chụp Docker: job 2501 có task 1 và 2; HTTP 201 sau 831 ms. Dự đoán đúng: retry lặp lại tác dụng phụ vì không có khóa. Ảnh: [PT1a](anh/PT1a.png). |
+| PT1b | Cùng lỗi mất phản hồi, retry mang cùng khóa nên trả kết quả cũ, chỉ một task và replay=true. | Lần chụp Docker: job 2502 chỉ có task 3, HTTP 200 sau 533 ms, replay=true. Dự đoán đúng: Backend nhận ra khóa và trả kết quả đã lưu, không tạo task thứ hai. Ảnh: [PT1b](anh/PT1b.png). |
+| PT2 | Worker tắt nhưng API/broker còn sống: bài được nhận, client hết 15 giây chờ; Ready tăng, Consumers=0. Bật worker thì chấm các job đang chờ. | Lần chụp Docker: client chờ bài 2506 rồi timeout; thêm bài 2507, 2508, queue Ready=3/Consumers=0. Bật worker thì lần lượt chấm lúc 03:31:27, 03:31:29, 03:31:31 UTC, score=8. Hàng đợi giữ việc, các thành phần khác vẫn chạy. Ảnh: [PT2a](anh/PT2a.png), [PT2b](anh/PT2b.png). |
+| PT3 | Broker là phụ thuộc chung; publish thất bại trong khi liveness API có thể vẫn Healthy. Kết nối consumer mặc định tự phục hồi khi broker trở lại; cần kiểm tra thực tế. | Lần chụp Docker: POST khi broker tắt trả 500, health vẫn 200. Sau khi bật broker, kết nối tự phục hồi; submission 2510 nhận score=8 qua SignalR lúc 03:32:47 UTC. Không cần restart các dịch vụ .NET. Publish lỗi không được lưu vào SubmissionStore vì store.Save nằm sau publish. Ảnh: [PT3a](anh/PT3a.png), [PT3b](anh/PT3b.png). |
+| PT4 | localhost chỉ container worker, không phải RabbitMQ, nên kết nối ban đầu thất bại và worker thoát. Tên service rabbitmq được Docker DNS phân giải đúng. | Docker thực tế: worker Exited (139), log BrokerUnreachableException/Connection refused. Đã khôi phục RabbitMq__HostName=rabbitmq và worker chạy lại. Bài 7 chạy trên máy thật nên localhost trỏ tới broker được ánh xạ cổng; trong container thì localhost trỏ về worker. Ảnh: [PT4](anh/PT4.png). |
 
 PT1 minh họa bỏ sót phản hồi: lỗi sau khi đã làm việc khác lỗi `fail` trước khi xử lý; `slow` minh họa timing failure. PT2 là lỗi một phần; hệ thống còn nhận việc dù tạm chưa chấm được. PT3 cho thấy liveness không kiểm tra phụ thuộc chung. Trong bản Bài 7 này, Submission.Api lưu trạng thái sau publish thành công; publish lỗi không tạo bản ghi Processing. Không áp đặt kết quả mẫu của phiên bản code khác.
 
@@ -86,4 +88,4 @@ Chụp B7 có binding queue Analytics trong exchange `edusubmit.submission.event
 
 Đã khởi tạo Git trong thư mục Bài 8 và lưu thay đổi theo các nhóm mã nguồn, Docker, kiểm thử, tài liệu. Có thể xem bằng `git log --oneline`; tiếp tục commit khi bổ sung ảnh và kết quả tự quan sát. Không đổi ngày commit. Giữ `.env` trong bài nộp; loại `bin/`, `obj/`, `.tools/`. Repository chỉ ở máy, chưa đẩy lên GitHub.
 
-Phần còn bạn thực hiện: tự chụp ảnh màn hình có MSSV/đồng hồ theo hướng dẫn; điền quan sát vào bảng; đối chiếu mã bài/giờ thực tế. Không đánh dấu đã có ảnh khi chưa chụp.
+Đã có ảnh màn hình và quan sát tương ứng trong bảng trên. B7 ghi nhận Analytics nhận cả submission.received và submission.graded của bài 2511. Bạn có thể xem lại ảnh trước khi đóng gói nộp; không cần đổi tên các ảnh.

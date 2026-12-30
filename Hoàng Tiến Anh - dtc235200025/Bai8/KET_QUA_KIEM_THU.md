@@ -1,6 +1,6 @@
 # Kết quả kiểm thử kỹ thuật Bài 8
 
-Kết quả chương trình chạy thật ngày 30/12/2026. Tất cả ca dưới đây PASS; không thay cho ảnh màn hình cần tự chụp.
+Kết quả chương trình chạy thật ngày 30/12/2026. Tất cả ca dưới đây PASS. Bộ 14 ảnh màn hình thật đã được lưu trong `anh`; xem [danh sách ảnh](anh/README.md).
 
 Hai solution build thành công, 0 Warning(s), 0 Error(s). SignalR.Client đã cập nhật lên 10.0.16. Đã build đủ image và kiểm tra hai hệ thống trong Docker Compose, gồm PT1–PT4 và BT4.
 
