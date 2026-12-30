@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.git/
+*.user
+*.suo
+*.cache
+*.http
+*.md
+.DS_Store
+Thumbs.db

@@ -1,0 +1,78 @@
+# OpsDemo - Kiem thu 16 ca van hanh .NET va Docker (Bai 8)
+# Sinh vien: Nguyen Duy Truong - MSSV: dtc245200120
+
+@web = http://localhost:5000
+@backend = http://localhost:5100
+
+### 1. Mong doi: 200 Healthy - Liveness cua WebApi (chi kiem tra tien trinh con song)
+GET {{web}}/health
+
+### 2. Mong doi: 200 Healthy - Readiness cua WebApi (200 khi Backend song, 503 khi Backend dung)
+GET {{web}}/health/ready
+
+### 3. Mong doi: 200 - Cau hinh phan lop (runMode: "docker-compose", backendUrl: "http://backendworker:8080")
+GET {{web}}/api/config
+
+### 4. Mong doi: 200 - WebApi goi BackendWorker thanh cong, JSON co student "dtc245200120"
+GET {{web}}/api/status
+
+### 5. Mong doi: 200 - Bat loi fail 2 lan lien tiep tren BackendWorker
+POST {{backend}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 2 }
+
+### 6. Mong doi: 200 sau khi retry 2 lan (elapsedMs > 1000), log co "Thu lai lan 1", "Thu lai lan 2"
+GET {{web}}/api/status
+
+### 7. Mong doi: 200 - Bat loi slow 3000 ms 1 lan tren BackendWorker (vuot AttemptTimeout 2s)
+POST {{backend}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "slow", "count": 1, "delayMs": 3000 }
+
+### 8. Mong doi: 200 sau khi timeout lan 1 va retry thanh cong (log co TimeoutRejectedException)
+GET {{web}}/api/status
+
+### 9. Mong doi: 200 - Bat loi fail 10 lan lien tiep (vuot qua gioi han 3 lan thu lai)
+POST {{backend}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 10 }
+
+### 10. Mong doi: 503 Service Unavailable - Da thu toi da 4 lan (1 lan dau + 3 lan retry)
+GET {{web}}/api/status
+
+### 11. Mong doi: 200 - Xoa che do loi gia lap tren BackendWorker
+POST {{backend}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "none", "count": 0 }
+
+### 12. Mong doi: 200 - Bat loi lose-reply 1 lan (PT1a: xu ly xong roi gia lap mat phan hoi 500)
+POST {{backend}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 13. Mong doi: 201 Created - PT1a KHONG co Idempotency-Key -> retry tao 2 task cung jobId 12001
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai khong khoa (PT1a)" }
+
+### 14. Mong doi: 200 - Bat lai lose-reply 1 lan cho PT1b
+POST {{backend}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 15. Mong doi: 201 Created - PT1b CO Idempotency-Key -> retry gap khoa cu, replay: true, chi 1 task cho jobId 12002
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: dtc245200120-bai-01
+
+{ "title": "Nop bai co khoa (PT1b)" }
+
+### 16. Mong doi: 200 - Xem danh sach task tren Backend (PT1a+PT1b -> count: 3, khong co task #4)
+GET {{backend}}/api/tasks

@@ -1,0 +1,50 @@
+# Bai 8 - EduSubmitCompose: Kiem thu 9 ca REST + health + ca loi cho EduSubmit
+# Sinh vien: Nguyen Duy Truong - MSSV: dtc245200120 (ma bai nop dau tien: 12001)
+
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = 12001
+
+### 1. Mong doi: 200 Healthy - Liveness cua Submission.Api (van 200 ngay ca khi RabbitMQ dung)
+GET {{api}}/health
+
+### 2. Mong doi: 200 Healthy - Liveness cua Notification.Api
+GET {{noti}}/health
+
+### 3. Mong doi: 200 - Thong tin Notification.Api, co student "dtc245200120" va machine (ID container)
+GET {{noti}}/
+
+### 4. Mong doi: 202 Processing - Nop bai moi qua Submission.Api (tra ve submissionId va status Processing)
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245200120",
+  "answerText": "Docker Compose giup dong goi va van hanh ca 4 dich vu EduSubmit bang mot lenh."
+}
+
+### 5. Mong doi: 200 Graded - Ket qua cham diem da duoc day sang Notification.Api (co score, submissionId 12001, studentId dtc245200120)
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Mong doi: 200 Processing - Theo thiet ke Bai 7, Submission.Api khong nhan lai ket qua cham
+GET {{api}}/api/submissions/{{id}}
+
+### 7. Mong doi: 404 Not Found - Ma bai nop 99999 khong ton tai
+GET {{api}}/api/submissions/99999
+
+### 8. Mong doi: 400 Bad Request - JSON bi hong cu phap
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId":
+
+### 9. Mong doi: 500 (ban co ban truoc BT3 khi RabbitMQ dung); 503 + retryAfterSeconds: 5 (sau BT3 khi RabbitMQ dung)
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245200120",
+  "answerText": "Kiem thu PT3 khi RabbitMQ tam dung."
+}
