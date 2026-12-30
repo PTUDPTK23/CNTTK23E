@@ -1,0 +1,27 @@
+# OpsDemo: hai dịch vụ. Tên project lấy MSSV từ tệp .env
+name: opsdemo-${MSSV}
+
+services:
+  webapi:
+    build:
+      context: .
+      dockerfile: src/WebApi/Dockerfile
+    ports:
+      - "5000:8080"                             # máy thật :5000 -> container :8080
+    environment:
+      - BackendUrl=http://backendworker:8080    # TÊN service, không phải localhost
+      - DEMO_RunMode=docker-compose             # tiền tố DEMO_ ghi đè RunMode
+      - DEMO_Logging__LogLevel__Default=Information
+    depends_on:
+      backendworker:
+        condition: service_healthy              # chờ backend khỏe, không chỉ "đã chạy"
+
+  backendworker:
+    build:
+      context: .
+      dockerfile: src/BackendWorker/Dockerfile
+    ports:
+      - "5100:8080"                             # mở ra máy thật chỉ để bật lỗi giả lập
+    environment:
+      - TaskIntervalSeconds=5
+    stop_grace_period: 10s                      # chờ 10 s rồi mới SIGKILL

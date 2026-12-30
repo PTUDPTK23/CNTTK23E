@@ -1,0 +1,85 @@
+# Bài 8 – OpsDemo. Chạy được cả khi dotnet run (2 cửa sổ) lẫn docker compose up.
+@web = http://localhost:5000
+@be = http://localhost:5100
+
+### 1. Mong đợi: 200 "Healthy" – WebApi còn sống
+GET {{web}}/health
+
+### 2. Mong đợi: 200 "Healthy" – WebApi gọi được Backend (503 Unhealthy nếu Backend tắt)
+GET {{web}}/health/ready
+
+### 3. Mong đợi: 200 – cấu hình đang hiệu lực (runMode: appsettings.json / docker-compose / ...)
+GET {{web}}/api/config
+
+### 4. Mong đợi: 200 – WebApi gọi Backend, elapsedMs nhỏ
+GET {{web}}/api/status
+
+### 5. Mong đợi: 200 – bật lỗi: 2 lần tới Backend trả 503
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 2 }
+
+### 6. Mong đợi: VẪN 200 nhưng elapsedMs > 1000; log WebApi có "Thu lai lan 1", "Thu lai lan 2"
+GET {{web}}/api/status
+
+### 7. Mong đợi: 200 – bật lỗi: Backend chậm 3 giây đúng 1 lần
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "slow", "count": 1, "delayMs": 3000 }
+
+### 8. Mong đợi: 200 sau ~3 giây; log "Ly do: TimeoutRejectedException"
+GET {{web}}/api/status
+
+### 9. Mong đợi: 200 – bật lỗi: 10 lần 503 (nhiều hơn số lần thử)
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 10 }
+
+### 10. Mong đợi: 503 "Backend khong tra loi" (đã thử 4 lần)
+GET {{web}}/api/status
+
+### 11. Mong đợi: 204 – tắt lỗi giả lập
+DELETE {{be}}/admin/fault
+
+### 12. Mong đợi: 200 – bật lỗi "lose-reply": Backend xử lý XONG rồi mới trả 500
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 13. (PT1a) POST KHÔNG có Idempotency-Key. Mong đợi: ghi dự đoán vào README TRƯỚC khi gửi
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai khong co khoa" }
+
+### 14. Mong đợi: 200 – bật lại "lose-reply" 1 lần
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 15. (PT1b) POST CÓ Idempotency-Key. Mong đợi: ghi dự đoán vào README TRƯỚC khi gửi
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: dtc245200327-bai-01
+
+{ "title": "Nop bai co khoa" }
+
+### 16. Mong đợi: 200 – danh sách task trong Backend
+GET {{be}}/api/tasks
+
+### 17. Mong đợi: 400 – JSON hỏng
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title":
+
+### 18. Mong đợi: 201 – tạo job bình thường, jobId theo MSSV
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai binh thuong" }
