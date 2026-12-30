@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package test02;
+
+option csharp_namespace = "Test02Starter";
+
+service IssueService {
+  rpc SubmitIssue(IssueRequest) returns (IssueReply);
+  rpc IssueMaterials(IssueRequest) returns (IssueReply);
+}
+
+message IssueRequest {
+  string machine_code = 1;
+  int32 quantity = 2;
+  string title = 3;
+  string description = 4;
+  string requested_by = 5;
+}
+
+message IssueReply {
+  string ticket_id = 1;
+  string status = 2;
+  string message = 3;
+}
