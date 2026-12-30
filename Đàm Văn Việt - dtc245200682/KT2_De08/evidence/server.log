@@ -1,0 +1,64 @@
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5000
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\ptudpt\thuchanh2-nop\Đàm Văn Việt - dtc245200682\KT2_De08
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://localhost:5000/materials.MaterialService/IssueMaterials - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /materials.MaterialService/IssueMaterials'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /materials.MaterialService/IssueMaterials'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://localhost:5000/materials.MaterialService/IssueMaterials - 200 - application/grpc 2219.5622ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://localhost:5000/materials.MaterialService/IssueMaterials - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /materials.MaterialService/IssueMaterials'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /materials.MaterialService/IssueMaterials'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://localhost:5000/materials.MaterialService/IssueMaterials - 200 - application/grpc 2251.5763ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://localhost:5000/materials.MaterialService/IssueMaterials - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /materials.MaterialService/IssueMaterials'
+info: Grpc.AspNetCore.Server.ServerCallHandler[7]
+      Error status code 'InvalidArgument' with detail 'Item code is required and quantity must be >= 1.' raised.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /materials.MaterialService/IssueMaterials'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://localhost:5000/materials.MaterialService/IssueMaterials - 200 0 application/grpc 14.7270ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://localhost:5000/materials.MaterialService/IssueMaterials - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /materials.MaterialService/IssueMaterials'
+info: Grpc.AspNetCore.Server.ServerCallHandler[7]
+      Error status code 'InvalidArgument' with detail 'Item code is required and quantity must be >= 1.' raised.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /materials.MaterialService/IssueMaterials'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://localhost:5000/materials.MaterialService/IssueMaterials - 200 0 application/grpc 0.3630ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://localhost:5000/materials.MaterialService/IssueMaterials - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /materials.MaterialService/IssueMaterials'
+info: Grpc.AspNetCore.Server.ServerCallHandler[7]
+      Error status code 'InvalidArgument' with detail 'Item code is required and quantity must be >= 1.' raised.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /materials.MaterialService/IssueMaterials'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://localhost:5000/materials.MaterialService/IssueMaterials - 200 0 application/grpc 0.3123ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://localhost:5000/materials.MaterialService/IssueMaterials - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /materials.MaterialService/IssueMaterials'
+info: Grpc.AspNetCore.Server.ServerCallHandler[7]
+      Error status code 'InvalidArgument' with detail 'Item code is required and quantity must be >= 1.' raised.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /materials.MaterialService/IssueMaterials'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://localhost:5000/materials.MaterialService/IssueMaterials - 200 0 application/grpc 0.4986ms

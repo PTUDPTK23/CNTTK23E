@@ -1,0 +1,17 @@
+Dữ liệu không hợp lệ: Item code is required and quantity must be >= 1.
+
+IssueId: d6f549c7fd314952a50108418fc88fae
+
+PASS: malformed JSON rejected, next valid ticket consumed; Ready=0, Unacked=0.
+PASS: deadline after 3.20s
+Hết thời gian chờ: lời gọi vượt quá 3 giây.
+
+  Worker -> D:\ptudpt\thuchanh2-nop\Đàm Văn Việt - dtc245200682\KT2_De08\Worker\bin\Debug\net10.0\Worker.dll
+  Server -> D:\ptudpt\thuchanh2-nop\Đàm Văn Việt - dtc245200682\KT2_De08\Server\bin\Debug\net10.0\Server.dll
+  Client -> D:\ptudpt\thuchanh2-nop\Đàm Văn Việt - dtc245200682\KT2_De08\Client\bin\Debug\net10.0\Client.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.06

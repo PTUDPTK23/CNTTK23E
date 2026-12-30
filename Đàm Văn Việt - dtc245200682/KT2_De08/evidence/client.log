@@ -1,0 +1,19 @@
+('VT01', '5'): exit=0
+IssueId: 91b2d668339742599b3ff16fa371d801
+
+('VT02', '12'): exit=0
+IssueId: e4dfa7f1b2be4c578677c35dc5da95a0
+
+('VT01', '0'): exit=1
+Dữ liệu không hợp lệ: Item code is required and quantity must be >= 1.
+
+('VT01', '-2'): exit=1
+Dữ liệu không hợp lệ: Item code is required and quantity must be >= 1.
+
+('   ', '5'): exit=1
+Dữ liệu không hợp lệ: Item code is required and quantity must be >= 1.
+
+('', '5'): exit=1
+Dữ liệu không hợp lệ: Item code is required and quantity must be >= 1.
+
+PASS: Worker ready before Server, two distinct matching IDs, four invalid requests rejected, exactly two valid tickets consumed.
