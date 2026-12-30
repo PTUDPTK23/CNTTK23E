@@ -33,7 +33,12 @@ check('Required six Dockerfiles',all((root/p).exists() for p in [
     *['EduSubmitCompose/docker/'+n+'.Dockerfile' for n in ['Submission.Api','Notification.Api','Grading.Worker','Submission.RealtimeClient']]]))
 for name in ['B1','B2','B3','B4','B5','B6','B7','O1','O4','O5','O7','O11','E3','PT1a','PT1b','PT2a','PT2b','PT3a','PT3b','PT4']:
     p=root/'anh'/(name+'.png')
-    check('Screenshot '+name,p.is_file() and p.stat().st_size<1024*1024)
+    check('Screenshot file exists and size valid: '+name,p.is_file() and p.stat().st_size<1024*1024)
+# This validates bytes against a separate visual review, not image semantics automatically.
+review=json.loads((e/'image-review.json').read_text(encoding='utf-8'))
+check('All 20 images match the separate visual review',len(review['images'])==20 and all(
+    hashlib.sha256((root/x['file']).read_bytes()).hexdigest()==x['sha256'] and x['contentVerified']
+    for x in review['images']))
 for phase in ['ops','pt1a','pt1b','ops-health','shutdown','edu','pt2a','pt2b','pt3a','pt3b','pt4','analytics']:
     check('Integration '+phase,('PASS '+phase) in (e/(phase+'.log')).read_text(encoding='utf-8'))
 for url,expected in [

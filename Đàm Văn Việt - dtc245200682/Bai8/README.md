@@ -137,7 +137,7 @@ Transcript: [PT1a](evidence/pt1a.log), [PT1b](evidence/pt1b.log), [PT2a](evidenc
 
 ## 5. Ba câu giải thích
 
-**1. Image và container khác nhau thế nào?** Image là gói chỉ đọc chứa runtime/kết quả publish; container là một phiên chạy image, có tiến trình/hostname/mạng/cấu hình riêng. Dừng container không xóa image. Có 2 image Ops và 4 image Edu bắt buộc, thêm 1 image Analytics; RabbitMQ dùng image có sẵn. Output `docker images` và `docker compose ps` trên máy được dán ở phụ lục cuối, bản đầy đủ ở [images](evidence/docker-images.log), [ps Ops](evidence/ps-OpsDemo.log), [ps Edu](evidence/ps-EduSubmitCompose.log). Trong B3, WebApi **357ec1528c8a**, Backend **4ee97b1ee638**, Backend PID **1**; B1 cả hai hostname **LAPTOP-JMIK4SIO**, Backend PID **21776**. SDK khoảng 1,3GB, image API runtime khoảng 340MB; dung lượng cụ thể có trong output thực tế.
+**1. Image và container khác nhau thế nào?** Image là gói chỉ đọc chứa runtime/kết quả publish; container là một phiên chạy image, có tiến trình/hostname/mạng/cấu hình riêng. Dừng container không xóa image. Có 2 image Ops và 4 image Edu bắt buộc, thêm 1 image Analytics; RabbitMQ dùng image có sẵn. Output `docker images` và `docker compose ps` trên máy được dán ở phụ lục cuối, bản đầy đủ ở [images](evidence/docker-images.log), [ps Ops](evidence/ps-OpsDemo.log), [ps Edu](evidence/ps-EduSubmitCompose.log). Trong B3, WebApi **54e36efd27e0**, Backend **de0a2905520e**, Backend PID **1**; B1 cả hai hostname **LAPTOP-JMIK4SIO**, Backend PID **21776**. SDK khoảng 1,3GB, image API runtime khoảng 340MB; dung lượng cụ thể có trong output thực tế.
 
 **2. Vì sao RabbitMq__HostName phải là rabbitmq, không phải localhost?** Dấu `__` biểu diễn khóa .NET `RabbitMq:HostName`. DNS Compose dịch `rabbitmq` sang broker. localhost của worker là chính worker, không có broker tại 127.0.0.1:5672, nên PT4 Connection refused, Exited (139). Bài 7 chạy trực tiếp .NET trên Windows, localhost trỏ về máy đang publish cổng broker nên dùng được. Xem [PT4](anh/PT4.png), [log](evidence/pt4.log); cấu hình cuối đã khôi phục rabbitmq.
 
@@ -151,7 +151,7 @@ Transcript: [PT1a](evidence/pt1a.log), [PT1b](evidence/pt1b.log), [PT2a](evidenc
 | Docker Ops | Build 2 image, 2 container healthy | [build](evidence/compose-build-ops.log), [B2](anh/B2.png) |
 | Ưu tiên cấu hình | Đúng cả ba lần appsettings/env/CLI | [JSON](evidence/config-priority.json), [O4](anh/O4.png) |
 | Liveness/readiness | Backend tắt: health 200, ready 503; bật lại ready 200 | [log](evidence/ops-health.log), [O5](anh/O5.png) |
-| Retry 503 ×2 | HTTP 200, **elapsedMs=2525** ở B3, log retry 1/2 | [B3](anh/B3.png), [JSON](evidence/B3-response.json) |
+| Retry 503 ×2 | HTTP 200, **elapsedMs=2726** ở B3, log retry 1/2 | [B3](anh/B3.png), [JSON](evidence/B3-response.json) |
 | Chậm 3s một lượt | Attempt timeout 2s, retry thành công, HTTP 200/2614ms | [ops.log](evidence/ops.log) |
 | Lỗi kéo dài | Tối đa 4 attempt rồi 503/3881ms | [ops.log](evidence/ops.log) |
 | Validation | title rỗng, JSON hỏng, mode sai → 400; Edu thiếu answerText → 400, không có ID → 404 | [Ops](evidence/ops-http-results.json), [Edu](evidence/edu-http-results.json) |
@@ -247,6 +247,7 @@ Giới hạn: store/key/kết quả notification và bộ đếm còn trong RAM;
 Output image/container nguyên văn được cập nhật sau lần audit cuối bên dưới; bản đầy đủ ở evidence.
 
 
+
 <!-- ACTUAL-OUTPUT -->
 
 ```text
@@ -277,4 +278,4 @@ edusubmit-dtc245200682-rabbitmq-1           Up 15 minutes (healthy)   0.0.0.0:56
 edusubmit-dtc245200682-submission-api-1     Up 20 minutes (healthy)   0.0.0.0:5200->8080/tcp, [::]:5200->8080/tcp
 ```
 
-Kết quả audit: **54 mục đạt** trước khi tắt hệ thống. Sau khi lưu bằng chứng, đã chạy `docker compose down` riêng cho cả hai dự án, giữ volume RabbitMQ và không dừng container của bài khác; xem [cleanup.log](evidence/cleanup.log). Muốn chạy lại dùng lệnh mục 2.
+Lần audit ban đầu có **54 mục kỹ thuật đạt**; mục ảnh khi đó chỉ kiểm tra tồn tại/kích thước nên đã bỏ lọt B3 chụp sai cửa sổ. B3 đã được chạy/chụp lại; cả 20 ảnh đã được mở kiểm tra nội dung riêng, ghi ở [image-review.json](evidence/image-review.json). Sau kiểm chứng đã tắt container riêng của bài; xem [cleanup.log](evidence/cleanup.log) và [cleanup-image-fix.log](evidence/cleanup-image-fix.log). Muốn chạy lại dùng lệnh mục 2.

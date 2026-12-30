@@ -1,0 +1,12 @@
+2026-12-30T09:57:43.705108+07:00
+PS OpsDemo> docker compose down
+ Container opsdemo-dtc245200682-webapi-1 Stopping 
+ Container opsdemo-dtc245200682-webapi-1 Stopped 
+ Container opsdemo-dtc245200682-webapi-1 Removing 
+ Container opsdemo-dtc245200682-webapi-1 Removed 
+ Container opsdemo-dtc245200682-backendworker-1 Stopping 
+ Container opsdemo-dtc245200682-backendworker-1 Stopped 
+ Container opsdemo-dtc245200682-backendworker-1 Removing 
+ Container opsdemo-dtc245200682-backendworker-1 Removed 
+ Network opsdemo-dtc245200682_default Removing 
+ Network opsdemo-dtc245200682_default Removed 

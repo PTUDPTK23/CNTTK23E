@@ -217,5 +217,6 @@
       "check": "Document links point to existing files",
       "passed": true
     }
-  ]
+  ],
+  "scopeClarification": "Original screenshot checks verified file existence and size only. B3 content was invalid; corrected and visually reviewed separately in image-review.json. Original technical-run timestamp is preserved."
 }

@@ -1,6 +1,6 @@
 # Ảnh minh chứng Bài 8 — Đàm Văn Việt, dtc245200682
 
-20 ảnh chụp màn hình thật. Xem README mục 7 để đối chiếu bước, và evidence/screenshot-manifest.json để kiểm tra tên/kích thước/checksum.
+20 ảnh đã được mở kiểm tra nội dung từng tệp; B3 được chạy/chụp lại sau khi phát hiện chụp nhầm cửa sổ. Xem [biên bản kiểm tra ảnh](../evidence/image-review.json), README mục 7 và evidence/screenshot-manifest.json.
 
 ## B1
 
