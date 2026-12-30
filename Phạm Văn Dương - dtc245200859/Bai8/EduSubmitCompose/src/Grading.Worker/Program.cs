@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using EduSubmit.Contracts;
@@ -43,6 +43,3 @@ static int Grade(string answerText)
     var normalized = answerText.Trim();
     return normalized.Length switch { >= 80 => 10, >= 40 => 8, >= 12 => 6, _ => 3 };
 }
-
-
-
