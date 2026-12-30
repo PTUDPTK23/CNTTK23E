@@ -43,9 +43,9 @@ docker compose run --rm realtime-client
 | Ca | Thao tác | Dự đoán (viết trước khi chạy) | Kết quả thấy | Ảnh | Giải thích |
 |---|---|---|---|---|---|
 | PT1 | OpsDemo: bật `lose-reply`, POST không có Idempotency-Key (a) rồi có Idempotency-Key (b) | a) Không có khóa: Backend không biết là gửi lại nên làm 2 lần, có 2 task. b) Có cùng khóa: Backend nhận ra đã làm rồi nên chỉ có 1 task. | (chưa chạy) | ![PT1a](anh/PT1a.png) ![PT1b](anh/PT1b.png) | (chưa ghi) |
-| PT2 | Dừng grading-worker, nộp 3 bài, rồi bật lại | (chưa ghi) | (chưa chạy) | ![PT2a](anh/PT2a.png) ![PT2b](anh/PT2b.png) | (chưa ghi) |
-| PT3 | Dừng rabbitmq, gửi ca 9 và ca 1; bật lại, nộp bài mới | (chưa ghi) | (chưa chạy) | ![PT3a](anh/PT3a.png) ![PT3b](anh/PT3b.png) | (chưa ghi) |
-| PT4 | Đặt `RabbitMq__HostName: localhost` cho grading-worker | (chưa ghi) | (chưa chạy) | ![PT4](anh/PT4.png) | (chưa ghi) |
+| PT2 | Dừng grading-worker, nộp 3 bài, rồi bật lại | Vẫn nộp được bài nhưng 3 bài đó bị mất vì không có ai chấm. | (chưa chạy) | ![PT2a](anh/PT2a.png) ![PT2b](anh/PT2b.png) | (chưa ghi) |
+| PT3 | Dừng rabbitmq, gửi ca 9 và ca 1; bật lại, nộp bài mới | Nộp bài báo lỗi, không nộp được. Hỏi /health thì API vẫn trả lời Healthy. | (chưa chạy) | ![PT3a](anh/PT3a.png) ![PT3b](anh/PT3b.png) | (chưa ghi) |
+| PT4 | Đặt `RabbitMq__HostName: localhost` cho grading-worker | Worker không tìm thấy RabbitMQ nhưng vẫn chạy và chờ. | (chưa chạy) | ![PT4](anh/PT4.png) | (chưa ghi) |
 
 ## 5. Trả lời câu hỏi
 
