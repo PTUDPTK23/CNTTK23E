@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Bai 8 tracks the student ID used by Compose.
+!/.env
