@@ -1,11 +1,17 @@
-// ===== Bài 8 – WebApi, Bước O3: gọi BackendWorker qua HTTP =====
+// ===== Bài 8 – WebApi, Bước O4: cấu hình phân lớp =====
 using System.Diagnostics;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var backendUrl = builder.Configuration["BackendUrl"] ?? "http://localhost:5100";
+// ---- Cấu hình phân lớp ----
+// Biến môi trường có tiền tố DEMO_ (DEMO_RunMode=... -> khóa RunMode)
+builder.Configuration.AddEnvironmentVariables("DEMO_");
+// Nguồn thêm SAU sẽ thắng, nên nạp lại dòng lệnh để nó vẫn mạnh nhất
+builder.Configuration.AddCommandLine(args);
 
-// HttpClient đặt tên "Backend": địa chỉ gốc lấy từ cấu hình BackendUrl
+var backendUrl = builder.Configuration["BackendUrl"] ?? "http://localhost:5100";
+var runMode = builder.Configuration["RunMode"] ?? "(khong co)";
+
 builder.Services.AddHttpClient("Backend", client =>
 {
     client.BaseAddress = new Uri(backendUrl);
@@ -13,8 +19,19 @@ builder.Services.AddHttpClient("Backend", client =>
 });
 
 var app = builder.Build();
+app.Logger.LogInformation("{Tag} WebApi khoi dong. RunMode={RunMode}, BackendUrl={BackendUrl}, May={Machine}",
+    StudentInfo.Tag, runMode, backendUrl, Environment.MachineName);
 
 app.MapGet("/", () => $"WebApi (Bai 8) {StudentInfo.Tag} dang chay tren may {Environment.MachineName}.");
+
+// Xem cấu hình đang có hiệu lực
+app.MapGet("/api/config", () => Results.Ok(new
+{
+    student = StudentInfo.Mssv,
+    runMode,
+    backendUrl,
+    machine = Environment.MachineName
+}));
 
 // GET /api/status: gọi Backend /api/work, đo thời gian
 app.MapGet("/api/status", async (IHttpClientFactory factory, CancellationToken ct) =>
