@@ -1,0 +1,40 @@
+@api = http://localhost:5200
+@noti = http://localhost:5300
+# Sau B5, ca 4 tạo bài thứ hai. Thay bằng mã vừa nhận nếu khác.
+@id = 85102
+
+### 1. Mong đợi: 200 "Healthy" – Submission.Api (container) còn sống
+GET {{api}}/health
+
+### 2. Mong đợi: 200 "Healthy" – Notification.Api còn sống
+GET {{noti}}/health
+
+### 3. Mong đợi: 200 – thấy MSSV và "machine" là MÃ CONTAINER (không phải tên máy em)
+GET {{noti}}/
+
+### 4. Mong đợi: 202 Processing – nộp bài
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200851", "answerText": "Docker Compose khoi dong ca he thong bang mot lenh." }
+
+### 5. Mong đợi: 200 Graded + score – sau khoảng 2 giây
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Mong đợi: 200 Processing – API không nhận lại kết quả (giữ nguyên thiết kế Bài 7)
+GET {{api}}/api/submissions/{{id}}
+
+### 7. Mong đợi: 404 – bài không tồn tại
+GET {{api}}/api/submissions/99999
+
+### 8. Mong đợi: 400 – JSON hỏng
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId":
+
+### 9. (PT3) Gửi sau "docker compose stop rabbitmq". Mong đợi: 503 khi tắt broker, ca 1 vẫn 200
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200851", "answerText": "Nop luc RabbitMQ tat" }
