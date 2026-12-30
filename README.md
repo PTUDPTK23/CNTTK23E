@@ -1,3 +1,7 @@
+# Ghi chú nguồn ảnh
+
+Các PNG trong anh/ được kết xuất từ log và phản hồi HTTP của một lần chạy bản sao cô lập, không phải ảnh chụp màn hình. Dữ liệu gốc nằm trong ket-qua-chay.json. Lần chạy dùng cổng 15000, 15100, 15200, 15300, 15673 và 15674 để tránh ảnh hưởng hệ thống đang chạy. Các số liệu trong phần README bên dưới có thể thuộc lần chạy trước.
+
 # Bài 8: Vận hành hệ thống phân tán – Docker & Docker Compose
 
 - **Họ và tên:** Thào A Pông
