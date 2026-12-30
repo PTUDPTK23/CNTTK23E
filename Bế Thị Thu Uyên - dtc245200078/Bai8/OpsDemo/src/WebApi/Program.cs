@@ -1,20 +1,40 @@
-// ===== Bài 8 - WebApi, Bước O3: gọi BackendWorker qua HTTP =====
-// Chạy: dotnet run --project src/WebApi (cổng 5000). Chạy BackendWorker (cổng 5100) TRƯỚC.
 using System.Diagnostics;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// ---- Cấu hình phân lớp (Mã nguồn 8.2) ----
+// Thứ tự nạp sẵn: appsettings.json -> appsettings.{Environment}.json -> biến môi trường -> đối số dòng lệnh.
+// Thêm: biến môi trường có tiền tố DEMO_ (DEMO_RunMode=... -> khóa RunMode).
+builder.Configuration.AddEnvironmentVariables("DEMO_");
+// Nguồn thêm SAU sẽ thắng. Nạp lại đối số dòng lệnh để nó vẫn là nguồn ưu tiên cao nhất.
+builder.Configuration.AddCommandLine(args);
+
 var backendUrl = builder.Configuration["BackendUrl"] ?? "http://localhost:5100";
+var runMode = builder.Configuration["RunMode"] ?? "(khong co)";
 
 builder.Services.AddHttpClient("Backend", client =>
 {
     client.BaseAddress = new Uri(backendUrl);
-    client.Timeout = TimeSpan.FromSeconds(5);
+    client.Timeout = TimeSpan.FromSeconds(5); // tạm thời; Bước O9 thay bằng timeout + retry đúng cách
 });
 
 var app = builder.Build();
 
+app.Logger.LogInformation("{Tag} WebApi khoi dong. RunMode={RunMode}, BackendUrl={BackendUrl}, May={Machine}",
+    StudentInfo.Tag, runMode, backendUrl, Environment.MachineName);
+
 app.MapGet("/", () => $"WebApi (Bai 8) {StudentInfo.Tag} dang chay tren may {Environment.MachineName}.");
 
+// Xem cấu hình đang có hiệu lực (để thí nghiệm thứ tự ưu tiên)
+app.MapGet("/api/config", () => Results.Ok(new
+{
+    student = StudentInfo.Mssv,
+    runMode,
+    backendUrl,
+    machine = Environment.MachineName
+}));
+
+// GET /api/status: gọi Backend /api/work, đo thời gian
 app.MapGet("/api/status", async (IHttpClientFactory factory, CancellationToken ct) =>
 {
     var http = factory.CreateClient("Backend");
