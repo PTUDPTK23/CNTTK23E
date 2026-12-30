@@ -6,7 +6,7 @@
 
 Hai solution .NET 10 đã build 0 warning, 0 error. OpsDemo và EduSubmit đã build image và chạy bằng Docker Compose; các endpoint, retry, Idempotency-Key, SignalR, queue và bốn phá thử đã được chạy thật trong Docker Desktop ngày 2026-12-30. Có 8 commit cục bộ trở lên, không push.
 
-Chưa hoàn thành ảnh minh chứng: môi trường chạy lệnh không có desktop capture hoạt động. `Graphics.CopyFromScreen` trả lỗi Win32 “The handle is invalid”, và không có công cụ chụp UI khác được cấp. Vì vậy `anh/` hiện không có ảnh; không ảnh nào được tạo giả. Các ca kiểm thử bên dưới có log/output thực tế trong lịch sử phiên làm việc nhưng chưa có ảnh B1–B6/PT1–PT4.
+Ảnh minh chứng được chụp trực tiếp từ cửa sổ PowerShell khi chạy lại các ca. Các số liệu trong phần kết quả ghi lại lần chạy ban đầu. Ảnh ghi thời gian, mã và kết quả của lần chạy để chụp minh chứng.
 
 ## Thông tin build và chạy
 
@@ -45,7 +45,7 @@ Compose EduSubmit dùng `rabbitmq` làm DNS service name, hostname broker `rmq-d
 
 Bốn Dockerfile nằm trong `docker/`: hai API dùng `aspnet:10.0`; worker và client dùng `runtime:10.0`; tất cả build bằng `sdk:10.0`. RabbitMQ healthcheck là `rabbitmq-diagnostics -q check_port_connectivity`; các dịch vụ ứng dụng chờ RabbitMQ healthy. Client chạy theo profile `client` và truyền URL nội bộ qua service name.
 
-`requests.http` có 9 ca. `@id=10708` là submission thực tế nhận SignalR Graded, score 8/10. RabbitMQ Management client_properties.connection_name hiển thị `Notification.Api-dtc245200107` và `Grading.Worker-dtc245200107`.
+`requests.http` có 9 ca. `@id=10702` khớp với submission trả `Graded`, điểm 10/10 trong B6. RabbitMQ Management hiển thị tên kết nối `Notification.Api-dtc245200107` và `Grading.Worker-dtc245200107` trong B5.
 
 ## Kết quả đã quan sát
 
@@ -120,20 +120,21 @@ Dự đoán trước: `localhost` trỏ vào chính worker container, không ph�
 
 | Mục | Bằng chứng hiện có | Việc còn thiếu |
 |---|---|---|
-| Chạy được (4) | Build hai solution 0 lỗi; hai stack Compose đã chạy healthy; HTTP, SignalR và RabbitMQ được kiểm tra thực tế. | Ảnh B1–B6 chưa chụp được. |
-| Phá thử (2) | PT1–PT4 có ID, HTTP status, queue và log thực tế ở trên. | Ảnh PT1a–PT4 chưa chụp được. |
-| Giải thích (2) | Dự đoán, kết quả, nguyên nhân và khôi phục của từng ca trong bảng này. | Cần đối chiếu ảnh thật sau khi chụp. |
+| Chạy được (4) | Build hai solution 0 lỗi. Đã kiểm tra HTTP, SignalR và RabbitMQ. Xem ảnh B1–B6 bên dưới. | |
+| Phá thử (2) | PT1–PT4 có ID, HTTP status, queue, log và ảnh kết quả. | |
+| Giải thích (2) | Dự đoán, kết quả, nguyên nhân và cách khôi phục của từng ca trong bảng trên. | |
 | requests.http (1) | OpsDemo có 18 ca; EduSubmitCompose có 9 ca. | Cập nhật `@id` từ POST mới nếu chạy lại sau khi container khởi động lại. |
-| Git & PR (1) | 11 commit cục bộ trên nhánh `bai8-dtc245200107`, Git status sạch. | Chưa có remote lớp, chưa push và chưa tạo PR theo yêu cầu chờ xác nhận. |
-| Cộng (0,5) | Chưa làm BT3/BT4. | Bài cộng điểm chỉ thực hiện sau khi đủ minh chứng bắt buộc. |
+| Git & PR (1) | Lịch sử commit cục bộ trên nhánh `bai8-dtc245200107`. | Chờ xác nhận trước khi push và tạo PR. |
+| Cộng (0,5) | Chưa làm BT3/BT4. | |
 
 ## Ảnh minh chứng
 
-Các tên bắt buộc còn thiếu do lỗi capture màn hình thật nêu ở đầu README:
-
-`B1.png`, `B2.png`, `B3.png`, `B4.png`, `B5.png`, `B6.png`, `PT1a.png`, `PT1b.png`, `PT2a.png`, `PT2b.png`, `PT3a.png`, `PT3b.png`, `PT4.png`.
-
-Cần chụp trực tiếp trên desktop có thể truy cập, với terminal/VS Code/Management UI hiển thị kết quả và MSSV; lưu vào `anh/` bằng đúng tên. B7 không làm vì chưa hoàn tất và chụp được bằng chứng của toàn bộ yêu cầu bắt buộc.
+- OpsDemo chạy tay, chạy Compose và retry. [B1](anh/B1.png), [B2](anh/B2.png), [B3](anh/B3.png).
+- EduSubmit chạy Compose, nhận SignalR, đọc kết nối RabbitMQ và kiểm tra API. [B4](anh/B4.png), [B5](anh/B5.png), [B6](anh/B6.png).
+- PT1 mất phản hồi. Job `10701` tạo hai task khi thiếu khóa. Job `10702` với khóa `dtc245200107-bai8-anh` tạo một task và trả `replay=true`. [PT1a](anh/PT1a.png), [PT1b](anh/PT1b.png).
+- PT2 client timeout khi worker dừng. Lần chụp ghi `messages_ready=3`, `consumers=0`. Log sau khi khởi động lại worker cho thấy ba bài được chấm. [PT2a](anh/PT2a.png), [PT2b](anh/PT2b.png).
+- PT3 lỗi publish khi RabbitMQ dừng và chấm bài mới sau khi chạy lại. [PT3a](anh/PT3a.png), [PT3b](anh/PT3b.png).
+- PT4 lỗi kết nối khi worker trỏ về localhost. [PT4](anh/PT4.png).
 
 
 
