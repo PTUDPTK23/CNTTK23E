@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "VF1q6ZSl/JU=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\Admin\\Downloads\\Test02Starter\\Test02Starter\\Worker\\Worker.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\CodexSandboxOffline\\.nuget\\packages\\rabbitmq.client\\7.1.2\\rabbitmq.client.7.1.2.nupkg.sha512"
+  ],
+  "logs": []
+}
