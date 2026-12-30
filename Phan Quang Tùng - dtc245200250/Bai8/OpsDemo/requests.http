@@ -1,0 +1,103 @@
+# Bài 8 – PI 8.2 – OpsDemo. Chạy được cả khi dotnet run (2 cửa sổ) lẫn docker compose up.
+@web = http://localhost:5000
+@be = http://localhost:5100
+
+### 1. Kiểm tra WebApi còn sống
+# Mong đợi: 200 "Healthy" – WebApi còn sống
+GET {{web}}/health
+
+### 2. Kiểm tra WebApi sẵn sàng gọi Backend
+# Mong đợi: 200 "Healthy" – WebApi gọi được Backend (503 Unhealthy nếu Backend tắt)
+GET {{web}}/health/ready
+
+### 3. Xem cấu hình đang hiệu lực
+# Mong đợi: 200 – cấu hình đang hiệu lực (runMode: appsettings.json / docker-compose / ...)
+GET {{web}}/api/config
+
+### 4. WebApi gọi Backend bình thường
+# Mong đợi: 200 – WebApi gọi Backend, elapsedMs nhỏ (vài chục ms)
+GET {{web}}/api/status
+
+### 5. Bật lỗi fail 2 lần
+# Mong đợi: 200 – bật lỗi: 2 lần tới Backend trả 503
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 2 }
+
+### 6. Gọi /api/status khi Backend fail 2 lần
+# Mong đợi: VẪN 200 nhưng elapsedMs ~1–3 giây; log WebApi có "Thu lai lan 1", "Thu lai lan 2"
+GET {{web}}/api/status
+
+### 7. Bật lỗi slow 3 giây 1 lần
+# Mong đợi: 200 – bật lỗi: Backend chậm 3 giây (lớn hơn AttemptTimeout 2 giây) đúng 1 lần
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "slow", "count": 1, "delayMs": 3000 }
+
+### 8. Gọi /api/status khi Backend chậm 3 giây
+# Mong đợi: 200 sau ~3 giây; log "Thu lai lan 1 ... Ly do: TimeoutRejectedException"
+GET {{web}}/api/status
+
+### 9. Bật lỗi fail 10 lần
+# Mong đợi: 200 – bật lỗi: 10 lần 503 (nhiều hơn số lần thử)
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 10 }
+
+### 10. Gọi /api/status khi lỗi kéo dài vượt quá số lần retry
+# Mong đợi: 503 "Backend khong tra loi" sau ~4–8 giây (đã thử 4 lần)
+GET {{web}}/api/status
+
+### 11. Tắt lỗi giả lập
+# Mong đợi: 204 No Content – tắt mọi lỗi giả lập
+DELETE {{be}}/admin/fault
+
+### 12. Bật lỗi lose-reply 1 lần
+# Mong đợi: 200 – bật lỗi "lose-reply": Backend xử lý XONG rồi mới trả 500 (mất phản hồi)
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 13. (PT1a) POST KHÔNG có Idempotency-Key
+# Mong đợi: WebApi nhận 500 và tự retry, Backend tạo trùng 2 task cho cùng jobId
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai khong co khoa" }
+
+### 14. Bật lại lose-reply 1 lần
+# Mong đợi: 200 – bật lại "lose-reply" 1 lần
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 15. (PT1b) POST CÓ Idempotency-Key
+# Mong đợi: 200 (replay: true) – WebApi retry với cùng Idempotency-Key, Backend chỉ tạo 1 task duy nhất
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: dtc245200250-bai-01
+
+{ "title": "Nop bai co khoa" }
+
+### 16. Xem danh sách task trong Backend
+# Mong đợi: 200 – danh sách task trong Backend (đếm số task của job ở ca 13 và ca 15)
+GET {{be}}/api/tasks
+
+### 17. Gửi JSON hỏng
+# Mong đợi: 400 Bad Request – JSON hỏng
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title":
+
+### 18. Tạo job bình thường
+# Mong đợi: 201 Created – tạo job bình thường, jobId = 25001
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai binh thuong" }
