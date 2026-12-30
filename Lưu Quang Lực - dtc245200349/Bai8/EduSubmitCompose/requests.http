@@ -32,7 +32,7 @@ Content-Type: application/json
 
 { "assignmentId": 1, "studentId":
 
-### 9. (PT3) Gửi sau "docker compose stop rabbitmq". Mong đợi: em ghi dự đoán vào README TRƯỚC khi gửi (gửi cả ca 1)
+### 9. (PT3) Gửi sau "docker compose stop rabbitmq". Mong đợi: HTTP 500 khi broker tắt, ca 1 vẫn trả 200
 POST {{api}}/api/submissions
 Content-Type: application/json
 
