@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WebApi/WebApi.csproj" />
+    <Project Path="src/BackendWorker/BackendWorker.csproj" />
+  </Folder>
+</Solution>

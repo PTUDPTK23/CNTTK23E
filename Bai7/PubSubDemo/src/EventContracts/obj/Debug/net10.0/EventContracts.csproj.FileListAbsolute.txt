@@ -1,0 +1,12 @@
+C:\Thung Tuan Bang - DTC245200302\Bai7\PubSubDemo\src\EventContracts\bin\Debug\net10.0\EventContracts.deps.json
+C:\Thung Tuan Bang - DTC245200302\Bai7\PubSubDemo\src\EventContracts\bin\Debug\net10.0\EventContracts.dll
+C:\Thung Tuan Bang - DTC245200302\Bai7\PubSubDemo\src\EventContracts\bin\Debug\net10.0\EventContracts.pdb
+C:\Thung Tuan Bang - DTC245200302\Bai7\PubSubDemo\src\EventContracts\obj\Debug\net10.0\EventContracts.GeneratedMSBuildEditorConfig.editorconfig
+C:\Thung Tuan Bang - DTC245200302\Bai7\PubSubDemo\src\EventContracts\obj\Debug\net10.0\EventContracts.AssemblyInfoInputs.cache
+C:\Thung Tuan Bang - DTC245200302\Bai7\PubSubDemo\src\EventContracts\obj\Debug\net10.0\EventContracts.AssemblyInfo.cs
+C:\Thung Tuan Bang - DTC245200302\Bai7\PubSubDemo\src\EventContracts\obj\Debug\net10.0\EventContracts.csproj.CoreCompileInputs.cache
+C:\Thung Tuan Bang - DTC245200302\Bai7\PubSubDemo\src\EventContracts\obj\Debug\net10.0\EventContracts.dll
+C:\Thung Tuan Bang - DTC245200302\Bai7\PubSubDemo\src\EventContracts\obj\Debug\net10.0\refint\EventContracts.dll
+C:\Thung Tuan Bang - DTC245200302\Bai7\PubSubDemo\src\EventContracts\obj\Debug\net10.0\EventContracts.pdb
+C:\Thung Tuan Bang - DTC245200302\Bai7\PubSubDemo\src\EventContracts\obj\Debug\net10.0\ref\EventContracts.dll
+C:\Thung Tuan Bang - DTC245200302\Bai7\PubSubDemo\src\EventContracts\obj\Debug\net10.0\EventContracts.sourcelink.json
