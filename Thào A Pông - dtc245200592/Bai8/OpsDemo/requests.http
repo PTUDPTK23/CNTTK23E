@@ -1,0 +1,117 @@
+@webapi = http://localhost:5000
+@backend = http://localhost:5100
+@mssv = dtc245200592
+
+### Ca 1: Kiem tra liveness WebApi (/health)
+# Mong doi: 200 OK, body "Healthy"
+GET {{webapi}}/health
+
+### Ca 2: Kiem tra readiness WebApi (/health/ready)
+# Mong doi: 200 OK, body "Healthy" khi BackendWorker dang chay (503 neu BackendWorker dung)
+GET {{webapi}}/health/ready
+
+### Ca 3: Xem cau hinh phan lop (chup B2)
+# Mong doi: 200 OK, "student": "dtc245200592", "runMode": "docker-compose", "backendUrl": "http://backendworker:8080"
+GET {{webapi}}/api/config
+
+### Ca 4: Goi BackendWorker qua WebApi binh thuong (chup B1)
+# Mong doi: 200 OK, "student": "dtc245200592", co processId va calls tang dan
+GET {{webapi}}/api/status
+
+### Ca 5: Bat cong tac loi fail x 2 o BackendWorker
+# Mong doi: 200 OK, fault mode="fail", remaining=2
+POST {{backend}}/admin/fault
+Content-Type: application/json
+
+{
+  "mode": "fail",
+  "count": 2
+}
+
+### Ca 6: Goi /api/status khi Backend fail x 2 (chup B3)
+# Mong doi: 200 OK sau 2 lan thu lai (elapsedMs > 1000); log WebApi co "Thu lai lan 1, lan 2"
+GET {{webapi}}/api/status
+
+### Ca 7: Bat cong tac loi slow 3000 ms x 1 o BackendWorker (> AttemptTimeout 2s)
+# Mong doi: 200 OK, fault mode="slow", remaining=1, delayMs=3000
+POST {{backend}}/admin/fault
+Content-Type: application/json
+
+{
+  "mode": "slow",
+  "count": 1,
+  "delayMs": 3000
+}
+
+### Ca 8: Goi /api/status khi Backend slow 3000 ms x 1
+# Mong doi: 200 OK sau 1 lan thu lai do TimeoutRejectedException (elapsedMs > 2500)
+GET {{webapi}}/api/status
+
+### Ca 9: Bat cong tac loi fail x 10 (loi keo dai)
+# Mong doi: 200 OK, fault mode="fail", remaining=10
+POST {{backend}}/admin/fault
+Content-Type: application/json
+
+{
+  "mode": "fail",
+  "count": 10
+}
+
+### Ca 10: Goi /api/status khi loi keo dai (qua 3 lan thu lai)
+# Mong doi: 503 Service Unavailable, error "Da thu toi da 4 lan"
+GET {{webapi}}/api/status
+
+### Ca 11: Tat cong tac loi ve binh thuong
+# Mong doi: 200 OK, fault mode="none", remaining=0
+POST {{backend}}/admin/fault
+Content-Type: application/json
+
+{
+  "mode": "none",
+  "count": 0
+}
+
+### Ca 12: PT1a - Bat cong tac loi lose-reply x 1 (bo sot khi gui)
+# Mong doi: 200 OK, fault mode="lose-reply", remaining=1
+POST {{backend}}/admin/fault
+Content-Type: application/json
+
+{
+  "mode": "lose-reply",
+  "count": 1
+}
+
+### Ca 13: PT1a - POST /api/jobs KHONG co Idempotency-Key (tao trung task)
+# Mong doi: 201 Created sau 1 lan retry; Backend tao 2 task (#1 va #2) cung jobId 59201
+POST {{webapi}}/api/jobs
+Content-Type: application/json
+
+{
+  "jobId": 59201,
+  "title": "Nop bai khong khoa"
+}
+
+### Ca 14: PT1b - Bat cong tac loi lose-reply x 1 lan nua
+# Mong doi: 200 OK, fault mode="lose-reply", remaining=1
+POST {{backend}}/admin/fault
+Content-Type: application/json
+
+{
+  "mode": "lose-reply",
+  "count": 1
+}
+
+### Ca 15: PT1b - POST /api/jobs CO Idempotency-Key (chong trung task)
+# Mong doi: 200 OK sau 1 lan retry, "replay": true; Backend chi tao 1 task (#3) cho jobId 59202
+POST {{webapi}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: {{mssv}}-bai-01
+
+{
+  "jobId": 59202,
+  "title": "Nop bai co khoa"
+}
+
+### Ca 16: Kiem tra danh sach task trong BackendWorker (doi chieu PT1a va PT1b)
+# Mong doi: 200 OK, count=3: task #1 (59201), task #2 (59201 - TRUNG), task #3 (59202 - khong trung)
+GET {{backend}}/api/tasks

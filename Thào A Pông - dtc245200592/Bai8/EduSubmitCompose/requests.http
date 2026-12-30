@@ -1,0 +1,57 @@
+@submissionApi = http://localhost:5200
+@notificationApi = http://localhost:5300
+@mssv = dtc245200592
+@submissionId = 59201
+
+### Ca 1: Kiem tra liveness Submission.Api (/health)
+# Mong doi: 200 OK, body "Healthy" (ke ca khi RabbitMQ da dung o PT3)
+GET {{submissionApi}}/health
+
+### Ca 2: Kiem tra liveness Notification.Api (/health)
+# Mong doi: 200 OK, body "Healthy"
+GET {{notificationApi}}/health
+
+### Ca 3: Xem thong tin Notification.Api (MSSV va ten container)
+# Mong doi: 200 OK, {"student":"dtc245200592","service":"Notification.Api","machine":"...","rabbitHost":"rabbitmq"}
+GET {{notificationApi}}/
+
+### Ca 4: Nop bai moi qua Submission.Api
+# Mong doi: 202 Accepted, {"submissionId":592xx,"studentId":"dtc245200592","status":"Processing",...}
+POST {{submissionApi}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "{{mssv}}",
+  "assignmentId": "Bai8",
+  "code": "Console.WriteLine(\"Hello EduSubmit\");"
+}
+
+### Ca 5: Xem thong bao da cham tu Notification.Api (chup B6)
+# Mong doi: 200 OK, {"submissionId":59201,"studentId":"dtc245200592","score":...,"status":"Graded",...}
+GET {{notificationApi}}/api/submissions/{{submissionId}}/notifications
+
+### Ca 6: Xem trang thai bai nop o Submission.Api (thiet ke Bai 7)
+# Mong doi: 200 OK, status="Processing" (Submission.Api khong nghe su kien cham xong)
+GET {{submissionApi}}/api/submissions/{{submissionId}}
+
+### Ca 7: Tra cuu ma bai nop khong ton tai
+# Mong doi: 404 Not Found
+GET {{submissionApi}}/api/submissions/99999
+
+### Ca 8: Gui JSON hong len Submission.Api
+# Mong doi: 400 Bad Request
+POST {{submissionApi}}/api/submissions
+Content-Type: application/json
+
+{ "studentId": "{{mssv}}", "assignmentId":
+
+### Ca 9: Nop bai khi RabbitMQ da dung (thi nghiem PT3)
+# Mong doi: 500 Internal Server Error; sau do chay lai Ca 1 van tra 200 Healthy
+POST {{submissionApi}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "{{mssv}}",
+  "assignmentId": "Bai8-PT3",
+  "code": "Console.WriteLine(\"PT3\");"
+}
