@@ -1,12 +1,10 @@
-// ===== Bài 8 - WebApi, Bước O5: thêm health check =====
-// Chạy: dotnet run --project src/WebApi   (cổng 5000). Chạy BackendWorker (cổng 5100) TRƯỚC.
+// ===== Bài 8 - PI 8.2: WebApi - cấu hình phân lớp, health check, gọi Backend có timeout + retry, Idempotency-Key =====
 using System.Diagnostics;
 using System.Net;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Http.Resilience;
+using Polly;
 
-// ---- Chế độ "tự khám sức khỏe" cho HEALTHCHECK của Docker (dùng ở Bước O7) ----
-// Image aspnet:10.0 KHÔNG có curl. Docker sẽ gọi: dotnet WebApi.dll --health
-// -> chương trình tự gọi /health của chính nó rồi thoát với mã 0 (khỏe) hoặc 1 (ốm).
 if (args.Contains("--health"))
 {
     using var probe = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
@@ -23,30 +21,39 @@ if (args.Contains("--health"))
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ---- Cấu hình phân lớp (Mã nguồn 8.2) ----
-// Thứ tự nạp sẵn: appsettings.json -> appsettings.{Environment}.json -> biến môi trường -> đối số dòng lệnh.
-// Thêm: biến môi trường có tiền tố DEMO_ (DEMO_RunMode=... -> khóa RunMode).
 builder.Configuration.AddEnvironmentVariables("DEMO_");
-// Nguồn thêm SAU sẽ thắng. Nạp lại đối số dòng lệnh để nó vẫn là nguồn ưu tiên cao nhất.
 builder.Configuration.AddCommandLine(args);
 
 var backendUrl = builder.Configuration["BackendUrl"] ?? "http://localhost:5100";
 var runMode = builder.Configuration["RunMode"] ?? "(khong co)";
 
-// ---- Health check (Mã nguồn 8.8) ----
-// /health       = "tiến trình còn sống không?" (Docker dùng cái này)
-// /health/ready = "có làm việc được không?"    (kiểm tra thêm: gọi được Backend)
 builder.Services.AddHealthChecks()
     .AddCheck<BackendReachableCheck>("backend", tags: ["ready"]);
 
-// HttpClient đặt tên "Backend": địa chỉ gốc lấy từ cấu hình BackendUrl
+ILogger? retryLogger = null;
 builder.Services.AddHttpClient("Backend", client =>
-{
-    client.BaseAddress = new Uri(backendUrl);
-    client.Timeout = TimeSpan.FromSeconds(5); // tạm thời; Bước O9 thay bằng timeout + retry đúng cách
-});
+    {
+        client.BaseAddress = new Uri(backendUrl);
+    })
+    .AddStandardResilienceHandler(options =>
+    {
+        options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(2);
+        options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(15);
+        options.Retry.MaxRetryAttempts = 3;
+        options.Retry.BackoffType = DelayBackoffType.Exponential;
+        options.Retry.Delay = TimeSpan.FromSeconds(1);
+        options.Retry.UseJitter = true;
+        options.Retry.OnRetry = args =>
+        {
+            var reason = args.Outcome.Exception?.GetType().Name
+                ?? $"HTTP {(int)args.Outcome.Result!.StatusCode}";
+            retryLogger?.LogWarning(
+                "{Tag} Thu lai lan {Attempt} sau {DelayMs} ms. Ly do: {Reason}",
+                StudentInfo.Tag, args.AttemptNumber + 1, (int)args.RetryDelay.TotalMilliseconds, reason);
+            return ValueTask.CompletedTask;
+        };
+    });
 
-// HttpClient riêng cho kiểm tra sức khỏe: hỏi 1 lần, không thử lại
 builder.Services.AddHttpClient("BackendNoRetry", c =>
 {
     c.BaseAddress = new Uri(backendUrl);
@@ -54,16 +61,16 @@ builder.Services.AddHttpClient("BackendNoRetry", c =>
 });
 
 var app = builder.Build();
+retryLogger = app.Logger;
 
 app.Logger.LogInformation("{Tag} WebApi khoi dong. RunMode={RunMode}, BackendUrl={BackendUrl}, May={Machine}",
     StudentInfo.Tag, runMode, backendUrl, Environment.MachineName);
 
-app.MapHealthChecks("/health", new() { Predicate = _ => false });                   // chỉ kiểm tra tiến trình
+app.MapHealthChecks("/health", new() { Predicate = _ => false });
 app.MapHealthChecks("/health/ready", new() { Predicate = c => c.Tags.Contains("ready") });
 
 app.MapGet("/", () => $"WebApi (Bai 8) {StudentInfo.Tag} dang chay tren may {Environment.MachineName}.");
 
-// Xem cấu hình đang có hiệu lực (để thí nghiệm thứ tự ưu tiên)
 app.MapGet("/api/config", () => Results.Ok(new
 {
     student = StudentInfo.Mssv,
@@ -72,7 +79,6 @@ app.MapGet("/api/config", () => Results.Ok(new
     machine = Environment.MachineName
 }));
 
-// GET /api/status: gọi Backend /api/work, đo thời gian
 app.MapGet("/api/status", async (IHttpClientFactory factory, CancellationToken ct) =>
 {
     var http = factory.CreateClient("Backend");
@@ -80,19 +86,18 @@ app.MapGet("/api/status", async (IHttpClientFactory factory, CancellationToken c
     try
     {
         var backend = await http.GetFromJsonAsync<BackendWork>("/api/work", ct);
-        return Results.Ok(new
-        {
-            student = StudentInfo.Mssv,
-            webapi = Environment.MachineName,
-            elapsedMs = sw.ElapsedMilliseconds,
-            backend
-        });
+        app.Logger.LogInformation("{Tag} /api/status OK sau {ElapsedMs} ms",
+            StudentInfo.Tag, sw.ElapsedMilliseconds);
+        return Results.Ok(new { student = StudentInfo.Mssv, webapi = Environment.MachineName, elapsedMs = sw.ElapsedMilliseconds, backend });
     }
-    catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+    catch (Exception ex) when (ex is HttpRequestException or TimeoutException or TaskCanceledException
+        or Polly.Timeout.TimeoutRejectedException)
     {
+        app.Logger.LogError("{Tag} /api/status THAT BAI sau {ElapsedMs} ms: {Error}",
+            StudentInfo.Tag, sw.ElapsedMilliseconds, ex.GetType().Name);
         return Results.Problem(
             title: "Backend khong tra loi",
-            detail: $"Sau {sw.ElapsedMilliseconds} ms. Loi: {ex.GetType().Name}",
+            detail: $"Da thu toi da 4 lan trong {sw.ElapsedMilliseconds} ms. Loi cuoi: {ex.GetType().Name}",
             statusCode: StatusCodes.Status503ServiceUnavailable);
     }
 });
@@ -100,10 +105,8 @@ app.MapGet("/api/status", async (IHttpClientFactory factory, CancellationToken c
 app.Run();
 return 0;
 
-// Hình dạng dữ liệu Backend trả về (trường nào Backend chưa có thì nhận giá trị mặc định 0)
 public sealed record BackendWork(string Student, string Backend, int ProcessId, long Calls, int TasksReceived, int TasksProcessed);
 
-// Kiểm tra "sẵn sàng": gọi /health của Backend 1 lần, không retry
 public sealed class BackendReachableCheck(IHttpClientFactory factory) : IHealthCheck
 {
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken ct = default)
