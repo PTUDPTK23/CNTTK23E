@@ -6,6 +6,11 @@ using System.Text.Json;
 
 var builder = Host.CreateApplicationBuilder(args);
 
+var jsonOptions = new JsonSerializerOptions
+{
+    PropertyNameCaseInsensitive = true
+};
+
 var factory = new ConnectionFactory
 {
     HostName = "127.0.0.1"
@@ -29,23 +34,37 @@ consumer.ReceivedAsync += async (sender, eventArgs) =>
 {
     try
     {
-        string message = Encoding.UTF8.GetString(
-            eventArgs.Body.ToArray());
+        string message = Encoding.UTF8.GetString(eventArgs.Body.ToArray());
 
-        using JsonDocument document = JsonDocument.Parse(message);
+        var slip = JsonSerializer.Deserialize<MaterialSlip>(message, jsonOptions);
+        if (slip is null ||
+            string.IsNullOrWhiteSpace(slip.SlipCode) ||
+            string.IsNullOrWhiteSpace(slip.ItemCode))
+        {
+            throw new JsonException("Thieu thong tin phieu cap vat tu trong JSON.");
+        }
 
-        Console.WriteLine("Da nhan phieu cap vat tu:");
-        Console.WriteLine(message);
+        Console.WriteLine($"Phieu: {slip.SlipCode} | Mat hang: {slip.ItemCode} | So luong: {slip.Quantity}");
 
-        await channel.BasicAckAsync(
-            eventArgs.DeliveryTag, false);
+        await channel.BasicAckAsync(eventArgs.DeliveryTag, multiple: false);
+    }
+    catch (JsonException ex)
+    {
+        Console.WriteLine("Loi JSON sai cu phap: " + ex.Message);
+
+        await channel.BasicNackAsync(
+            eventArgs.DeliveryTag,
+            multiple: false,
+            requeue: false);
     }
     catch (Exception ex)
     {
         Console.WriteLine("Loi xu ly: " + ex.Message);
 
         await channel.BasicNackAsync(
-            eventArgs.DeliveryTag, false, false);
+            eventArgs.DeliveryTag,
+            multiple: false,
+            requeue: false);
     }
 };
 
@@ -59,3 +78,5 @@ Console.WriteLine("Worker dang cho nhan phieu...");
 using var host = builder.Build();
 
 await host.RunAsync();
+
+record MaterialSlip(string SlipCode, string ItemCode, int Quantity);
