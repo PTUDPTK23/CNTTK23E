@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+option csharp_namespace = "Library.Contracts";
+package library;
+
+service LibraryService {
+  rpc TransferBooks (TransferBooksRequest) returns (TransferBooksReply);
+}
+
+message TransferBooksRequest {
+  string book_code = 1;
+  int32 quantity = 2;
+}
+
+message TransferBooksReply {
+  string transfer_id = 1;
+}
