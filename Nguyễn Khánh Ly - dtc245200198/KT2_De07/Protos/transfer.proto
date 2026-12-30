@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+option csharp_namespace = "Test02Starter.Grpc";
+
+package library.transfers;
+
+service Transfer {
+  rpc TransferBooks (TransferBooksRequest) returns (TransferBooksReply);
+}
+
+message TransferBooksRequest {
+  string bookId = 1;
+  int32 quantity = 2;
+}
+
+message TransferBooksReply {
+  string ticketId = 1;
+}
