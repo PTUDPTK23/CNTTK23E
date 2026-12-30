@@ -1,4 +1,4 @@
-﻿# BÀI KIỂM TRA SỐ 2 – MÃ ĐỀ 08
+# BÀI KIỂM TRA KỸ NĂNG SỐ 2 – MÃ ĐỀ 08
 ## HỆ THỐNG CẤP VẬT TƯ CHO XƯỞNG
 
 ## 1. Giới thiệu
