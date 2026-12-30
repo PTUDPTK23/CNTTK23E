@@ -1,0 +1,20 @@
+// Sinh viên: Nguyễn Doãn Thành Long - MSSV: dtc245200327 - Mã đề 08
+syntax = "proto3";
+
+option csharp_namespace = "Workshop.Grpc";
+
+package workshop;
+
+service WorkshopMaterials {
+  // Lập phiếu lĩnh vật tư
+  rpc IssueMaterials (IssueMaterialsRequest) returns (IssueMaterialsReply);
+}
+
+message IssueMaterialsRequest {
+  string item_code = 1; // mã mặt hàng
+  int32 quantity = 2;   // số lượng
+}
+
+message IssueMaterialsReply {
+  string ticket_id = 1; // mã phiếu
+}
