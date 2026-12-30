@@ -57,4 +57,28 @@ dotnet build EventDrivenNotificationSystem.slnx -v:q
 ![PT4](anh/PT4.png)  
 ![B7](anh/B7.png)
 
+## Requirement matrix
+
+| Group | Verified content | Evidence |
+|---|---|---|
+| O1-O3 | solution, shared MSSV, BackendWorker and WebApi call | OpsDemo, B1 |
+| O4-O6 | config precedence, health/readiness, fault modes and task store | B2, B3 |
+| O7-O8 | multi-stage Dockerfiles, Compose DNS and healthchecks | B2 |
+| O9-O11 | retry/backoff, idempotency and operational logs | B3, PT1a/PT1b, B7 |
+| E1-E7 | EduSubmit copy, health, Dockerfiles, Compose, client and REST cases | B4-B6, requests.http |
+| PT1-PT4 | idempotency, worker stop, broker stop/recovery, wrong hostname | PT1a/PT1b, PT2a/PT2b, PT3a/PT3b, PT4 |
+| BT3/BT4 | RabbitMQ retry/restart/failure response and Analytics events | compose restart policy, B7 |
+
+## Automated regression
+
+Run both Compose stacks, then execute:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tests/smoke.ps1 -SkipCompose
+```
+
+The smoke test checks health/readiness, runtime MSSV, idempotency replay, retry after two HTTP 503 responses, submission 202 and a same-ID Graded notification. If RabbitMQ is unavailable, Submission.Api marks the submission `Failed` and returns HTTP 503 with a reason.
+
+The branch history contains independent implementation, evidence, requests.http, regression, restart-policy and failure-path commits. No empty commits or rewritten history were used.
+
 Ảnh được chụp từ desktop thật bằng PowerShell/System.Drawing, không dùng ảnh AI hay log dựng lại. PT4 chỉ override tạm `RabbitMq__HostName=wrong-rabbit`; cấu hình cuối không đổi. Không push/force-push/PR.
