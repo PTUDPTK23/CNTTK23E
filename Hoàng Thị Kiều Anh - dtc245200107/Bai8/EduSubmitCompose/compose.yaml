@@ -7,33 +7,37 @@ services:
     ports: ["5672:5672", "15672:15672"]
     environment: { RABBITMQ_DEFAULT_USER: guest, RABBITMQ_DEFAULT_PASS: guest }
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "check_port_connectivity"]
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
       interval: 10s
       timeout: 5s
       retries: 8
   submission-api:
-    build: { context: ., dockerfile: Submission.Api.Dockerfile }
+    build: { context: ., dockerfile: docker/Submission.Api.Dockerfile }
     container_name: submission-api-dtc245200107
     ports: ["5200:8080"]
     environment: { ASPNETCORE_URLS: http://+:8080, RabbitMq__HostName: rabbitmq }
     depends_on: { rabbitmq: { condition: service_healthy } }
   notification-api:
-    build: { context: ., dockerfile: Notification.Api.Dockerfile }
+    build: { context: ., dockerfile: docker/Notification.Api.Dockerfile }
     container_name: notification-api-dtc245200107
     ports: ["5300:8080"]
     environment: { ASPNETCORE_URLS: http://+:8080, RabbitMq__HostName: rabbitmq }
     depends_on: { rabbitmq: { condition: service_healthy } }
   grading-worker:
-    build: { context: ., dockerfile: Grading.Worker.Dockerfile }
+    build: { context: ., dockerfile: docker/Grading.Worker.Dockerfile }
     container_name: grading-worker-dtc245200107
     environment: { RabbitMq__HostName: rabbitmq }
     depends_on: { rabbitmq: { condition: service_healthy } }
     restart: on-failure
   realtime-client:
-    build: { context: ., dockerfile: Submission.RealtimeClient.Dockerfile }
+    build: { context: ., dockerfile: docker/Submission.RealtimeClient.Dockerfile }
     container_name: realtime-client-dtc245200107
     profiles: [client]
     environment:
       SubmissionApi__Url: http://submission-api:8080
       NotificationApi__Url: http://notification-api:8080
     depends_on: { rabbitmq: { condition: service_healthy }, submission-api: { condition: service_started }, notification-api: { condition: service_started } }
+
+
+
+

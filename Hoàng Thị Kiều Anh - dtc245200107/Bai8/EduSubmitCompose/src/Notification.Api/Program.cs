@@ -12,7 +12,7 @@ builder.Services.AddSignalR();
 builder.Services.AddSingleton<NotificationStore>();
 builder.Services.AddHostedService<RabbitMqGradedEventSubscriber>();
 var app = builder.Build();
-app.MapGet("/", () => Results.Ok(new { service = "Notification.Api", student = StudentInfo.Mssv, status = "running" }));
+app.MapGet("/", () => Results.Ok(new { service = "Notification.Api", student = StudentInfo.Mssv, status = "running", machine = Environment.MachineName }));
 app.MapGet("/health", () => Results.Ok(new { status = "Healthy", student = StudentInfo.Mssv, machine = Environment.MachineName }));
 app.MapGet("/api/submissions/{id:int}/notifications", (int id, NotificationStore store) => store.Get(id) is { } n ? Results.Ok(n) : Results.NotFound());
 app.MapHub<SubmissionHub>("/hubs/submissions");
@@ -60,6 +60,7 @@ public sealed class RabbitMqGradedEventSubscriber(IConfiguration configuration, 
         await Task.Delay(Timeout.InfiniteTimeSpan, stoppingToken);
     }
 }
+
 
 
 

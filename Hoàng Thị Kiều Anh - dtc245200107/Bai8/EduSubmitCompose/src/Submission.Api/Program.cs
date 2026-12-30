@@ -20,7 +20,7 @@ app.Use(async (context, next) =>
         await context.Response.WriteAsJsonAsync(new { error = "Request body JSON khong hop le." });
     }
 });
-app.MapGet("/", () => $"Submission.Api (Bai 7) {StudentInfo.Tag} dang chay.");
+app.MapGet("/", () => $"Submission.Api (Bai 8) {StudentInfo.Tag} dang chay tren may {Environment.MachineName}.");
 app.MapGet("/health", () => Results.Ok(new { status = "Healthy", student = StudentInfo.Mssv, machine = Environment.MachineName }));
 app.MapPost("/api/submissions", async (SubmitAssignmentRequest request, SubmissionStore store, RabbitMqPublisher publisher, CancellationToken ct) =>
 {
@@ -54,6 +54,7 @@ public sealed class RabbitMqPublisher(IConfiguration configuration)
         await channel.BasicPublishAsync("", MessagingNames.GradingQueue, false, properties, body, ct);
     }
 }
+
 
 
 
