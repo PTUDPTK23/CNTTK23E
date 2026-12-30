@@ -50,11 +50,24 @@ Content-Type: application/json
 
 { "mode": "lose-reply", "count": 1 }
 
-### 13. (PT1a) POST KHÔNG có Idempotency-Key. Mong đợi: em ghi dự đoán vào README TRƯỚC khi gửi
+### 13. (PT1a) POST KHÔNG có Idempotency-Key. Mong đợi: ghi dự đoán vào README TRƯỚC khi gửi
 POST {{web}}/api/jobs
 Content-Type: application/json
 
 { "title": "Nop bai khong co khoa" }
+
+### 14. (PT1b) Bật lại lose-reply trước khi gửi có khóa
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 15. (PT1b) POST CÓ Idempotency-Key (gửi lặp lại cùng key để kiểm chứng chống nhân đôi)
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: dtc245200078-pt1b-01
+
+{ "title": "Nop bai co khoa" }
 
 ### 16. Kiểm tra danh sách task trên Backend (gửi lại sau ~5 giây để thấy "done": true)
 GET {{be}}/api/tasks
