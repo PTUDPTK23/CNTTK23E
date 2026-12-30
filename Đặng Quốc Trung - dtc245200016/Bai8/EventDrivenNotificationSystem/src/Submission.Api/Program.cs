@@ -28,7 +28,20 @@ app.MapPost("/api/submissions", async (SubmitAssignmentRequest request,
     var submissionId = store.CreateProcessingSubmission();
     var job = new GradingJobMessage(submissionId, request.AssignmentId, request.StudentId,
         request.AnswerText, DateTimeOffset.UtcNow);
-    await publisher.PublishAsync(job, cancellationToken);
+    try
+    {
+        await publisher.PublishAsync(job, cancellationToken);
+    }
+    catch (Exception exception) when (exception is RabbitMQ.Client.Exceptions.BrokerUnreachableException or
+                                      RabbitMQ.Client.Exceptions.ConnectFailureException or
+                                      OperationCanceledException)
+    {
+        store.MarkFailed(submissionId);
+        app.Logger.LogError(exception, "{Tag} Khong day duoc bai {SubmissionId} vao RabbitMQ",
+            StudentInfo.Tag, submissionId);
+        return Results.Problem("RabbitMQ unavailable; submission marked Failed.", statusCode: 503,
+            extensions: new Dictionary<string, object?> { ["submissionId"] = submissionId, ["status"] = "Failed" });
+    }
     app.Logger.LogInformation("{Tag} Nhan bai {SubmissionId}, da day job vao hang doi",
         StudentInfo.Tag, submissionId);
     return Results.Accepted($"/api/submissions/{submissionId}",
@@ -54,6 +67,7 @@ public sealed class SubmissionStore
         return id;
     }
     public string? GetStatus(int submissionId) => _statuses.GetValueOrDefault(submissionId);
+    public void MarkFailed(int submissionId) => _statuses[submissionId] = "Failed";
 }
 
 public sealed class RabbitMqPublisher(IConfiguration configuration)
