@@ -99,6 +99,8 @@ Các file dưới đây là ảnh màn hình từ các phiên trước. Định 
 
 Khi chụp lại, cần thấy thư mục chứa MSSV, MSSV trong dữ liệu/log, thao tác và kết quả, ngày giờ, `git rev-parse --short HEAD` cùng kết quả thật; mở từng file sau khi lưu. Không chỉnh mã commit hay dựng lại terminal từ log. Những ảnh hiện tại được giữ để không mất lịch sử minh chứng cho tới khi thay bằng ảnh desktop mới.
 
+Trình tự chụp và khôi phục từng thí nghiệm: [CHUP_ANH.md](CHUP_ANH.md).
+
 ## Kiểm thử
 
 Sau sửa mã, `dotnet build` hai solution trả 0 warning/0 error. `tests/smoke.ps1 -SkipCompose` đạt 20/20 kiểm tra: liveness/readiness, MSSV, DNS, retry, PT1 không khóa/có khóa, JSON lỗi, Edu health, 404/400, POST 202, Processing và Graded. Thử riêng O9: 10 lần fault trả 503 sau khoảng 7,3 giây; một lần slow 3 giây phục hồi HTTP 200 sau khoảng 2,9 giây. PT2–PT4 đã chạy và khôi phục như bảng trên. Sau khi chụp ảnh mới, cần chạy lại smoke và kiểm tra trạng thái Git lần cuối.
