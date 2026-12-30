@@ -1,63 +1,86 @@
-﻿@web = http://localhost:5000
-@worker = http://localhost:5100
-### 01 status
-GET {{web}}/api/status
-### 02 config default
-GET {{web}}/api/config
-### 03 liveness
+﻿# Bài 8 – PI 8.2 – OpsDemo (18 ca theo PDF)
+@web = http://localhost:5000
+@be = http://localhost:5100
+
+### 1. Mong đợi: 200 Healthy – WebApi còn sống
 GET {{web}}/health
-### 04 readiness
+
+### 2. Mong đợi: 200 Healthy – WebApi gọi được Backend
 GET {{web}}/health/ready
-### 05 fail once
-POST {{worker}}/admin/fault
-Content-Type: application/json
-{"mode":"fail","count":1}
-### 06 status retry through proxy
+
+### 3. Mong đợi: 200 – cấu hình hiệu lực
+GET {{web}}/api/config
+
+### 4. Mong đợi: 200 – WebApi gọi Backend
 GET {{web}}/api/status
-### 07 slow fault
-POST {{worker}}/admin/fault
+
+### 5. Bật lỗi fail hai lần (O6/O9)
+POST {{be}}/admin/fault
 Content-Type: application/json
-{"mode":"slow","count":1}
-### 08 request work
-POST {{web}}/api/work
+
+{ "mode": "fail", "count": 2 }
+
+### 6. Mong đợi: 200 sau retry, có retry log (O9)
+GET {{web}}/api/status
+
+### 7. Bật lỗi slow ba giây một lần
+POST {{be}}/admin/fault
 Content-Type: application/json
-{"payload":"ordinary work"}
-### 09 list tasks
-GET {{web}}/api/tasks
-### 10 clear fault
-POST {{worker}}/admin/fault
+
+{ "mode": "slow", "count": 1, "delayMs": 3000 }
+
+### 8. Mong đợi: 200 sau timeout rồi retry
+GET {{web}}/api/status
+
+### 9. Bật fail 10 lần
+POST {{be}}/admin/fault
 Content-Type: application/json
-{"mode":"none","count":0}
-### 11 job no key
+
+{ "mode": "fail", "count": 10 }
+
+### 10. Mong đợi: 503 sau tối đa bốn lần gọi
+GET {{web}}/api/status
+
+### 11. Tắt lỗi giả lập
+DELETE {{be}}/admin/fault
+
+### 12. PT1: bật lose-reply một lần
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 13. PT1a: POST không có Idempotency-Key
 POST {{web}}/api/jobs
 Content-Type: application/json
-{"payload":"no idempotency"}
-### 12 job key
-POST {{web}}/api/jobs
-Idempotency-Key: dtc245200107-case12
+
+{ "title": "Nop bai khong co khoa" }
+
+### 14. PT1: bật lại lose-reply một lần
+POST {{be}}/admin/fault
 Content-Type: application/json
-{"payload":"idempotent"}
-### 13 same key replay
-POST {{web}}/api/jobs
-Idempotency-Key: dtc245200107-case12
-Content-Type: application/json
-{"payload":"idempotent"}
-### 14 lose reply
-POST {{worker}}/admin/fault
-Content-Type: application/json
-{"mode":"lose-reply","count":1}
-### 15 job under lost reply
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 15. PT1b: POST có Idempotency-Key
 POST {{web}}/api/jobs
 Content-Type: application/json
-{"payload":"lost reply path"}
-### 16 list after retry
-GET {{web}}/api/tasks
-### 17 invalid JSON
+Idempotency-Key: dtc245200107-bai8-pt1-suite
+
+{ "title": "Nop bai co khoa" }
+
+### 16. Xem danh sách task
+GET {{be}}/api/tasks
+
+### 17. Mong đợi: 400 JSON hỏng
 POST {{web}}/api/jobs
 Content-Type: application/json
-{"payload":
-### 18 extended idempotency repeat
+
+{ "title":
+
+### 18. Mong đợi: 201, jobId theo MSSV
 POST {{web}}/api/jobs
-Idempotency-Key: dtc245200107-case18
 Content-Type: application/json
-{"payload":"additional repeated request"}
+
+{ "title": "Nop bai binh thuong" }
+

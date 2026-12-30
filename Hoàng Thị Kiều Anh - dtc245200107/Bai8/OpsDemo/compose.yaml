@@ -1,22 +1,22 @@
 ﻿name: opsdemo-${MSSV}
 services:
-  backendworker:
-    build: { context: ., dockerfile: BackendWorker.Dockerfile }
-    container_name: backendworker-dtc245200107
-    ports: ["5100:8080"]
-    stop_grace_period: 20s
-    healthcheck:
-      test: ["CMD", "dotnet", "BackendWorker.dll", "--health"]
-      interval: 10s
-      timeout: 3s
-      retries: 3
   webapi:
-    build: { context: ., dockerfile: WebApi.Dockerfile }
-    container_name: webapi-dtc245200107
+    build:
+      context: .
+      dockerfile: src/WebApi/Dockerfile
     ports: ["5000:8080"]
     environment:
-      BackendWorker__BaseUrl: http://backendworker:8080
-      DEMO__Value: from-compose
+      BackendUrl: http://backendworker:8080
+      DEMO_RunMode: docker-compose
+      DEMO_Logging__LogLevel__Default: Information
     depends_on:
-      backendworker: { condition: service_healthy }
-    stop_grace_period: 20s
+      backendworker:
+        condition: service_healthy
+  backendworker:
+    build:
+      context: .
+      dockerfile: src/BackendWorker/Dockerfile
+    ports: ["5100:8080"]
+    environment:
+      TaskIntervalSeconds: 5
+    stop_grace_period: 10s
