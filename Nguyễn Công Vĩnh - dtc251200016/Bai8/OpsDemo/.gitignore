@@ -4,7 +4,7 @@
 ## Get latest from `dotnet new gitignore`
 
 # dotenv files
-.env
+# .env: co nop kem vi chi chua MSSV
 
 # User-specific files
 *.rsuser
