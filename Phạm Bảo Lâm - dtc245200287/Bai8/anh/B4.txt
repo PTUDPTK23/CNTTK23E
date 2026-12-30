@@ -1,0 +1,5 @@
+NAME                                        IMAGE                             COMMAND                  SERVICE            CREATED         STATUS                   PORTS
+edusubmit-dtc245200287-grading-worker-1     edusubmit/grading-worker:bai8     "dotnet Grading.Work…"   grading-worker     5 minutes ago   Up 18 seconds            
+edusubmit-dtc245200287-notification-api-1   edusubmit/notification-api:bai8   "dotnet Notification…"   notification-api   5 minutes ago   Up 5 minutes (healthy)   0.0.0.0:5300->8080/tcp, [::]:5300->8080/tcp
+edusubmit-dtc245200287-rabbitmq-1           rabbitmq:3-management             "docker-entrypoint.s…"   rabbitmq           5 minutes ago   Up 5 minutes (healthy)   0.0.0.0:5676->5672/tcp, [::]:5676->5672/tcp, 0.0.0.0:15676->15672/tcp, [::]:15676->15672/tcp
+edusubmit-dtc245200287-submission-api-1     edusubmit/submission-api:bai8     "dotnet Submission.A…"   submission-api     5 minutes ago   Up 5 minutes (healthy)   0.0.0.0:5200->8080/tcp, [::]:5200->8080/tcp

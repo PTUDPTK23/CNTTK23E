@@ -1,0 +1,52 @@
+> POST /api/jobs (no Idempotency-Key)
+{
+  "student": "dtc245200287",
+  "jobId": 28703,
+  "idempotencyKey": "",
+  "elapsedMs": 603,
+  "backend": {
+    "taskNo": 5,
+    "jobId": 28703,
+    "title": "PT1a khong khoa lan 2",
+    "backend": "e784efbba061",
+    "replay": false
+  }
+}
+
+> GET /api/tasks
+{
+  "student": "dtc245200287",
+  "count": 5,
+  "tasks": [
+    {
+      "taskNo": 1,
+      "jobId": 28701,
+      "title": "PT1a khong khoa",
+      "done": true
+    },
+    {
+      "taskNo": 2,
+      "jobId": 28701,
+      "title": "PT1a khong khoa",
+      "done": true
+    },
+    {
+      "taskNo": 3,
+      "jobId": 28702,
+      "title": "PT1b co khoa",
+      "done": true
+    },
+    {
+      "taskNo": 4,
+      "jobId": 28703,
+      "title": "PT1a khong khoa lan 2",
+      "done": false
+    },
+    {
+      "taskNo": 5,
+      "jobId": 28703,
+      "title": "PT1a khong khoa lan 2",
+      "done": false
+    }
+  ]
+}

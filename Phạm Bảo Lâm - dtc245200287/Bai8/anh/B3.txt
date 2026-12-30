@@ -1,0 +1,7 @@
+> GET http://127.0.0.1:5001/api/status
+{"student":"dtc245200287","webapi":"c65139486111","elapsedMs":1511,"backend":{"student":"dtc245200287","backend":"e784efbba061","processId":1,"calls":8,"tasksReceived":3,"tasksProcessed":3}}
+
+> docker compose logs webapi | find "Thu lai lan"
+webapi-1  |       [dtc245200287] Thu lai lan 1 sau 605 ms. Ly do: HTTP 500
+webapi-1  |       [dtc245200287] Thu lai lan 1 sau 659 ms. Ly do: HTTP 503
+webapi-1  |       [dtc245200287] Thu lai lan 2 sau 819 ms. Ly do: HTTP 503
