@@ -1,25 +1,118 @@
 using System.Diagnostics;
-using System.Net;
-using System.Collections.Concurrent;
-if (args.Contains("--health")) { using var p=new HttpClient{Timeout=TimeSpan.FromSeconds(3)}; try{return (await p.GetAsync("http://localhost:8080/health")).IsSuccessStatusCode?0:1;}catch{return 1;} }
-var builder=WebApplication.CreateBuilder(args);
-builder.Configuration.AddEnvironmentVariables("DEMO_"); builder.Configuration.AddCommandLine(args);
-var backendUrl=builder.Configuration["BackendUrl"]??"http://localhost:5100"; var runMode=builder.Configuration["RunMode"]??"(khong co)";
-builder.Services.AddHealthChecks(); builder.Services.AddHttpClient("Backend",c=>c.BaseAddress=new Uri(backendUrl));
-var app=builder.Build(); app.Logger.LogInformation("{Tag} WebApi khoi dong. RunMode={RunMode}, BackendUrl={BackendUrl}, May={Machine}",StudentInfo.Tag,runMode,backendUrl,Environment.MachineName);
-app.MapHealthChecks("/health",new(){Predicate=_=>false}); app.MapHealthChecks("/health/ready");
-app.MapGet("/",()=> $"WebApi (Bai 8) {StudentInfo.Tag} dang chay tren may {Environment.MachineName}.");
-app.MapGet("/api/config",()=>Results.Ok(new{student=StudentInfo.Mssv,runMode,backendUrl,machine=Environment.MachineName}));
+using System.Text;
+using System.Text.Json;
+
+if (args.Contains("--health"))
+{
+    using var probe = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+    try { return (await probe.GetAsync("http://localhost:8080/health")).IsSuccessStatusCode ? 0 : 1; }
+    catch { return 1; }
+}
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Configuration.AddEnvironmentVariables("DEMO_");
+builder.Configuration.AddCommandLine(args);
+var backendUrl = builder.Configuration["BackendUrl"] ?? "http://localhost:5100";
+var runMode = builder.Configuration["RunMode"] ?? "(khong co)";
+builder.Services.AddHealthChecks();
+builder.Services.AddHttpClient("Backend", client => client.BaseAddress = new Uri(backendUrl));
+var app = builder.Build();
+app.Logger.LogInformation("{Tag} WebApi khoi dong. RunMode={RunMode}, BackendUrl={BackendUrl}, May={Machine}",
+    StudentInfo.Tag, runMode, backendUrl, Environment.MachineName);
+app.MapHealthChecks("/health", new() { Predicate = _ => false });
+app.MapGet("/health/ready", async (IHttpClientFactory factory, CancellationToken ct) =>
+{
+    try
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromSeconds(2));
+        using var response = await factory.CreateClient("Backend").GetAsync("/health", timeout.Token);
+        return response.IsSuccessStatusCode ? Results.Ok("Healthy") : Results.StatusCode(503);
+    }
+    catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
+    {
+        return Results.StatusCode(503);
+    }
+});
+app.MapGet("/", () => $"WebApi (Bai 8) {StudentInfo.Tag} dang chay tren may {Environment.MachineName}.");
+app.MapGet("/api/config", () => Results.Ok(new
+    { student = StudentInfo.Mssv, runMode, backendUrl, machine = Environment.MachineName }));
 app.MapPost("/admin/fault", async (FaultRequest fault, IHttpClientFactory factory, CancellationToken ct) =>
 {
-    var client = factory.CreateClient("Backend");
-    using var response = await client.PostAsJsonAsync("/admin/fault", fault, ct);
-    var text = await response.Content.ReadAsStringAsync(ct);
-    return Results.Content(text, "application/json", statusCode: (int)response.StatusCode);
+    using var response = await factory.CreateClient("Backend").PostAsJsonAsync("/admin/fault", fault, ct);
+    return Results.Content(await response.Content.ReadAsStringAsync(ct), "application/json",
+        statusCode: (int)response.StatusCode);
 });
-async Task<(int Code,object? Body,long Ms)> CallBackend(string path,HttpMethod method,string? content,CancellationToken ct,string? key=null){var sw=Stopwatch.StartNew(); Exception? last=null; for(var attempt=1;attempt<=4;attempt++){try{using var msg=new HttpRequestMessage(method,path); if(content is not null)msg.Content=new StringContent(content,System.Text.Encoding.UTF8,"application/json"); if(key is not null)msg.Headers.Add("Idempotency-Key",key);using var client=app.Services.GetRequiredService<IHttpClientFactory>().CreateClient("Backend");using var res=await client.SendAsync(msg,ct); if((int)res.StatusCode>=500 && attempt<4){app.Logger.LogWarning("{Tag} Thu lai lan {Attempt} sau {Ms} ms. Ly do: HTTP {Code}",StudentInfo.Tag,attempt,attempt*1000,(int)res.StatusCode);await Task.Delay(TimeSpan.FromSeconds(attempt),ct);continue;} var text=await res.Content.ReadAsStringAsync(ct);return((int)res.StatusCode,text,sw.ElapsedMilliseconds);}catch(Exception ex)when(ex is HttpRequestException or TaskCanceledException){last=ex;if(attempt<4){app.Logger.LogWarning("{Tag} Thu lai lan {Attempt} sau {Ms} ms. Ly do: {Reason}",StudentInfo.Tag,attempt,attempt*1000,ex.GetType().Name);await Task.Delay(TimeSpan.FromSeconds(attempt),ct);}}}return(503,last?.Message,sw.ElapsedMilliseconds);}
-app.MapGet("/api/status",async(IHttpClientFactory f,CancellationToken ct)=>{var r=await CallBackend("/api/work",HttpMethod.Get,null,ct);return r.Code==200?Results.Ok(new{student=StudentInfo.Mssv,webapi=Environment.MachineName,elapsedMs=r.Ms,backend=r.Body}):Results.Problem("Backend khong tra loi",statusCode:503);});
-var next=StudentInfo.IdBase; app.MapPost("/api/jobs",async(JobRequest req,HttpRequest h,CancellationToken ct)=>{var id=Interlocked.Increment(ref next);var key=h.Headers["Idempotency-Key"].ToString();var payload=System.Text.Json.JsonSerializer.Serialize(new BackendTask(id,req.Title));var r=await CallBackend("/api/tasks",HttpMethod.Post,payload,ct,key);return Results.Json(new{student=StudentInfo.Mssv,jobId=id,idempotencyKey=key,elapsedMs=r.Ms,backend=r.Body},statusCode:r.Code);});
+
+async Task<(int Code, JsonElement? Body, long Ms)> CallBackend(
+    string path, HttpMethod method, object? payload, CancellationToken ct, string? key = null)
+{
+    var clock = Stopwatch.StartNew();
+    using var totalTimeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+    totalTimeout.CancelAfter(TimeSpan.FromSeconds(15));
+    var client = app.Services.GetRequiredService<IHttpClientFactory>().CreateClient("Backend");
+    for (var attempt = 1; attempt <= 4; attempt++)
+    {
+        try
+        {
+            using var attemptTimeout = CancellationTokenSource.CreateLinkedTokenSource(totalTimeout.Token);
+            attemptTimeout.CancelAfter(TimeSpan.FromSeconds(2));
+            using var message = new HttpRequestMessage(method, path);
+            if (payload is not null)
+                message.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+            if (!string.IsNullOrWhiteSpace(key)) message.Headers.Add("Idempotency-Key", key);
+            using var response = await client.SendAsync(message, attemptTimeout.Token);
+            var status = (int)response.StatusCode;
+            if (status >= 500 && attempt < 4)
+            {
+                await WaitToRetry(attempt, $"HTTP {status}");
+                continue;
+            }
+            var body = await response.Content.ReadAsStringAsync(totalTimeout.Token);
+            return (status, string.IsNullOrWhiteSpace(body) ? null : JsonSerializer.Deserialize<JsonElement>(body),
+                clock.ElapsedMilliseconds);
+        }
+        catch (Exception ex) when ((ex is HttpRequestException or OperationCanceledException) && !ct.IsCancellationRequested)
+        {
+            if (attempt == 4 || totalTimeout.IsCancellationRequested)
+                return (503, null, clock.ElapsedMilliseconds);
+            var reason = ex is OperationCanceledException ? "TimeoutRejectedException" : ex.GetType().Name;
+            await WaitToRetry(attempt, reason);
+        }
+    }
+    return (503, null, clock.ElapsedMilliseconds);
+
+    async Task WaitToRetry(int attempt, string reason)
+    {
+        var baseMs = 1000 * (1 << (attempt - 1));
+        var waitMs = (int)(baseMs * (0.8 + Random.Shared.NextDouble() * 0.4));
+        app.Logger.LogWarning("{Tag} Thu lai lan {Attempt} sau {Ms} ms. Ly do: {Reason}",
+            StudentInfo.Tag, attempt, waitMs, reason);
+        await Task.Delay(waitMs, totalTimeout.Token);
+    }
+}
+
+app.MapGet("/api/status", async (CancellationToken ct) =>
+{
+    var result = await CallBackend("/api/work", HttpMethod.Get, null, ct);
+    return result.Code == 200
+        ? Results.Ok(new { student = StudentInfo.Mssv, webapi = Environment.MachineName,
+            elapsedMs = result.Ms, backend = result.Body })
+        : Results.Problem("Backend khong tra loi", statusCode: 503);
+});
+var next = StudentInfo.IdBase;
+app.MapPost("/api/jobs", async (JobRequest request, HttpRequest httpRequest, CancellationToken ct) =>
+{
+    var jobId = Interlocked.Increment(ref next);
+    var key = httpRequest.Headers["Idempotency-Key"].ToString();
+    var result = await CallBackend("/api/tasks", HttpMethod.Post,
+        new BackendTask(jobId, request.Title), ct, key);
+    return Results.Json(new { student = StudentInfo.Mssv, jobId, idempotencyKey = key,
+        elapsedMs = result.Ms, backend = result.Body }, statusCode: result.Code);
+});
 app.Run();
 return 0;
-public record JobRequest(string Title); public record BackendTask(int JobId,string Title); public record FaultRequest(string Mode,int Count=1,int DelayMs=3000);
+
+public sealed record JobRequest(string Title);
+public sealed record BackendTask(int JobId, string Title);
+public sealed record FaultRequest(string Mode, int Count = 1, int DelayMs = 3000);
