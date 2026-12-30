@@ -105,6 +105,28 @@ Dự đoán trước: `localhost` trỏ vào chính worker container, không ph�
 - `docker compose kill backendworker`: `docker compose ps -a` ghi `Exited (137)`.
 - BackendWorker được khởi động lại; hai container OpsDemo đều trở lại Up.
 
+## Giải thích các kết quả phá thử
+
+| Ca | Dự đoán trước khi chạy | Kết quả thực tế | Nguyên nhân và cách khôi phục |
+|---|---|---|---|
+| PT1 | Retry POST không có khóa có thể tạo nhiều task; có khóa chỉ tạo một task. | Job `10701` tạo taskNo 1 và 2. Job `10702` với key `dtc245200107-bai8-pt1` chỉ tạo taskNo 3, lần gọi lại có `replay=true`. | `lose-reply` mô phỏng lỗi bỏ sót phản hồi: Backend đã lưu task rồi trả HTTP 500. WebApi coi 500 là lỗi tạm thời và gửi lại cùng job. `TaskStore` tra Idempotency-Key để trả kết quả cũ. Dữ liệu chống trùng hiện nằm trong RAM, nên chỉ bảo đảm trong vòng đời của Backend container. Xóa fault bằng `DELETE /admin/fault`. |
+| PT2 | Dừng worker làm client chờ hết hạn, còn bài nộp vẫn được RabbitMQ giữ. | Client nộp `10701` rồi timeout 30 giây; hai POST khác nhận 202 với ID `10702`, `10703`. Có snapshot queue `Ready=1`, `Consumers=0`. Sau khi worker chạy lại, log ghi đã chấm cả ba ID, queue ổn định ở `Ready=0`, `Consumers=1`. | API trả 202 sau khi publish job, không đợi chấm. Queue được khai báo durable và message persistent; worker ACK sau khi xử lý. Snapshot quản trị lấy trong lúc trạng thái đổi nên Ready có thể khác số POST vừa gửi; cần đối chiếu thêm log và số unacked. Khôi phục bằng `docker compose start grading-worker`. |
+| PT3 | Dừng RabbitMQ làm publish lỗi nhưng liveness của API vẫn có thể trả 200. | POST ca 9 trả 500; `/health` trả 200. Submission `10704` vẫn `Processing` sau khi broker trở lại. Bài mới `10705` được chấm `8/10`. | RabbitMQ là phụ thuộc chung của publisher, worker và subscriber. Submission.Api ghi `Processing` vào bộ nhớ trước khi publish, nên publish thất bại để lại bản ghi chưa có job trong queue. Health hiện chỉ kiểm tra tiến trình. Khôi phục bằng `docker compose start rabbitmq`, chờ healthy rồi `docker compose up -d` cho các dịch vụ cần chạy lại. |
+| PT4 | Worker trỏ `localhost` sẽ kết nối vào chính container thay vì broker. | Log ghi `127.0.0.1:5672 Connection refused`, worker ở trạng thái Restarting. | Mỗi container có vòng mạng riêng; tên service `rabbitmq` mới được Compose DNS giải ra IP broker trên mạng chung. Đặt lại `RabbitMq__HostName=rabbitmq`, chạy `docker compose up -d` và kiểm tra worker Up. |
+
+`docker compose stop` gửi SIGTERM để .NET gọi `StopAsync`, xử lý task còn lại và ghi log; `docker compose kill` gửi SIGKILL nên không có bước dừng êm và quan sát được exit code 137. `--health` tự gọi HTTP `/health` của chính container; readiness của WebApi dùng client riêng không retry để phản ánh trạng thái Backend tại thời điểm hỏi. Backoff theo cấp số nhân và jitter làm các lần gọi lại giãn ra, nhưng không sửa được lỗi kéo dài; lần fail 10 lượt vẫn trả HTTP 503.
+
+## Đối chiếu mục chấm điểm
+
+| Mục | Bằng chứng hiện có | Việc còn thiếu |
+|---|---|---|
+| Chạy được (4) | Build hai solution 0 lỗi; hai stack Compose đã chạy healthy; HTTP, SignalR và RabbitMQ được kiểm tra thực tế. | Ảnh B1–B6 chưa chụp được. |
+| Phá thử (2) | PT1–PT4 có ID, HTTP status, queue và log thực tế ở trên. | Ảnh PT1a–PT4 chưa chụp được. |
+| Giải thích (2) | Dự đoán, kết quả, nguyên nhân và khôi phục của từng ca trong bảng này. | Cần đối chiếu ảnh thật sau khi chụp. |
+| requests.http (1) | OpsDemo có 18 ca; EduSubmitCompose có 9 ca. | Cập nhật `@id` từ POST mới nếu chạy lại sau khi container khởi động lại. |
+| Git & PR (1) | 11 commit cục bộ trên nhánh `bai8-dtc245200107`, Git status sạch. | Chưa có remote lớp, chưa push và chưa tạo PR theo yêu cầu chờ xác nhận. |
+| Cộng (0,5) | Chưa làm BT3/BT4. | Bài cộng điểm chỉ thực hiện sau khi đủ minh chứng bắt buộc. |
+
 ## Ảnh minh chứng
 
 Các tên bắt buộc còn thiếu do lỗi capture màn hình thật nêu ở đầu README:
