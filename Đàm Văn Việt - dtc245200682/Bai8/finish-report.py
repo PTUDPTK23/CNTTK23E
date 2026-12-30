@@ -9,9 +9,10 @@ report=root/'README.md'
 text=report.read_text(encoding='utf-8').split('<!-- ACTUAL-OUTPUT -->')[0]
 text+='\n<!-- ACTUAL-OUTPUT -->\n'
 for name in ['docker-images.log','ps-OpsDemo.log','ps-EduSubmitCompose.log']:
-    text+='\n```text\n'+(root/'evidence'/name).read_text(encoding='utf-8').rstrip()+'\n```\n'
+    output='\n'.join(line.rstrip() for line in (root/'evidence'/name).read_text(encoding='utf-8').splitlines()).rstrip()
+    text+='\n```text\n'+output+'\n```\n'
 text+='\nKết quả audit: **54 mục đạt** trước khi tắt hệ thống. Sau khi lưu bằng chứng, đã chạy `docker compose down` riêng cho cả hai dự án, giữ volume RabbitMQ và không dừng container của bài khác; xem [cleanup.log](evidence/cleanup.log). Muốn chạy lại dùng lệnh mục 2.\n'
-report.write_text(text,encoding='utf-8')
+report.write_text('\n'.join(line.rstrip() for line in text.splitlines())+'\n',encoding='utf-8')
 images=sorted((root/'anh').glob('*.png'))
 index='# Ảnh minh chứng Bài 8 — Đàm Văn Việt, dtc245200682\n\n'
 index+='20 ảnh chụp màn hình thật. Xem README mục 7 để đối chiếu bước, và evidence/screenshot-manifest.json để kiểm tra tên/kích thước/checksum.\n\n'

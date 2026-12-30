@@ -1,6 +1,6 @@
 # Bài 8 — Vận hành hệ thống phân tán bằng Docker Compose
 
-**Đàm Văn Việt — dtc245200682 — CNTT K23E**  
+**Đàm Văn Việt — dtc245200682 — CNTT K23E**
 Email/Git: `dtc245200682@ictu.edu.vn` · Nhánh cục bộ: `bai8-dtc245200682`.
 
 Đã triển khai OpsDemo, EduSubmitCompose, PT1–PT4 và BT4 Analytics.Worker, build và chạy kiểm chứng trên máy, lưu ảnh màn hình thật. **Chưa push hoặc tạo PR theo yêu cầu của sinh viên.** Tài liệu đã đọc: hai PDF bài giảng và hướng dẫn trong thư mục này. Chưa được cung cấp riêng `README-mau_Bai8.md`; báo cáo bám nội dung và thang riêng Bài 8 (4/2/2/1/1) trong hai PDF.
@@ -246,6 +246,7 @@ Giới hạn: store/key/kết quả notification và bộ đếm còn trong RAM;
 
 Output image/container nguyên văn được cập nhật sau lần audit cuối bên dưới; bản đầy đủ ở evidence.
 
+
 <!-- ACTUAL-OUTPUT -->
 
 ```text
@@ -270,7 +271,7 @@ opsdemo-dtc245200682-webapi-1          Up 12 minutes (healthy)   0.0.0.0:5000->8
 ```text
 PS D:\ptudpt\bai8\EduSubmitCompose> docker compose ps --format table {{.Name}}	{{.Status}}	{{.Ports}}
 NAME                                        STATUS                    PORTS
-edusubmit-dtc245200682-grading-worker-1     Up 14 minutes             
+edusubmit-dtc245200682-grading-worker-1     Up 14 minutes
 edusubmit-dtc245200682-notification-api-1   Up 20 minutes (healthy)   0.0.0.0:5300->8080/tcp, [::]:5300->8080/tcp
 edusubmit-dtc245200682-rabbitmq-1           Up 15 minutes (healthy)   0.0.0.0:5688->5672/tcp, [::]:5688->5672/tcp, 0.0.0.0:15688->15672/tcp, [::]:15688->15672/tcp
 edusubmit-dtc245200682-submission-api-1     Up 20 minutes (healthy)   0.0.0.0:5200->8080/tcp, [::]:5200->8080/tcp
