@@ -8,7 +8,7 @@ Console.CancelKeyPress+=(_,e)=>{e.Cancel=true;stop.Cancel();};
 // PT3: GRADING_ROUTING_KEY=submission.grade, default is always the correct contract.
 var routingKey=Environment.GetEnvironmentVariable("GRADING_ROUTING_KEY") ?? MessagingNames.SubmissionGradedRoutingKey;
 var factory=new ConnectionFactory {HostName=Broker.Host,Port=Broker.Port,ClientProvidedName=$"Grading.Worker-{StudentInfo.Mssv}"};
-await using var connection=await factory.CreateConnectionAsync();
+await using var connection=await ConnectAsync(factory,stop.Token);
 await using var channel=await connection.CreateChannelAsync();
 await using var publisher=await connection.CreateChannelAsync(new CreateChannelOptions(publisherConfirmationsEnabled:true,publisherConfirmationTrackingEnabled:true));
 await channel.QueueDeclareAsync(MessagingNames.GradingQueue,true,false,false);
@@ -39,3 +39,17 @@ consumer.ReceivedAsync+=async(_,ea)=>
 };
 await channel.BasicConsumeAsync(MessagingNames.GradingQueue,false,consumer);
 try {await Task.Delay(Timeout.Infinite,stop.Token);}catch(OperationCanceledException) { }
+
+static async Task<IConnection> ConnectAsync(ConnectionFactory factory, CancellationToken ct)
+{
+    for (int attempt = 0; ; attempt++)
+    {
+        try { return await factory.CreateConnectionAsync(ct); }
+        catch (RabbitMQ.Client.Exceptions.BrokerUnreachableException) when (attempt < 4 && !ct.IsCancellationRequested)
+        {
+            int delay = 1000 * (1 << attempt) + Random.Shared.Next(250);
+            Console.WriteLine($"{StudentInfo.Tag} Khong ket noi duoc {factory.HostName}, thu lai lan {attempt+1} sau {delay} ms");
+            await Task.Delay(delay, ct);
+        }
+    }
+}

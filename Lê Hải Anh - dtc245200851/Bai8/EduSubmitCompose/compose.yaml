@@ -1,6 +1,5 @@
 name: edusubmit-${MSSV}
 
-
 services:
   rabbitmq:
     image: rabbitmq:3-management
@@ -9,14 +8,13 @@ services:
       - "127.0.0.1:5678:5672"
       - "127.0.0.1:15678:15672"
     healthcheck:
-
-
       test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
       interval: 5s
       timeout: 5s
       retries: 12
 
   submission-api:
+    restart: on-failure
     build:
       context: .
       dockerfile: docker/Submission.Api.Dockerfile
@@ -31,6 +29,7 @@ services:
         condition: service_healthy
 
   notification-api:
+    restart: on-failure
     build:
       context: .
       dockerfile: docker/Notification.Api.Dockerfile
@@ -45,6 +44,7 @@ services:
         condition: service_healthy
 
   grading-worker:
+    restart: on-failure
     build:
       context: .
       dockerfile: docker/Grading.Worker.Dockerfile
@@ -73,3 +73,4 @@ services:
         condition: service_healthy
       grading-worker:
         condition: service_started
+

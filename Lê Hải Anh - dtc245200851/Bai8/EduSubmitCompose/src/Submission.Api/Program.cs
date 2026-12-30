@@ -30,7 +30,15 @@ app.MapPost("/api/submissions",async(SubmitAssignmentRequest request,SubmissionS
         return Results.BadRequest(new {error="AssignmentId > 0, StudentId va AnswerText bat buoc"});
     var id=store.NextId();
     var job=new GradingJobMessage(id,request.AssignmentId,request.StudentId,request.AnswerText,DateTimeOffset.UtcNow);
-    await publisher.Publish(job,ct);
+    try { await publisher.Publish(job,ct); }
+    catch(Exception ex) when (ex is RabbitMQ.Client.Exceptions.BrokerUnreachableException
+        or RabbitMQ.Client.Exceptions.AlreadyClosedException or IOException or TimeoutException)
+    {
+        store.Fail(id);
+        app.Logger.LogError(ex, "{Tag} Khong gui duoc bai {Id}",StudentInfo.Tag,id);
+        return Results.Json(new {submissionId=id,studentId=request.StudentId,status="Failed",
+            error="Khong gui duoc job den RabbitMQ"},statusCode:503);
+    }
     store.Accept(id);
     app.Logger.LogInformation("{Tag} Nhan bai {Id}, da day job + submission.received",StudentInfo.Tag,id);
     return Results.Accepted($"/api/submissions/{id}",new SubmissionAcceptedResponse(id,"Processing",$"/api/submissions/{id}"));
@@ -43,6 +51,7 @@ public sealed class SubmissionStore
     private int _next=StudentInfo.SubmissionIdBase;
     private readonly ConcurrentDictionary<int,string> _statuses=new();
     public int NextId()=>Interlocked.Increment(ref _next);
+    public void Fail(int id)=>_statuses[id]="Failed";
     public void Accept(int id)=>_statuses[id]="Processing";
     public string? Get(int id)=>_statuses.GetValueOrDefault(id);
 }
