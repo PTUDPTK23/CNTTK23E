@@ -1,0 +1,77 @@
+# ============================================================
+# BÀI 8 - KIỂM THỬ EDUSUBMIT VỚI DOCKER COMPOSE
+# Họ và tên: Nguyễn Thị Hồng Nhung
+# MSSV: dtc245200413
+# Lớp: CNTT K23E
+# Học phần: Phát triển ứng dụng phân tán
+# ============================================================
+
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = 41302
+
+### 1. Kiểm tra trạng thái Submission.Api
+# Mong đợi: HTTP 200 OK, Healthy.
+GET {{api}}/health
+
+### 2. Kiểm tra trạng thái Notification.Api
+# Mong đợi: HTTP 200 OK, Healthy.
+GET {{noti}}/health
+
+### 3. Kiểm tra thông tin container
+# Mong đợi: HTTP 200 OK.
+# Hiển thị MSSV dtc245200413 và tên máy container.
+GET {{noti}}/
+
+### 4. Nộp bài tập
+# Mong đợi: HTTP 202 Accepted.
+# Trạng thái Processing và trả về submissionId.
+# Cập nhật @id theo mã bài nộp nhận được khi chạy lại.
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+    "assignmentId": 1,
+    "studentId": "dtc245200413",
+    "answerText": "Docker Compose khoi dong ca he thong bang mot lenh."
+}
+
+### 5. Kiểm tra kết quả chấm bài - B6
+# Mong đợi: HTTP 200 OK.
+# Chờ khoảng 2-3 giây sau khi nộp bài.
+# Kết quả thực hành: submissionId = 41302.
+# studentId = dtc245200413, score = 8, status = Graded.
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Kiểm tra trạng thái bài nộp tại Submission.Api
+# Mong đợi: HTTP 200 OK, trạng thái Processing.
+# Kết quả chấm được gửi đến Notification.Api qua sự kiện.
+GET {{api}}/api/submissions/{{id}}
+
+### 7. Kiểm tra bài nộp không tồn tại
+# Mong đợi: HTTP 404 Not Found.
+GET {{api}}/api/submissions/99999
+
+### 8. Kiểm tra dữ liệu JSON không hợp lệ
+# Mong đợi: HTTP 400 Bad Request.
+# Cố ý gửi JSON thiếu dữ liệu để kiểm tra xử lý lỗi.
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+    "assignmentId": 1,
+    "studentId":
+
+### 9. Phá thử PT3 - Nộp bài khi RabbitMQ bị dừng
+# Trước khi gửi chạy: docker compose stop rabbitmq
+# Mong đợi: HTTP 500 Internal Server Error.
+# Submission.Api vẫn trả Healthy khi kiểm tra ca 1.
+# Sau thử nghiệm chạy: docker compose start rabbitmq
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+    "assignmentId": 1,
+    "studentId": "dtc245200413",
+    "answerText": "Nop bai khi RabbitMQ dang bi dung."
+}
