@@ -1,0 +1,32 @@
+name: edusubmit-dtc245200016
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    hostname: rmq-dtc245200016
+    ports: ["5672:5672", "15672:15672"]
+    healthcheck: { test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"], interval: 10s, timeout: 5s, retries: 10 }
+  submission-api:
+    build: { context: ., dockerfile: src/Submission.Api/Dockerfile }
+    environment: { ASPNETCORE_URLS: http://+:8080, RabbitMq__HostName: rabbitmq }
+    ports: ["5200:8080"]
+    depends_on: { rabbitmq: { condition: service_healthy } }
+    healthcheck: { test: ["CMD", "dotnet", "Submission.Api.dll", "--health"], interval: 10s, timeout: 5s, retries: 5 }
+  notification-api:
+    build: { context: ., dockerfile: src/Notification.Api/Dockerfile }
+    environment: { ASPNETCORE_URLS: http://+:8080, RabbitMq__HostName: rabbitmq }
+    ports: ["5300:8080"]
+    depends_on: { rabbitmq: { condition: service_healthy } }
+    healthcheck: { test: ["CMD", "dotnet", "Notification.Api.dll", "--health"], interval: 10s, timeout: 5s, retries: 5 }
+  grading-worker:
+    build: { context: ., dockerfile: src/Grading.Worker/Dockerfile }
+    environment: { RabbitMq__HostName: rabbitmq }
+    depends_on: { rabbitmq: { condition: service_healthy } }
+  analytics-worker:
+    build: { context: ., dockerfile: src/Analytics.Worker/Dockerfile }
+    environment: { RabbitMq__HostName: rabbitmq }
+    depends_on: { rabbitmq: { condition: service_healthy } }
+  realtime-client:
+    build: { context: ., dockerfile: src/Submission.RealtimeClient/Dockerfile }
+    environment: { SUBMISSION_API_URL: http://submission-api:8080, NOTIFICATION_API_URL: http://notification-api:8080 }
+    depends_on: { submission-api: { condition: service_healthy }, notification-api: { condition: service_healthy }, grading-worker: { condition: service_started } }
+    profiles: [client]

@@ -1,0 +1,17 @@
+@web=http://localhost:5000
+@be=http://localhost:5100
+GET {{web}}/
+GET {{web}}/health
+GET {{web}}/health/ready
+GET {{web}}/api/config
+GET {{web}}/api/status
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{"mode":"fail","count":1}
+GET {{web}}/api/status
+POST {{web}}/api/jobs
+Idempotency-Key: dtc245200016-job-001
+Content-Type: application/json
+
+{"title":"Bai8 retry idempotency"}
