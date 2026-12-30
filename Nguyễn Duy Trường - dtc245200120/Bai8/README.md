@@ -47,6 +47,16 @@ Thứ tự ưu tiên thực tế: **Dòng lệnh (`--RunMode`) > Biến môi tr�
 - **Liveness (`/health`, `Predicate = _ => false`)**: Chỉ hỏi "tiến trình WebApi còn sống và trả lời HTTP được không?" — không gọi sang dịch vụ phụ thuộc, để Docker không khởi động lại `webapi` một cách vô ích khi lỗi nằm ở `backendworker`.
 - **Readiness (`/health/ready`, tag `"ready"`)**: Hỏi "WebApi đã sẵn sàng phục vụ nghiệp vụ (gọi được Backend) chưa?" — khi `backendworker` dừng, endpoint này trả `503 Unhealthy` dù container `webapi` vẫn hiển thị `Up (healthy)`.
 
+### Kiểm thử Timeout và Retry (OpsDemo — Bước 6)
+
+| Ca thử | Công tắc lỗi Backend | Kết quả `/api/status` | Log thực tế trên `webapi` |
+| --- | --- | --- | --- |
+| 5–6 | `fail` × 2 | `200 OK`, `elapsedMs: 1623` (`![](anh/B3.png)`) | `Thu lai lan 1 sau 1093 ms. Ly do: HTTP 503`; `Thu lai lan 2 sau 520 ms. Ly do: HTTP 503` |
+| 7–8 | `slow` 3000 ms × 1 | `200 OK`, `elapsedMs: 3299` | `Thu lai lan 1 sau 1167 ms. Ly do: TimeoutRejectedException` |
+| 9–10 | `fail` × 10 | `503 Service Unavailable`, `elapsedMs: 3639` | `Thu lai lan 1 sau 107 ms`; `lan 2 sau 1416 ms`; `lan 3 sau 2101 ms` (`da thu toi da 4 lan`) |
+
+> Ghi chú về số liệu: Giá trị `DelayMs` không tròn (ví dụ `1093 ms`, `520 ms`, `1167 ms`, `107 ms`, `1416 ms`, `2101 ms`) là bằng chứng rõ ràng cho **jitter (nhiễu ngẫu nhiên)** kết hợp **exponential backoff** của `AddStandardResilienceHandler`.
+
 ## 4. Bảng phá thử bắt buộc
 
 | Ca | Thao tác | Dự đoán trước khi chạy | Kết quả thực tế | Ảnh minh chứng | Giải thích nguyên nhân |
