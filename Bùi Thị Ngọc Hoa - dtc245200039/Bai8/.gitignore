@@ -1,0 +1,6 @@
+# Ignore build artifacts and local PDF
+**/bin/
+**/obj/
+**/.vs/
+**/*.user
+*.pdf
