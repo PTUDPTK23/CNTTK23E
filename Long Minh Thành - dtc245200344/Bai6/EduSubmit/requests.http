@@ -1,0 +1,53 @@
+@baseUrl = http://localhost:5000
+
+### Submit assignment 1
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Bai lam so 1"
+}
+
+### Submit assignment 2
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "Bai lam so 2"
+}
+
+### Submit assignment 3
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003",
+  "answerText": "Bai lam so 3"
+}
+
+### Submit assignment 4
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV004",
+  "answerText": "Bai lam so 4"
+}
+
+### Get submission status (200 OK)
+GET {{baseUrl}}/api/submissions/1001
+
+### Get missing submission (404 NotFound)
+GET {{baseUrl}}/api/submissions/9999
+
+### Invalid JSON (400 BadRequest)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc

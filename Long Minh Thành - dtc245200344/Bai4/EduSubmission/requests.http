@@ -1,0 +1,31 @@
+@baseUrl = http://localhost:5000
+
+### 1. Root check (200)
+GET {{baseUrl}}/
+
+### 1b. REST endpoint de so sanh kich thuoc (200)
+GET {{baseUrl}}/api/assignments
+
+### 2. Truong khong ho tro (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id score } }"
+}
+
+### 3. Truy van 4 truong gom dueDate va submissionCount (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title dueDate submissionCount } }"
+}
+
+### 4. Truy van day du 6 truong (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title description dueDate isOpen submissionCount } }"
+}

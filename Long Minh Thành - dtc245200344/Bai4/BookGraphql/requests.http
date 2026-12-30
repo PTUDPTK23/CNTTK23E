@@ -1,0 +1,34 @@
+### Ca 1: Gioi thieu dich vu
+GET http://localhost:5200/
+
+### Ca 2: Chi lay title (200)
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{
+  "query": "{ books { title } }"
+}
+
+### Ca 3: Lay nhieu truong hop le (200)
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{
+  "query": "{ books { id title author year genre } }"
+}
+
+### Ca 4: Truong khong ton tai - price (400)
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{
+  "query": "{ books { title price } }"
+}
+
+### Ca 5: Truy van rong (400)
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
