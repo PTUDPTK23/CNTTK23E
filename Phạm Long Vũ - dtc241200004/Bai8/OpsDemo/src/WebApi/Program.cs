@@ -1,9 +1,11 @@
-// ===== Bài 8 – WebApi, Bước O5 (O4 + health check, sẵn sàng cho Docker Compose O8) =====
+// ===== Bài 8 – PI 8.2: WebApi – cấu hình phân lớp, health check, gọi Backend có timeout + retry, Idempotency-Key =====
 using System.Diagnostics;
 using System.Net;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Http.Resilience;
+using Polly;
 
-// ---- Chế độ "tự khám sức khỏe" cho HEALTHCHECK của Docker ----
+// ---- Vùng 0: chế độ "tự khám sức khỏe" cho HEALTHCHECK của Docker ----
 if (args.Contains("--health"))
 {
     using var probe = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
@@ -20,21 +22,41 @@ if (args.Contains("--health"))
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ---- Cấu hình phân lớp (Mã nguồn 8.2) ----
+// ---- Vùng 1: cấu hình phân lớp (Mã nguồn 8.2) ----
 builder.Configuration.AddEnvironmentVariables("DEMO_");
 builder.Configuration.AddCommandLine(args);
 
 var backendUrl = builder.Configuration["BackendUrl"] ?? "http://localhost:5100";
 var runMode = builder.Configuration["RunMode"] ?? "(khong co)";
 
-// ---- Health check (Mã nguồn 8.8) ----
+// ---- Vùng 2: health check (Mã nguồn 8.8) ----
 builder.Services.AddHealthChecks()
     .AddCheck<BackendReachableCheck>("backend", tags: ["ready"]);
+
+// ---- Vùng 3: HttpClient gọi Backend có timeout + retry (Mã nguồn 8.10, đã chỉnh) ----
+ILogger? retryLogger = null;
 
 builder.Services.AddHttpClient("Backend", client =>
 {
     client.BaseAddress = new Uri(backendUrl);
-    client.Timeout = TimeSpan.FromSeconds(5); // Bước O9 sẽ thay bằng AddStandardResilienceHandler
+})
+.AddStandardResilienceHandler(options =>
+{
+    options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(2);
+    options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(15);
+    options.Retry.MaxRetryAttempts = 3;
+    options.Retry.BackoffType = DelayBackoffType.Exponential;
+    options.Retry.Delay = TimeSpan.FromSeconds(1);
+    options.Retry.UseJitter = true;
+    options.Retry.OnRetry = args =>
+    {
+        var reason = args.Outcome.Exception?.GetType().Name
+            ?? $"HTTP {(int)args.Outcome.Result!.StatusCode}";
+        retryLogger?.LogWarning(
+            "{Tag} Thu lai lan {Attempt} sau {DelayMs} ms. Ly do: {Reason}",
+            StudentInfo.Tag, args.AttemptNumber + 1, (int)args.RetryDelay.TotalMilliseconds, reason);
+        return ValueTask.CompletedTask;
+    };
 });
 
 builder.Services.AddHttpClient("BackendNoRetry", c =>
@@ -44,6 +66,7 @@ builder.Services.AddHttpClient("BackendNoRetry", c =>
 });
 
 var app = builder.Build();
+retryLogger = app.Logger;
 
 app.Logger.LogInformation("{Tag} WebApi khoi dong. RunMode={RunMode}, BackendUrl={BackendUrl}, May={Machine}",
     StudentInfo.Tag, runMode, backendUrl, Environment.MachineName);
@@ -61,6 +84,7 @@ app.MapGet("/api/config", () => Results.Ok(new
     machine = Environment.MachineName
 }));
 
+// GET: gọi Backend qua HttpClient có retry. Đo thời gian để thấy độ trễ do thử lại.
 app.MapGet("/api/status", async (IHttpClientFactory factory, CancellationToken ct) =>
 {
     var http = factory.CreateClient("Backend");
@@ -68,6 +92,7 @@ app.MapGet("/api/status", async (IHttpClientFactory factory, CancellationToken c
     try
     {
         var backend = await http.GetFromJsonAsync<BackendWork>("/api/work", ct);
+        app.Logger.LogInformation("{Tag} /api/status OK sau {ElapsedMs} ms", StudentInfo.Tag, sw.ElapsedMilliseconds);
         return Results.Ok(new
         {
             student = StudentInfo.Mssv,
@@ -76,18 +101,65 @@ app.MapGet("/api/status", async (IHttpClientFactory factory, CancellationToken c
             backend
         });
     }
-    catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+    catch (Exception ex) when (ex is HttpRequestException or TimeoutException or TaskCanceledException
+        or Polly.Timeout.TimeoutRejectedException)
     {
+        app.Logger.LogError("{Tag} /api/status THAT BAI sau {ElapsedMs} ms: {Error}",
+            StudentInfo.Tag, sw.ElapsedMilliseconds, ex.GetType().Name);
         return Results.Problem(
             title: "Backend khong tra loi",
-            detail: $"Sau {sw.ElapsedMilliseconds} ms. Loi: {ex.GetType().Name}",
+            detail: $"Da thu toi da 4 lan trong {sw.ElapsedMilliseconds} ms. Loi cuoi: {ex.GetType().Name}",
             statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+});
+
+// POST: tạo job, chuyển sang Backend. Nếu client gửi header Idempotency-Key thì chuyển tiếp header đó.
+var nextJobId = StudentInfo.IdBase;
+
+app.MapPost("/api/jobs", async (CreateJobRequest request, HttpRequest httpRequest,
+    IHttpClientFactory factory, CancellationToken ct) =>
+{
+    var jobId = Interlocked.Increment(ref nextJobId);
+    var key = httpRequest.Headers["Idempotency-Key"].ToString();
+
+    using var message = new HttpRequestMessage(HttpMethod.Post, "/api/tasks")
+    {
+        Content = JsonContent.Create(new BackendTask(jobId, request.Title))
+    };
+    if (!string.IsNullOrWhiteSpace(key))
+        message.Headers.Add("Idempotency-Key", key);
+
+    var sw = Stopwatch.StartNew();
+    try
+    {
+        var http = factory.CreateClient("Backend");
+        using var response = await http.SendAsync(message, ct);
+        var body = await response.Content.ReadFromJsonAsync<BackendTaskResult>(ct);
+        app.Logger.LogInformation("{Tag} POST /api/jobs job={JobId} key={Key} -> Backend {Status} sau {ElapsedMs} ms",
+            StudentInfo.Tag, jobId, string.IsNullOrEmpty(key) ? "(khong co)" : key,
+            (int)response.StatusCode, sw.ElapsedMilliseconds);
+        return Results.Json(new
+        {
+            student = StudentInfo.Mssv,
+            jobId,
+            idempotencyKey = key,
+            elapsedMs = sw.ElapsedMilliseconds,
+            backend = body
+        }, statusCode: (int)response.StatusCode);
+    }
+    catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or Polly.Timeout.TimeoutRejectedException)
+    {
+        return Results.Problem(title: "Backend khong tra loi", detail: ex.GetType().Name, statusCode: 503);
     }
 });
 
 app.Run();
 return 0;
 
+// ---- Hợp đồng dữ liệu giữa WebApi và BackendWorker ----
+public sealed record CreateJobRequest(string Title);
+public sealed record BackendTask(int JobId, string Title);
+public sealed record BackendTaskResult(int TaskNo, int JobId, string Title, string Backend, bool Replay);
 public sealed record BackendWork(string Student, string Backend, int ProcessId, long Calls, int TasksReceived, int TasksProcessed);
 
 public sealed class BackendReachableCheck(IHttpClientFactory factory) : IHealthCheck
