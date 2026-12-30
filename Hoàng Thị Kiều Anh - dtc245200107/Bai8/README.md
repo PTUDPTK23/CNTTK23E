@@ -127,7 +127,7 @@ Dự đoán trước: `localhost` trỏ vào chính worker container, không ph�
 | Phá thử (2) | PT1–PT4 có ID, HTTP status, queue, log và ảnh kết quả. | |
 | Giải thích (2) | Dự đoán, kết quả, nguyên nhân và cách khôi phục của từng ca trong bảng trên. | |
 | requests.http (1) | OpsDemo có 18 ca; EduSubmitCompose có 9 ca. | Cập nhật `@id` từ POST mới nếu chạy lại sau khi container khởi động lại. |
-| Git & PR (1) | Lịch sử commit trên nhánh `bai8-dtc245200107`. | Cần remote URL của Git cá nhân để push nhánh và tạo PR vào repo lớp. |
+| Git & PR (1) | Đã push 16 commit lên nhánh `bai8-dtc245200107`; [PR #563](https://github.com/PTUDPTK23/CNTTK23E/pull/563) đang mở vào `main`. | |
 | Cộng (0,5) | BT3 retry/recovery có ảnh [B7](anh/B7.png); BT4 có service riêng và binding `edusubmit.analytics.submissions` đã xác minh trong RabbitMQ. | |
 
 ## BT3 – Phục hồi kết nối RabbitMQ
