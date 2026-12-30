@@ -10,21 +10,25 @@ services:
     environment: { ASPNETCORE_URLS: http://+:8080, RabbitMq__HostName: rabbitmq }
     ports: ["5200:8080"]
     depends_on: { rabbitmq: { condition: service_healthy } }
+    restart: on-failure:3
     healthcheck: { test: ["CMD", "dotnet", "Submission.Api.dll", "--health"], interval: 10s, timeout: 5s, retries: 5 }
   notification-api:
     build: { context: ., dockerfile: src/Notification.Api/Dockerfile }
     environment: { ASPNETCORE_URLS: http://+:8080, RabbitMq__HostName: rabbitmq }
     ports: ["5300:8080"]
     depends_on: { rabbitmq: { condition: service_healthy } }
+    restart: on-failure:3
     healthcheck: { test: ["CMD", "dotnet", "Notification.Api.dll", "--health"], interval: 10s, timeout: 5s, retries: 5 }
   grading-worker:
     build: { context: ., dockerfile: src/Grading.Worker/Dockerfile }
     environment: { RabbitMq__HostName: rabbitmq }
     depends_on: { rabbitmq: { condition: service_healthy } }
+    restart: on-failure:3
   analytics-worker:
     build: { context: ., dockerfile: src/Analytics.Worker/Dockerfile }
     environment: { RabbitMq__HostName: rabbitmq }
     depends_on: { rabbitmq: { condition: service_healthy } }
+    restart: on-failure:3
   realtime-client:
     build: { context: ., dockerfile: src/Submission.RealtimeClient/Dockerfile }
     environment: { SUBMISSION_API_URL: http://submission-api:8080, NOTIFICATION_API_URL: http://notification-api:8080 }
