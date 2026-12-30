@@ -41,6 +41,20 @@ Mở trang quản trị RabbitMQ ở http://localhost:15672 với `guest` / `gue
 - **Container và mạng.** Dockerfile build bằng SDK rồi chuyển sản phẩm publish sang image runtime. Các container gọi nhau bằng tên service và cổng nội bộ, ví dụ `http://backendworker:8080`. Các cổng của máy chỉ bind vào loopback để chạy bài thực hành. Client thuộc profile `client`, chạy theo yêu cầu.
 - **Dừng êm.** Compose gửi SIGTERM qua `stop`. Worker dừng vòng lặp, xử lý nốt task đang chờ và ghi log trước khi thoát. `kill` dùng SIGKILL, bỏ qua quy trình dừng của ứng dụng.
 
+### Giải thích – 3 câu
+
+#### 1. Vì sao `/health` trả 200 mà hệ thống vẫn có thể không nhận được bài nộp?
+
+`/health` kiểm tra tiến trình web còn trả lời. `/health/ready` của OpsDemo còn kiểm tra WebApi có gọi được Backend hay không. Khi dừng Backend, tôi đo được `/health` trả **200** và `/health/ready` trả **503**. Trong EduSubmit, khi dừng RabbitMQ, Submission.Api vẫn trả **200 Healthy** nhưng ca nộp bài trả **500** vì API không gửi được job sang broker. Bản ghi **85906** còn `Processing` vì API tạo bản ghi trước khi gửi job. Sau khi RabbitMQ hoạt động lại, bài mới **85907** nhận điểm qua SignalR. [O11](anh/O11.png) · [PT3a](anh/PT3a.png) · [PT3b](anh/PT3b.png)
+
+#### 2. Retry xử lý lỗi tạm thời thế nào và vì sao POST cần `Idempotency-Key`?
+
+Ở ca 6, Backend trả **503 hai lần**, sau đó WebApi trả **200** ở lần gọi thứ ba sau **2.725 ms**. Retry giúp qua lỗi tạm thời, nhưng khi phản hồi bị mất sau khi Backend đã lưu task, WebApi vẫn có thể gửi lại lệnh tạo task. Trong PT1a, job **85902 của OpsDemo** tạo hai task **2 và 3**. Trong PT1b, job **85903 của OpsDemo** chỉ tạo task **4** vì Backend tìm thấy kết quả theo cùng `Idempotency-Key` và trả lại với `replay=true`. [B3](anh/B3.png) · [PT1a](anh/PT1a.png) · [PT1b](anh/PT1b.png)
+
+#### 3. Vì sao bài đã nhận vẫn được chấm sau khi worker dừng và bật lại?
+
+Khi dừng `grading-worker`, Submission.Api vẫn gửi được job vào RabbitMQ. Client chờ **15 giây** rồi hết thời gian nhận điểm. Hàng đợi báo **Ready = 3, Consumers = 0**. Việc nộp bài và chấm bài diễn ra qua hàng đợi, nên RabbitMQ giữ các job đã nhận để giao khi worker kết nối lại. Sau khi bật worker, log chấm lần lượt ba bài **85903, 85904, 85905 của EduSubmit**. Trong mạng Compose, worker kết nối tới tên service `rabbitmq`. Ở PT4, đổi host thành `localhost` khiến worker tìm broker trong chính container của nó và báo `BrokerUnreachableException`. [PT2a](anh/PT2a.png) · [PT2a_RabbitMQ](anh/PT2a_RabbitMQ.png) · [PT2b](anh/PT2b.png) · [PT4](anh/PT4.png)
+
 ## Kiểm tra đã chạy
 
 | Bước | Kết quả | Ảnh chụp |
