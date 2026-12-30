@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="BackendWorker/BackendWorker.csproj" />
+  <Project Path="WebApi/WebApi.csproj" />
+</Solution>

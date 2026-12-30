@@ -1,0 +1,39 @@
+services:
+  backendworker:
+    build:
+      context: .
+      dockerfile: BackendWorker/Dockerfile
+    environment:
+      STUDENT_ID: ${STUDENT_ID}
+      ASPNETCORE_HTTP_PORTS: 5100
+    restart: unless-stopped
+    stop_grace_period: 20s
+    healthcheck:
+      test: ["CMD", "dotnet", "BackendWorker.dll", "--health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+  webapi:
+    build:
+      context: .
+      dockerfile: WebApi/Dockerfile
+    environment:
+      STUDENT_ID: ${STUDENT_ID}
+      ASPNETCORE_HTTP_PORTS: 5000
+      BACKEND_URL: http://backendworker:5100
+      RunMode: ${RUN_MODE:-Compose}
+    ports:
+      - "5000:5000"
+    depends_on:
+      backendworker:
+        condition: service_healthy
+    restart: unless-stopped
+    stop_grace_period: 20s
+    healthcheck:
+      test: ["CMD", "dotnet", "WebApi.dll", "--health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
