@@ -1,0 +1,18 @@
+name: opsdemo-${MSSV}
+services:
+  backendworker:
+    build:
+      context: .
+      dockerfile: src/BackendWorker/Dockerfile
+    ports: ["5100:8080"]
+  webapi:
+    build:
+      context: .
+      dockerfile: src/WebApi/Dockerfile
+    ports: ["5000:8080"]
+    environment:
+      BackendUrl: http://backendworker:8080
+      DEMO_RunMode: docker-compose
+    depends_on:
+      backendworker:
+        condition: service_healthy
