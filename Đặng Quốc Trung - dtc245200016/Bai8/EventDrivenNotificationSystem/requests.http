@@ -1,0 +1,36 @@
+@submission = http://localhost:5200
+@notification = http://localhost:5300
+@student = dtc245200016
+
+### E7-1 health Submission
+GET {{submission}}/health
+
+### E7-2 health Notification
+GET {{notification}}/health
+
+### E7-3 submit ca 1
+POST {{submission}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"{{student}}","answerText":"short"}
+
+### E7-4 submit ca 5
+POST {{submission}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":5,"studentId":"{{student}}","answerText":"This answer is long enough to receive the expected score eight."}
+
+### E7-5 status by submission id
+GET {{submission}}/api/submissions/1601
+
+### E7-6 graded notification by same id
+GET {{notification}}/api/submissions/1601/notifications
+
+### E7-7 root service information
+GET {{submission}}/
+
+### E7-8 negotiate SignalR
+POST {{notification}}/hubs/submissions/negotiate?negotiateVersion=1
+Content-Type: application/json
+
+{}
