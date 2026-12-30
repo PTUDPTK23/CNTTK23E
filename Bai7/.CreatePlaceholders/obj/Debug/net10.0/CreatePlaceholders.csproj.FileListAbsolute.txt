@@ -1,0 +1,14 @@
+C:\Thung Tuan Bang - DTC245200302\Bai7\.CreatePlaceholders\bin\Debug\net10.0\CreatePlaceholders.exe
+C:\Thung Tuan Bang - DTC245200302\Bai7\.CreatePlaceholders\bin\Debug\net10.0\CreatePlaceholders.deps.json
+C:\Thung Tuan Bang - DTC245200302\Bai7\.CreatePlaceholders\bin\Debug\net10.0\CreatePlaceholders.runtimeconfig.json
+C:\Thung Tuan Bang - DTC245200302\Bai7\.CreatePlaceholders\bin\Debug\net10.0\CreatePlaceholders.dll
+C:\Thung Tuan Bang - DTC245200302\Bai7\.CreatePlaceholders\bin\Debug\net10.0\CreatePlaceholders.pdb
+C:\Thung Tuan Bang - DTC245200302\Bai7\.CreatePlaceholders\obj\Debug\net10.0\CreatePlaceholders.GeneratedMSBuildEditorConfig.editorconfig
+C:\Thung Tuan Bang - DTC245200302\Bai7\.CreatePlaceholders\obj\Debug\net10.0\CreatePlaceholders.AssemblyInfoInputs.cache
+C:\Thung Tuan Bang - DTC245200302\Bai7\.CreatePlaceholders\obj\Debug\net10.0\CreatePlaceholders.AssemblyInfo.cs
+C:\Thung Tuan Bang - DTC245200302\Bai7\.CreatePlaceholders\obj\Debug\net10.0\CreatePlaceholders.csproj.CoreCompileInputs.cache
+C:\Thung Tuan Bang - DTC245200302\Bai7\.CreatePlaceholders\obj\Debug\net10.0\CreatePlaceholders.dll
+C:\Thung Tuan Bang - DTC245200302\Bai7\.CreatePlaceholders\obj\Debug\net10.0\refint\CreatePlaceholders.dll
+C:\Thung Tuan Bang - DTC245200302\Bai7\.CreatePlaceholders\obj\Debug\net10.0\CreatePlaceholders.pdb
+C:\Thung Tuan Bang - DTC245200302\Bai7\.CreatePlaceholders\obj\Debug\net10.0\CreatePlaceholders.genruntimeconfig.cache
+C:\Thung Tuan Bang - DTC245200302\Bai7\.CreatePlaceholders\obj\Debug\net10.0\ref\CreatePlaceholders.dll

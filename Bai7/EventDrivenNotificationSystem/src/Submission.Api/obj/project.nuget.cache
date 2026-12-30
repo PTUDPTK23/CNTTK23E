@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "ykRmMvAFmiM=",
+  "success": true,
+  "projectFilePath": "c:\\Thung Tuan Bang - DTC245200302\\Bai7\\EventDrivenNotificationSystem\\src\\Submission.Api\\Submission.Api.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Dell\\.nuget\\packages\\rabbitmq.client\\7.2.2\\rabbitmq.client.7.2.2.nupkg.sha512"
+  ],
+  "logs": []
+}
