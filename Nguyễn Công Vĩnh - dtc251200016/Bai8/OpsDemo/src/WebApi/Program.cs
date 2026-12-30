@@ -1,16 +1,38 @@
-// ===== Bài 8 – WebApi, Bước O4: cấu hình phân lớp =====
+// ===== Bài 8 – WebApi, Bước O5: thêm health check =====
 using System.Diagnostics;
+using System.Net;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+
+// ---- Chế độ "tự khám sức khỏe" cho Docker ----
+// Docker gọi: dotnet WebApi.dll --health -> thoát với mã 0 (khỏe) hoặc 1 (ốm)
+if (args.Contains("--health"))
+{
+    using var probe = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+    try
+    {
+        var r = await probe.GetAsync("http://localhost:8080/health");
+        return r.IsSuccessStatusCode ? 0 : 1;
+    }
+    catch
+    {
+        return 1;
+    }
+}
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ---- Cấu hình phân lớp ----
-// Biến môi trường có tiền tố DEMO_ (DEMO_RunMode=... -> khóa RunMode)
+// ---- Cấu hình phân lớp: nguồn thêm SAU sẽ thắng ----
 builder.Configuration.AddEnvironmentVariables("DEMO_");
-// Nguồn thêm SAU sẽ thắng, nên nạp lại dòng lệnh để nó vẫn mạnh nhất
 builder.Configuration.AddCommandLine(args);
 
 var backendUrl = builder.Configuration["BackendUrl"] ?? "http://localhost:5100";
 var runMode = builder.Configuration["RunMode"] ?? "(khong co)";
+
+// ---- Health check ----
+// /health       = tiến trình còn sống không?
+// /health/ready = có làm việc được không? (gọi được Backend)
+builder.Services.AddHealthChecks()
+    .AddCheck<BackendReachableCheck>("backend", tags: ["ready"]);
 
 builder.Services.AddHttpClient("Backend", client =>
 {
@@ -18,9 +40,19 @@ builder.Services.AddHttpClient("Backend", client =>
     client.Timeout = TimeSpan.FromSeconds(5);
 });
 
+// HttpClient riêng cho kiểm tra sức khỏe: hỏi 1 lần, không thử lại
+builder.Services.AddHttpClient("BackendNoRetry", c =>
+{
+    c.BaseAddress = new Uri(backendUrl);
+    c.Timeout = TimeSpan.FromSeconds(2);
+});
+
 var app = builder.Build();
 app.Logger.LogInformation("{Tag} WebApi khoi dong. RunMode={RunMode}, BackendUrl={BackendUrl}, May={Machine}",
     StudentInfo.Tag, runMode, backendUrl, Environment.MachineName);
+
+app.MapHealthChecks("/health", new() { Predicate = _ => false });
+app.MapHealthChecks("/health/ready", new() { Predicate = c => c.Tags.Contains("ready") });
 
 app.MapGet("/", () => $"WebApi (Bai 8) {StudentInfo.Tag} dang chay tren may {Environment.MachineName}.");
 
@@ -53,6 +85,26 @@ app.MapGet("/api/status", async (IHttpClientFactory factory, CancellationToken c
 });
 
 app.Run();
+return 0;
 
 // Hình dạng dữ liệu Backend trả về
 public sealed record BackendWork(string Student, string Backend, int ProcessId, long Calls, int TasksReceived, int TasksProcessed);
+
+// Kiểm tra "sẵn sàng": gọi /health của Backend 1 lần, không thử lại
+public sealed class BackendReachableCheck(IHttpClientFactory factory) : IHealthCheck
+{
+    public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken ct = default)
+    {
+        try
+        {
+            var r = await factory.CreateClient("BackendNoRetry").GetAsync("/health", ct);
+            return r.StatusCode == HttpStatusCode.OK
+                ? HealthCheckResult.Healthy("Backend tra loi 200")
+                : HealthCheckResult.Unhealthy($"Backend tra {(int)r.StatusCode}");
+        }
+        catch (Exception ex)
+        {
+            return HealthCheckResult.Unhealthy($"Khong goi duoc Backend: {ex.GetType().Name}");
+        }
+    }
+}
