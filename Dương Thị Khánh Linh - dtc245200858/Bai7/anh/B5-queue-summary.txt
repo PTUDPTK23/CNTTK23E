@@ -1,0 +1,11 @@
+﻿Dương Thị Khánh Linh - dtc245200858
+Actual queue evidence summarized from pt2-queue-stopped.txt and pt2-queue-resumed.txt.
+
+Notification.Api OFF
+POST 85803: HTTP 202 Processing
+POST 85804: HTTP 202 Processing
+edusubmit.notifications.submission-graded: Ready 2, Unacked 0, Consumers 0
+
+Notification.Api ON
+Notification.Api consumed submissions 85803 and 85804 (see pt2-notification-restarted.log)
+edusubmit.notifications.submission-graded: Ready 0, Unacked 0, Consumers 1

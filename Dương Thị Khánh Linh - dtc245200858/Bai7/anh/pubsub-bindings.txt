@@ -1,0 +1,3 @@
+﻿demo.events	exchange	amq.gen-X0nHM30UKxV9xItPNSESJQ	queue	#	[]
+demo.events	exchange	amq.gen-_EVLTkYBAGzowxLq2g5eTA	queue	order.*	[]
+demo.events	exchange	amq.gen-HxOxjfSSoRWg7UhhAv4_Qg	queue	user.*	[]

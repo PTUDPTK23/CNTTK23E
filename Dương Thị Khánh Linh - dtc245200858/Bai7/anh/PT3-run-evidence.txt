@@ -1,0 +1,10 @@
+﻿ACTUAL PT3 runtime transcript
+Worker with mismatched route:
+[dtc245200858] Grading.Worker W1 dang nghe; route=submission.grade; dup=False
+[dtc245200858] [W1] Da cham submission 85805: score=8. Da phat event submission.grade EventId=c11ab33e1b3241fb94d6694885b33823
+Realtime client:
+[dtc245200858] SignalR connected; watching 85805
+POST status=202 submission=85805 state=Processing
+[dtc245200858] Het thoi gian cho SignalR notification.
+Verified restored default route:
+[dtc245200858] Grading.Worker W1 dang nghe; route=submission.graded; dup=False

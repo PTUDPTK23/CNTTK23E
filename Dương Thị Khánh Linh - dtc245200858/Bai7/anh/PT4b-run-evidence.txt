@@ -1,0 +1,11 @@
+﻿ACTUAL PT4b runtime transcript
+Publisher:
+[dtc245200858] Publisher connected; exchange=demo.events; mode=dup
+[dtc245200858] Da phat EVT-0858-e3fdad key=order.paid v1.0
+[dtc245200858] Da phat EVT-0858-e3fdad key=order.paid v1.0
+[dtc245200858] Xong. Publisher khong biet ai da nhan.
+Subscriber while deduplication check was temporarily disabled:
+[dtc245200858] Subscriber dang lang nghe: exchange=demo.events, pattern=order.*
+[dtc245200858] Queue: amq.gen-icimFINokj-hB1oR4sLQRw
+[dtc245200858] [09:24:16] Nhan: EVT-0858-e3fdad [order.paid] v1.0 - Thanh toan don hang (lan 1)
+[dtc245200858] [09:24:16] Nhan: EVT-0858-e3fdad [order.paid] v1.0 - Thanh toan don hang (lan 2 - TRUNG)

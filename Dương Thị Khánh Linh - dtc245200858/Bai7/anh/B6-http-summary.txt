@@ -1,0 +1,11 @@
+﻿Dương Thị Khánh Linh - dtc245200858
+Actual HTTP results summarized from edusubmit-http-run.txt.
+
+1. GET Submission.Api /: 200
+2. GET Notification.Api /: 200, student dtc245200858
+3. POST /api/submissions: 202, submission 85801, Processing
+4. GET /api/submissions/85801: 200, Processing
+5. GET /api/submissions/85801/notifications: 200, Graded, score 8
+6. GET missing notification 99999: 404
+7. GET missing submission 99999: 404
+8. POST malformed JSON: 400
