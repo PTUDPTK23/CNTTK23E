@@ -5,3 +5,5 @@
 Bai8_*.txt
 __pycache__/
 prepare.py
+evidence/browser-ready
+evidence/browser-stop

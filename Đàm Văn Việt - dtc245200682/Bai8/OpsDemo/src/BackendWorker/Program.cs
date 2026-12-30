@@ -46,6 +46,8 @@ app.MapPost("/api/tasks", async (BackendTask task, HttpRequest req, TaskStore st
 FaultSwitch fault, ILogger<Program> log) =>
 
 {
+    if (task.JobId <= 0 || string.IsNullOrWhiteSpace(task.Title))
+        return Results.BadRequest(new { student = StudentInfo.Mssv, error = "JobId > 0 va Title bat buoc" });
     var key = req.Headers["Idempotency-Key"].ToString();
     var f = fault.Take();
     if (f.Mode == "fail") return Results.StatusCode(503); if (f.Mode == "slow") await Task.Delay(f.DelayMs);
