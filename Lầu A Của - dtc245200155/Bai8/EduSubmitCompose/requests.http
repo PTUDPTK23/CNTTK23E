@@ -1,0 +1,58 @@
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@mssv = dtc245200155
+@id = 15502
+
+### Ca 1: Kiểm tra sức khỏe Submission.Api (/health)
+# Mong đợi: 200 OK, body "Healthy" (kể cả khi RabbitMQ dừng, vì /health là kiểm tra mức tiến trình)
+GET {{api}}/health
+
+### Ca 2: Kiểm tra sức khỏe Notification.Api (/health)
+# Mong đợi: 200 OK, body "Healthy"
+GET {{noti}}/health
+
+### Ca 3: Xem thông tin dịch vụ Notification.Api (MSSV và tên container)
+# Mong đợi: 200 OK, JSON có "student": "dtc245200155" và "machine" là ID container
+GET {{noti}}/
+
+### Ca 4: Nộp bài mới qua Submission.Api (Producer đẩy job vào RabbitMQ)
+# Mong đợi: 202 Accepted, JSON có submissionId (15502...) và "status": "Processing"
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 8,
+  "studentId": "{{mssv}}",
+  "answerText": "Bai nop kiem thu EduSubmit Compose cua sinh vien Lau A Cua - dtc245200155 (do dai tren 40 ky tu -> 8-10 diem)."
+}
+
+### Ca 5: Tra cứu kết quả chấm bài tại Notification.Api (sau Ca 4 khoảng 2-3 giây)
+# Mong đợi: 200 OK, JSON có "status": "Graded", "studentId": "dtc245200155", và "score" (6/8/10)
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### Ca 6: Tra cứu trạng thái tại Submission.Api (thiết kế tách biệt Bài 7)
+# Mong đợi: 200 OK, JSON vẫn trả "status": "Processing" (vì Submission.Api không giữ kết quả chấm)
+GET {{api}}/api/submissions/{{id}}
+
+### Ca 7: Tra cứu bài nộp không tồn tại tại Submission.Api
+# Mong đợi: 404 Not Found, JSON báo SUBMISSION_NOT_FOUND
+GET {{api}}/api/submissions/99999
+
+### Ca 8: Gửi POST với JSON hỏng lên Submission.Api
+# Mong đợi: 400 Bad Request, JSON báo INVALID_JSON
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 8, "studentId": "{{mssv}}", "answerText":
+}
+
+### Ca 9 (PT3): Gửi POST nộp bài khi container RabbitMQ đã bị dừng (docker compose stop rabbitmq)
+# Mong đợi: 500 Internal Server Error (không kết nối được broker), trong khi Ca 1 GET :5200/health vẫn trả 200 Healthy
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 8,
+  "studentId": "{{mssv}}",
+  "answerText": "Bai nop thu nghiem PT3 khi RabbitMQ bi dung."
+}
