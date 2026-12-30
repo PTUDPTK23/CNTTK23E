@@ -8,18 +8,29 @@ using Microsoft.AspNetCore.SignalR;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
+// ---- B‡i 8: ch? d? t? kh·m cho HEALTHCHECK c?a Docker (image aspnet khÙng cÛ curl) ----
+if (args.Contains("--health"))
+{
+    using var probe = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+    try { return (await probe.GetAsync("http://localhost:8080/health")).IsSuccessStatusCode ? 0 : 1; }
+    catch { return 1; }
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<NotificationStore>();
 builder.Services.AddHostedService<RabbitMqGradedEventSubscriber>();
+builder.Services.AddHealthChecks(); // B‡i 8 - M„ ngu?n 8.8
 
 var app = builder.Build();
+app.MapHealthChecks("/health"); // B‡i 8: Docker h?i "cÚn s?ng khÙng?"
 
 app.MapGet("/", () => Results.Ok(new
 {
     service = "Notification.Api",
     student = StudentInfo.Mssv,
+    machine = Environment.MachineName,
     status = "running"
 }));
 
@@ -35,6 +46,7 @@ app.MapGet("/api/submissions/{submissionId:int}/notifications", (
 app.MapHub<SubmissionHub>("/hubs/submissions");
 
 app.Run();
+return 0;
 
 // ===== M√£ ngu·ªìn 7.12: hub nh√≥m k·∫øt n·ªëi theo m√£ b√†i n·ªôp =====
 public sealed class SubmissionHub : Hub

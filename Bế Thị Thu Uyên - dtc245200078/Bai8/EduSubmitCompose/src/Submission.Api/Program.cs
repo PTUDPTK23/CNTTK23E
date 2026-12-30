@@ -8,14 +8,24 @@ using System.Text.Json;
 using EduSubmit.Contracts;
 using RabbitMQ.Client;
 
+// ---- B�i 8: ch? d? t? kh�m cho HEALTHCHECK c?a Docker (image aspnet kh�ng c� curl) ----
+if (args.Contains("--health"))
+{
+    using var probe = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+    try { return (await probe.GetAsync("http://localhost:8080/health")).IsSuccessStatusCode ? 0 : 1; }
+    catch { return 1; }
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSingleton<SubmissionStore>();
 builder.Services.AddSingleton<RabbitMqPublisher>();
+builder.Services.AddHealthChecks(); // B�i 8 - M� ngu?n 8.8
 
 var app = builder.Build();
+app.MapHealthChecks("/health"); // B�i 8: Docker h?i "c�n s?ng kh�ng?"
 
-app.MapGet("/", () => $"Submission.Api (Bai 7) {StudentInfo.Tag} dang chay.");
+app.MapGet("/", () => $"Submission.Api (Bai 8) {StudentInfo.Tag} dang chay tren may {Environment.MachineName}.");
 
 // POST: nhận bài -> trạng thái Processing -> publish job -> phát sự kiện submission.received -> 202 Accepted
 app.MapPost("/api/submissions", async (
@@ -70,6 +80,7 @@ app.MapGet("/api/submissions/{submissionId:int}", (
 });
 
 app.Run();
+return 0;
 
 // Kho trạng thái trong bộ nhớ (hệ thống thật: CSDL)
 public sealed class SubmissionStore
@@ -101,7 +112,7 @@ public sealed class RabbitMqPublisher(IConfiguration configuration)
         var factory = new ConnectionFactory
         {
             HostName = _hostName,
-            ClientProvidedName = $"Submission.Api-{StudentInfo.Mssv}"
+            ClientProvidedName = $"Submission.Api (Bai 8) {StudentInfo.Tag} dang chay tren may {Environment.MachineName}."
         };
 
         await using var connection =
@@ -143,7 +154,7 @@ public sealed class RabbitMqPublisher(IConfiguration configuration)
         var factory = new ConnectionFactory
         {
             HostName = _hostName,
-            ClientProvidedName = $"Submission.Api-{StudentInfo.Mssv}"
+            ClientProvidedName = $"Submission.Api (Bai 8) {StudentInfo.Tag} dang chay tren may {Environment.MachineName}."
         };
 
         await using var connection =
