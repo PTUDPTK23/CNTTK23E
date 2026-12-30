@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+option csharp_namespace = "WorkshopMaterials.Grpc";
+
+package workshop;
+
+// Dịch vụ gRPC cấp vật tư cho xưởng
+service MaterialService {
+  // RPC unary tiếp nhận yêu cầu cấp vật tư và trả về mã phiếu
+  rpc IssueMaterials (IssueMaterialsRequest) returns (IssueMaterialsReply);
+}
+
+// Dữ liệu yêu cầu cấp vật tư
+message IssueMaterialsRequest {
+  string item_code = 1; // Mã mặt hàng
+  int32 quantity = 2;   // Số lượng cần cấp
+}
+
+// Dữ liệu phản hồi chứa mã phiếu
+message IssueMaterialsReply {
+  string ticket_id = 1; // Mã phiếu duy nhất vừa sinh
+}
