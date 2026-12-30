@@ -1,0 +1,121 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    hostname: rmq-dtc245200501
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports:
+      - "5673:5672"
+      - "15673:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  submission-api:
+    build:
+      context: .
+      dockerfile: src/Submission.Api/Dockerfile
+    environment:
+      ASPNETCORE_HTTP_PORTS: 8080
+      RabbitMq__HostName: rabbitmq
+      RabbitMq__UserName: ${RABBITMQ_USER}
+      RabbitMq__Password: ${RABBITMQ_PASSWORD}
+      STUDENT_ID: ${STUDENT_ID}
+    ports:
+      - "5200:8080"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+    stop_grace_period: 20s
+    healthcheck:
+      test: ["CMD", "dotnet", "Submission.Api.dll", "--health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+  notification-api:
+    build:
+      context: .
+      dockerfile: src/Notification.Api/Dockerfile
+    environment:
+      ASPNETCORE_HTTP_PORTS: 8080
+      RabbitMq__HostName: rabbitmq
+      RabbitMq__UserName: ${RABBITMQ_USER}
+      RabbitMq__Password: ${RABBITMQ_PASSWORD}
+      Notifications__Path: /data/notifications.jsonl
+      STUDENT_ID: ${STUDENT_ID}
+    ports:
+      - "5300:8080"
+    volumes:
+      - notification_data:/data
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+    stop_grace_period: 20s
+    healthcheck:
+      test: ["CMD", "dotnet", "Notification.Api.dll", "--health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+  grading-worker:
+    build:
+      context: .
+      dockerfile: src/Grading.Worker/Dockerfile
+    environment:
+      RabbitMq__HostName: rabbitmq
+      RabbitMq__UserName: ${RABBITMQ_USER}
+      RabbitMq__Password: ${RABBITMQ_PASSWORD}
+      STUDENT_ID: ${STUDENT_ID}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+    stop_grace_period: 20s
+
+  analytics-worker:
+    build:
+      context: .
+      dockerfile: src/Analytics.Worker/Dockerfile
+    environment:
+      RabbitMq__HostName: rabbitmq
+      RabbitMq__UserName: ${RABBITMQ_USER}
+      RabbitMq__Password: ${RABBITMQ_PASSWORD}
+      STUDENT_ID: ${STUDENT_ID}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+    stop_grace_period: 20s
+
+  realtime-client:
+    profiles: ["tools"]
+    build:
+      context: .
+      dockerfile: src/Submission.RealtimeClient/Dockerfile
+    environment:
+      STUDENT_ID: ${STUDENT_ID}
+    command:
+      - http://submission-api:8080
+      - http://notification-api:8080
+    depends_on:
+      submission-api:
+        condition: service_healthy
+      notification-api:
+        condition: service_healthy
+    restart: "no"
+
+volumes:
+  rabbitmq_data:
+  notification_data:

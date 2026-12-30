@@ -1,0 +1,68 @@
+@api = http://localhost:5000
+
+### Case 1 - WebApi liveness
+GET {{api}}/health
+
+### Case 2 - WebApi readiness (also checks BackendWorker)
+GET {{api}}/health/ready
+
+### Case 3 - effective runtime configuration
+GET {{api}}/api/config
+
+### Case 4 setup - make the next two backend status calls fail
+POST {{api}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 2 }
+
+### Case 4 - succeeds after transient failures
+GET {{api}}/api/status
+
+### Case 5 setup - make one backend status call take 3 seconds
+POST {{api}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "slow", "count": 1, "delayMs": 3000 }
+
+### Case 5 - first attempt times out; retry succeeds
+GET {{api}}/api/status
+
+### Case 6 setup - make all four attempts fail
+POST {{api}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 10 }
+
+### Case 6 - returns HTTP 503 after the retry budget
+GET {{api}}/api/status
+
+### Case 7 - clear fault settings before job tests
+DELETE {{api}}/admin/fault
+
+### Case 13 setup - lose the response after accepting a job
+POST {{api}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### Case 13 - no Idempotency-Key; WebApi retry creates a duplicate
+POST {{api}}/api/jobs
+Content-Type: application/json
+
+{ "title": "PT1 no key", "workSeconds": 0 }
+
+### Case 15 setup - lose the response after accepting a job
+POST {{api}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### Case 15 - same Idempotency-Key is forwarded on retry
+POST {{api}}/api/jobs
+Idempotency-Key: mssv-501
+Content-Type: application/json
+
+{ "title": "PT1 with key", "workSeconds": 0 }
+
+### Case 16 - inspect the in-memory task list after either case 13 or 15
+GET {{api}}/api/jobs
