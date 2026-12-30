@@ -1,0 +1,13 @@
+Using launch settings from src\BackendWorker\Properties\launchSettings.json...
+info: DemoWorkerService[0]
+      [dtc245200682] Worker bat dau. PID=21776, May=LAPTOP-JMIK4SIO
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5100
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\ptudpt\bai8\OpsDemo\src\BackendWorker
+info: Program[0]
+      [dtc245200682] Nhan GET /api/work lan 1 (loi gia lap: none)

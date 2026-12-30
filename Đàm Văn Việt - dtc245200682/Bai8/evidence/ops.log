@@ -1,0 +1,57 @@
+[dtc245200682] 2026-12-30T09:17:31.425874+07:00 PHASE ops
+PS D:\ptudpt\bai8\OpsDemo> docker compose ps
+NAME                                   IMAGE                                COMMAND                  SERVICE         CREATED         STATUS                   PORTS
+opsdemo-dtc245200682-backendworker-1   opsdemo-dtc245200682-backendworker   "dotnet BackendWorke…"   backendworker   3 minutes ago   Up 2 minutes (healthy)   0.0.0.0:5100->8080/tcp, [::]:5100->8080/tcp
+opsdemo-dtc245200682-webapi-1          opsdemo-dtc245200682-webapi          "dotnet WebApi.dll"      webapi          3 minutes ago   Up 2 minutes (healthy)   0.0.0.0:5000->8080/tcp, [::]:5000->8080/tcp
+GET http://localhost:5000/health -> HTTP 200 (122 ms)
+"Healthy"
+GET http://localhost:5000/health/ready -> HTTP 200 (98 ms)
+"Healthy"
+GET http://localhost:5000/api/config -> HTTP 200 (30 ms)
+{"student": "dtc245200682", "runMode": "docker-compose", "backendUrl": "http://backendworker:8080", "machine": "8bb28fbc0c9c"}
+GET http://localhost:5000/api/status -> HTTP 200 (119 ms)
+{"student": "dtc245200682", "webapi": "8bb28fbc0c9c", "elapsedMs": 107, "backend": {"student": "dtc245200682", "backend": "859b66be744f", "processId": 1, "calls": 1, "tasksReceived": 0, "tasksProcessed": 0}}
+POST http://localhost:5100/admin/fault -> HTTP 200 (19 ms)
+{"student": "dtc245200682", "fault": {"mode": "fail", "count": 2, "delayMs": 3000}}
+GET http://localhost:5000/api/status -> HTTP 200 (1623 ms)
+{"student": "dtc245200682", "webapi": "8bb28fbc0c9c", "elapsedMs": 1616, "backend": {"student": "dtc245200682", "backend": "859b66be744f", "processId": 1, "calls": 4, "tasksReceived": 0, "tasksProcessed": 0}}
+POST http://localhost:5100/admin/fault -> HTTP 200 (9 ms)
+{"student": "dtc245200682", "fault": {"mode": "slow", "count": 1, "delayMs": 3000}}
+GET http://localhost:5000/api/status -> HTTP 200 (2639 ms)
+{"student": "dtc245200682", "webapi": "8bb28fbc0c9c", "elapsedMs": 2614, "backend": {"student": "dtc245200682", "backend": "859b66be744f", "processId": 1, "calls": 6, "tasksReceived": 0, "tasksProcessed": 0}}
+POST http://localhost:5100/admin/fault -> HTTP 200 (5 ms)
+{"student": "dtc245200682", "fault": {"mode": "fail", "count": 10, "delayMs": 3000}}
+GET http://localhost:5000/api/status -> HTTP 503 (3909 ms)
+{"type": "https://tools.ietf.org/html/rfc9110#section-15.6.4", "title": "Backend khong tra loi", "status": 503, "detail": "Da thu toi da 4 lan trong 3881 ms. Loi: HttpRequestException"}
+DELETE http://localhost:5100/admin/fault -> HTTP 204 (8 ms)
+""
+POST http://localhost:5000/api/jobs -> HTTP 400 (23 ms)
+{"student": "dtc245200682", "error": "Title bat buoc"}
+POST http://localhost:5000/api/jobs -> HTTP 400 (6 ms)
+""
+POST http://localhost:5100/admin/fault -> HTTP 400 (7 ms)
+{"student": "dtc245200682", "error": "Mode/count/delayMs khong hop le"}
+PS D:\ptudpt\bai8\OpsDemo> docker compose logs --tail 80 webapi
+webapi-1  | info: WebApi[0]
+webapi-1  |       [dtc245200682] WebApi khoi dong RunMode=docker-compose, BackendUrl=http://backendworker:8080, May=8bb28fbc0c9c
+webapi-1  | info: Microsoft.Hosting.Lifetime[14]
+webapi-1  |       Now listening on: http://[::]:8080
+webapi-1  | info: Microsoft.Hosting.Lifetime[0]
+webapi-1  |       Application started. Press Ctrl+C to shut down.
+webapi-1  | info: Microsoft.Hosting.Lifetime[0]
+webapi-1  |       Hosting environment: Production
+webapi-1  | info: Microsoft.Hosting.Lifetime[0]
+webapi-1  |       Content root path: /app
+webapi-1  | warn: WebApi[0]
+webapi-1  |       [dtc245200682] Thu lai lan 1 sau 979 ms. Ly do: HTTP 503
+webapi-1  | warn: WebApi[0]
+webapi-1  |       [dtc245200682] Thu lai lan 2 sau 618 ms. Ly do: HTTP 503
+webapi-1  | warn: WebApi[0]
+webapi-1  |       [dtc245200682] Thu lai lan 1 sau 591 ms. Ly do: TimeoutRejectedException
+webapi-1  | warn: WebApi[0]
+webapi-1  |       [dtc245200682] Thu lai lan 1 sau 1071 ms. Ly do: HTTP 503
+webapi-1  | warn: WebApi[0]
+webapi-1  |       [dtc245200682] Thu lai lan 2 sau 621 ms. Ly do: HTTP 503
+webapi-1  | warn: WebApi[0]
+webapi-1  |       [dtc245200682] Thu lai lan 3 sau 2177 ms. Ly do: HTTP 503
+[dtc245200682] PASS ops

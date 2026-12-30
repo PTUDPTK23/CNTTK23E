@@ -1,0 +1,221 @@
+{
+  "time": "2026-12-30T09:39:39.992992+07:00",
+  "checks": [
+    {
+      "check": "Build OpsDemo",
+      "passed": true
+    },
+    {
+      "check": "Compose valid OpsDemo",
+      "passed": true
+    },
+    {
+      "check": "HTTP cases OpsDemo",
+      "passed": true
+    },
+    {
+      "check": "MSSV .env OpsDemo",
+      "passed": true
+    },
+    {
+      "check": "Build EduSubmitCompose",
+      "passed": true
+    },
+    {
+      "check": "Compose valid EduSubmitCompose",
+      "passed": true
+    },
+    {
+      "check": "HTTP cases EduSubmitCompose",
+      "passed": true
+    },
+    {
+      "check": "MSSV .env EduSubmitCompose",
+      "passed": true
+    },
+    {
+      "check": "MSSV OpsDemo/src/Shared/StudentInfo.cs",
+      "passed": true
+    },
+    {
+      "check": "MSSV EduSubmitCompose/src/EduSubmit.Contracts/StudentInfo.cs",
+      "passed": true
+    },
+    {
+      "check": "Required six Dockerfiles",
+      "passed": true
+    },
+    {
+      "check": "Screenshot B1",
+      "passed": true
+    },
+    {
+      "check": "Screenshot B2",
+      "passed": true
+    },
+    {
+      "check": "Screenshot B3",
+      "passed": true
+    },
+    {
+      "check": "Screenshot B4",
+      "passed": true
+    },
+    {
+      "check": "Screenshot B5",
+      "passed": true
+    },
+    {
+      "check": "Screenshot B6",
+      "passed": true
+    },
+    {
+      "check": "Screenshot B7",
+      "passed": true
+    },
+    {
+      "check": "Screenshot O1",
+      "passed": true
+    },
+    {
+      "check": "Screenshot O4",
+      "passed": true
+    },
+    {
+      "check": "Screenshot O5",
+      "passed": true
+    },
+    {
+      "check": "Screenshot O7",
+      "passed": true
+    },
+    {
+      "check": "Screenshot O11",
+      "passed": true
+    },
+    {
+      "check": "Screenshot E3",
+      "passed": true
+    },
+    {
+      "check": "Screenshot PT1a",
+      "passed": true
+    },
+    {
+      "check": "Screenshot PT1b",
+      "passed": true
+    },
+    {
+      "check": "Screenshot PT2a",
+      "passed": true
+    },
+    {
+      "check": "Screenshot PT2b",
+      "passed": true
+    },
+    {
+      "check": "Screenshot PT3a",
+      "passed": true
+    },
+    {
+      "check": "Screenshot PT3b",
+      "passed": true
+    },
+    {
+      "check": "Screenshot PT4",
+      "passed": true
+    },
+    {
+      "check": "Integration ops",
+      "passed": true
+    },
+    {
+      "check": "Integration pt1a",
+      "passed": true
+    },
+    {
+      "check": "Integration pt1b",
+      "passed": true
+    },
+    {
+      "check": "Integration ops-health",
+      "passed": true
+    },
+    {
+      "check": "Integration shutdown",
+      "passed": true
+    },
+    {
+      "check": "Integration edu",
+      "passed": true
+    },
+    {
+      "check": "Integration pt2a",
+      "passed": true
+    },
+    {
+      "check": "Integration pt2b",
+      "passed": true
+    },
+    {
+      "check": "Integration pt3a",
+      "passed": true
+    },
+    {
+      "check": "Integration pt3b",
+      "passed": true
+    },
+    {
+      "check": "Integration pt4",
+      "passed": true
+    },
+    {
+      "check": "Integration analytics",
+      "passed": true
+    },
+    {
+      "check": "Final HTTP 200 http://localhost:5000/health",
+      "passed": true
+    },
+    {
+      "check": "Final HTTP 200 http://localhost:5000/health/ready",
+      "passed": true
+    },
+    {
+      "check": "Final HTTP 200 http://localhost:5200/health",
+      "passed": true
+    },
+    {
+      "check": "Final HTTP 200 http://localhost:5300/health",
+      "passed": true
+    },
+    {
+      "check": "Final HTTP 404 http://localhost:5200/api/submissions/68207",
+      "passed": true
+    },
+    {
+      "check": "Grading queue empty, consumer online",
+      "passed": true
+    },
+    {
+      "check": "PT4 config restored",
+      "passed": true
+    },
+    {
+      "check": "Backend rejects invalid JobId/title",
+      "passed": true
+    },
+    {
+      "check": "No generated build files tracked",
+      "passed": true
+    },
+    {
+      "check": "At least 8 local commits",
+      "passed": true
+    },
+    {
+      "check": "Document links point to existing files",
+      "passed": true
+    }
+  ]
+}

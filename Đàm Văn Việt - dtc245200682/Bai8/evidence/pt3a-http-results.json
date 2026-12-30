@@ -1,0 +1,21 @@
+[
+  {
+    "method": "POST",
+    "url": "http://localhost:5200/api/submissions",
+    "status": 503,
+    "elapsedMs": 4165,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.6.4",
+      "title": "Service Unavailable",
+      "status": 503,
+      "detail": "Khong ket noi duoc RabbitMQ."
+    }
+  },
+  {
+    "method": "GET",
+    "url": "http://localhost:5200/health",
+    "status": 200,
+    "elapsedMs": 5,
+    "body": "Healthy"
+  }
+]

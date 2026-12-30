@@ -1,0 +1,52 @@
+2026-12-30T09:41:00.889071+07:00
+PS D:\ptudpt\bai8> docker ps --format {{.Names}}
+opsdemo-dtc245200682-webapi-1
+opsdemo-dtc245200682-backendworker-1
+edusubmit-dtc245200682-grading-worker-1
+edusubmit-dtc245200682-notification-api-1
+edusubmit-dtc245200682-submission-api-1
+edusubmit-dtc245200682-rabbitmq-1
+rabbitmq-de08
+onthuchanh2-rabbitmq
+
+PS D:\ptudpt\bai8\OpsDemo> docker compose down
+ Container opsdemo-dtc245200682-webapi-1 Stopping 
+ Container opsdemo-dtc245200682-webapi-1 Stopped 
+ Container opsdemo-dtc245200682-webapi-1 Removing 
+ Container opsdemo-dtc245200682-webapi-1 Removed 
+ Container opsdemo-dtc245200682-backendworker-1 Stopping 
+ Container opsdemo-dtc245200682-backendworker-1 Stopped 
+ Container opsdemo-dtc245200682-backendworker-1 Removing 
+ Container opsdemo-dtc245200682-backendworker-1 Removed 
+ Network opsdemo-dtc245200682_default Removing 
+ Network opsdemo-dtc245200682_default Removed 
+
+PS D:\ptudpt\bai8\EduSubmitCompose> docker compose --profile client --profile analytics down
+ Container edusubmit-dtc245200682-analytics-worker-1 Stopping 
+ Container edusubmit-dtc245200682-grading-worker-1 Stopping 
+ Container edusubmit-dtc245200682-notification-api-1 Stopping 
+ Container edusubmit-dtc245200682-submission-api-1 Stopping 
+ Container edusubmit-dtc245200682-analytics-worker-1 Stopped 
+ Container edusubmit-dtc245200682-analytics-worker-1 Removing 
+ Container edusubmit-dtc245200682-analytics-worker-1 Removed 
+ Container edusubmit-dtc245200682-grading-worker-1 Stopped 
+ Container edusubmit-dtc245200682-grading-worker-1 Removing 
+ Container edusubmit-dtc245200682-grading-worker-1 Removed 
+ Container edusubmit-dtc245200682-submission-api-1 Stopped 
+ Container edusubmit-dtc245200682-submission-api-1 Removing 
+ Container edusubmit-dtc245200682-submission-api-1 Removed 
+ Container edusubmit-dtc245200682-notification-api-1 Stopped 
+ Container edusubmit-dtc245200682-notification-api-1 Removing 
+ Container edusubmit-dtc245200682-notification-api-1 Removed 
+ Container edusubmit-dtc245200682-rabbitmq-1 Stopping 
+ Container edusubmit-dtc245200682-rabbitmq-1 Stopped 
+ Container edusubmit-dtc245200682-rabbitmq-1 Removing 
+ Container edusubmit-dtc245200682-rabbitmq-1 Removed 
+ Network edusubmit-dtc245200682_default Removing 
+ Network edusubmit-dtc245200682_default Removed 
+
+PS D:\ptudpt\bai8> docker ps --format {{.Names}}
+rabbitmq-de08
+onthuchanh2-rabbitmq
+
+PASS: Bai8 containers stopped; unrelated running containers preserved; named volume kept.

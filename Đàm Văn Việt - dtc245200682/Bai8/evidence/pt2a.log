@@ -1,0 +1,20 @@
+[dtc245200682] 2026-12-30T09:22:40.294170+07:00 PHASE pt2a
+PS D:\ptudpt\bai8\EduSubmitCompose> docker compose stop grading-worker
+
+Container edusubmit-dtc245200682-grading-worker-1 Stopping 
+ Container edusubmit-dtc245200682-grading-worker-1 Stopped
+PS D:\ptudpt\bai8\EduSubmitCompose> docker compose run --rm --no-deps realtime-client
+[dtc245200682] Da ket noi SignalR:  http://notification-api:8080/hubs/submissions
+[dtc245200682] [02:22:42] Da nop submission  68204, status=Processing
+[dtc245200682] Dang theo doi submission:68204, cho  toi da 15 giay...
+[dtc245200682] Qua thoi gian cho thong bao SubmissionGraded.
+Container edusubmit-dtc245200682-realtime-client-run-49a94581aaf2 Creating 
+ Container edusubmit-dtc245200682-realtime-client-run-49a94581aaf2 Created
+POST http://localhost:5200/api/submissions -> HTTP 202 (149 ms)
+{"submissionId": 68205, "status": "Processing", "statusUrl": "/api/submissions/68205"}
+POST http://localhost:5200/api/submissions -> HTTP 202 (23 ms)
+{"submissionId": 68206, "status": "Processing", "statusUrl": "/api/submissions/68206"}
+GET http://localhost:15688/api/queues/%2F/edusubmit.grading.jobs -> HTTP 200 (24 ms)
+{"name": "edusubmit.grading.jobs", "node": "rabbit@rmq-dtc245200682", "durable": true, "messages_ready": 3, "messages_unacknowledged": 0, "consumers": 0}
+[dtc245200682] PT2a VERIFIED: Ready=3, Consumers=0; client timed out.
+[dtc245200682] PASS pt2a

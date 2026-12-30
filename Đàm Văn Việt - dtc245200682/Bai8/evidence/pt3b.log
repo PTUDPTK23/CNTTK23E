@@ -1,0 +1,25 @@
+[dtc245200682] 2026-12-30T09:24:08.030919+07:00 PHASE pt3b
+PS D:\ptudpt\bai8\EduSubmitCompose> docker compose start rabbitmq
+
+Container edusubmit-dtc245200682-rabbitmq-1 Starting 
+ Container edusubmit-dtc245200682-rabbitmq-1 Started
+PS D:\ptudpt\bai8\EduSubmitCompose> docker compose run --rm realtime-client
+[dtc245200682] Da ket noi SignalR:  http://notification-api:8080/hubs/submissions
+[dtc245200682] [02:24:31] Da nop submission  68208, status=Processing
+[dtc245200682] Dang theo doi submission:68208, cho  toi da 15 giay...
+[dtc245200682] [02:24:33] SignalR: submission  68208 da cham xong, score=8
+Container edusubmit-dtc245200682-submission-api-1 Running 
+ Container edusubmit-dtc245200682-notification-api-1 Running 
+ Container edusubmit-dtc245200682-grading-worker-1 Running 
+ Container edusubmit-dtc245200682-rabbitmq-1 Running 
+ Container edusubmit-dtc245200682-rabbitmq-1 Waiting 
+ Container edusubmit-dtc245200682-rabbitmq-1 Healthy 
+ Container edusubmit-dtc245200682-realtime-client-run-1e155b7f0074 Creating 
+ Container edusubmit-dtc245200682-realtime-client-run-1e155b7f0074 Created
+PS D:\ptudpt\bai8\EduSubmitCompose> docker compose ps
+NAME                                        IMAGE                                          COMMAND                  SERVICE            CREATED         STATUS                    PORTS
+edusubmit-dtc245200682-grading-worker-1     edusubmit-dtc245200682/grading-worker:bai8     "dotnet Grading.Work…"   grading-worker     5 minutes ago   Up 57 seconds             
+edusubmit-dtc245200682-notification-api-1   edusubmit-dtc245200682/notification-api:bai8   "dotnet Notification…"   notification-api   5 minutes ago   Up 5 minutes (healthy)    0.0.0.0:5300->8080/tcp, [::]:5300->8080/tcp
+edusubmit-dtc245200682-rabbitmq-1           rabbitmq:3-management                          "docker-entrypoint.s…"   rabbitmq           5 minutes ago   Up 25 seconds (healthy)   0.0.0.0:5688->5672/tcp, [::]:5688->5672/tcp, 0.0.0.0:15688->15672/tcp, [::]:15688->15672/tcp
+edusubmit-dtc245200682-submission-api-1     edusubmit-dtc245200682/submission-api:bai8     "dotnet Submission.A…"   submission-api     5 minutes ago   Up 5 minutes (healthy)    0.0.0.0:5200->8080/tcp, [::]:5200->8080/tcp
+[dtc245200682] PASS pt3b

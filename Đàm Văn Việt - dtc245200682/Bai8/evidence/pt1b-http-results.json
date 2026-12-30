@@ -1,0 +1,89 @@
+[
+  {
+    "method": "POST",
+    "url": "http://localhost:5100/admin/fault",
+    "status": 200,
+    "elapsedMs": 175,
+    "body": {
+      "student": "dtc245200682",
+      "fault": {
+        "mode": "lose-reply",
+        "count": 1,
+        "delayMs": 3000
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "url": "http://localhost:5100/api/tasks",
+    "status": 200,
+    "elapsedMs": 14,
+    "body": {
+      "student": "dtc245200682",
+      "count": 2,
+      "tasks": [
+        {
+          "taskNo": 1,
+          "jobId": 68201,
+          "title": "pt1a dtc245200682",
+          "done": true
+        },
+        {
+          "taskNo": 2,
+          "jobId": 68201,
+          "title": "pt1a dtc245200682",
+          "done": true
+        }
+      ]
+    }
+  },
+  {
+    "method": "POST",
+    "url": "http://localhost:5000/api/jobs",
+    "status": 200,
+    "elapsedMs": 955,
+    "body": {
+      "student": "dtc245200682",
+      "jobId": 68202,
+      "idempotencyKey": "dtc245200682-1798597651303775000",
+      "elapsedMs": 928,
+      "backend": {
+        "taskNo": 3,
+        "jobId": 68202,
+        "title": "pt1b dtc245200682",
+        "backend": "4ee97b1ee638",
+        "replay": true
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "url": "http://localhost:5100/api/tasks",
+    "status": 200,
+    "elapsedMs": 9,
+    "body": {
+      "student": "dtc245200682",
+      "count": 3,
+      "tasks": [
+        {
+          "taskNo": 1,
+          "jobId": 68201,
+          "title": "pt1a dtc245200682",
+          "done": true
+        },
+        {
+          "taskNo": 2,
+          "jobId": 68201,
+          "title": "pt1a dtc245200682",
+          "done": true
+        },
+        {
+          "taskNo": 3,
+          "jobId": 68202,
+          "title": "pt1b dtc245200682",
+          "done": false
+        }
+      ]
+    }
+  }
+]

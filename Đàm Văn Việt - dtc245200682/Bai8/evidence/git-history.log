@@ -1,0 +1,11 @@
+PS D:\ptudpt\bai8> git -c safe.directory=D:/ptudpt/bai8 log --format=%h %s
+26bab21 Bai8 - kiem thu tich hop, validation backend va chup man hinh ket qua that
+96b892b Bai8 - E7 PT: bo HTTP test va du doan truoc khi pha thu
+ed6556b Bai8 - E4: Compose EduSubmit, health dependency va profile client analytics
+0b08f37 Bai8 - E3: Dockerfile cho API worker realtime client va analytics
+77581e1 Bai8 - E1 E2: chuyen EduSubmit Bai7, them health cho hai API
+ac2a9d9 Bai8 - O7 O8: Dockerfile nhieu giai doan va Compose OpsDemo
+35df74e Bai8 - O9 O10: cau hinh phan lop, readiness, retry va Idempotency-Key
+988a1fa Bai8 - O6: backend health, fault switch, task store va dung em
+b736d67 Bai8 - O1: tao solution OpsDemo va thong tin sinh vien
+

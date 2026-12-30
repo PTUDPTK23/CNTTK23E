@@ -1,0 +1,23 @@
+[dtc245200682] 2026-12-30T09:25:20.023642+07:00 PHASE analytics
+PS D:\ptudpt\bai8\EduSubmitCompose> docker compose --profile analytics up -d analytics-worker
+
+Container edusubmit-dtc245200682-rabbitmq-1 Running 
+ Container edusubmit-dtc245200682-analytics-worker-1 Creating 
+ Container edusubmit-dtc245200682-analytics-worker-1 Created 
+ Container edusubmit-dtc245200682-rabbitmq-1 Waiting 
+ Container edusubmit-dtc245200682-rabbitmq-1 Healthy 
+ Container edusubmit-dtc245200682-analytics-worker-1 Starting 
+ Container edusubmit-dtc245200682-analytics-worker-1 Started
+POST http://localhost:5200/api/submissions -> HTTP 202 (130 ms)
+{"submissionId": 68209, "status": "Processing", "statusUrl": "/api/submissions/68209"}
+GET http://localhost:5300/api/submissions/68209/notifications -> HTTP 200 (7 ms)
+{"submissionId": 68209, "studentId": "dtc245200682", "score": 8, "status": "Graded", "gradedAt": "2026-12-30T02:25:25.7114464+00:00"}
+PS D:\ptudpt\bai8\EduSubmitCompose> docker compose logs --tail 10 analytics-worker
+analytics-worker-1  | [dtc245200682] Analytics.Worker dang nghe submission.received + submission.graded
+analytics-worker-1  | [dtc245200682] submission.received {"SubmissionId":68209,"AssignmentId":1,"StudentId":"dtc245200682","ReceivedAt":"2026-12-30T02:25:23.6465901+00:00"}
+analytics-worker-1  | [dtc245200682] Thong ke: da nhan 1 bai, da cham 0 bai
+analytics-worker-1  | [dtc245200682] submission.graded {"SubmissionId":68209,"AssignmentId":1,"StudentId":"dtc245200682","Score":8,"Status":"Graded","GradedAt":"2026-12-30T02:25:25.7114464+00:00"}
+analytics-worker-1  | [dtc245200682] Thong ke: da nhan 1 bai, da cham 1 bai
+GET http://localhost:15688/api/exchanges/%2F/edusubmit.submission.events/bindings/source -> HTTP 200 (7 ms)
+[{"source": "edusubmit.submission.events", "destination": "edusubmit.analytics.submission-events", "routing_key": "submission.*"}, {"source": "edusubmit.submission.events", "destination": "edusubmit.notifications.submission-graded", "routing_key": "submission.graded"}]
+[dtc245200682] PASS analytics

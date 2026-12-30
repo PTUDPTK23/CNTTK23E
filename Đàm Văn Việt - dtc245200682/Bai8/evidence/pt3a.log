@@ -1,0 +1,15 @@
+[dtc245200682] 2026-12-30T09:23:54.556875+07:00 PHASE pt3a
+PS D:\ptudpt\bai8\EduSubmitCompose> docker compose stop rabbitmq
+
+Container edusubmit-dtc245200682-rabbitmq-1 Stopping 
+ Container edusubmit-dtc245200682-rabbitmq-1 Stopped
+POST http://localhost:5200/api/submissions -> HTTP 503 (4165 ms)
+{"type": "https://tools.ietf.org/html/rfc9110#section-15.6.4", "title": "Service Unavailable", "status": 503, "detail": "Khong ket noi duoc RabbitMQ."}
+GET http://localhost:5200/health -> HTTP 200 (5 ms)
+"Healthy"
+PS D:\ptudpt\bai8\EduSubmitCompose> docker compose ps
+NAME                                        IMAGE                                          COMMAND                  SERVICE            CREATED         STATUS                   PORTS
+edusubmit-dtc245200682-grading-worker-1     edusubmit-dtc245200682/grading-worker:bai8     "dotnet Grading.Work…"   grading-worker     5 minutes ago   Up 24 seconds            
+edusubmit-dtc245200682-notification-api-1   edusubmit-dtc245200682/notification-api:bai8   "dotnet Notification…"   notification-api   5 minutes ago   Up 5 minutes (healthy)   0.0.0.0:5300->8080/tcp, [::]:5300->8080/tcp
+edusubmit-dtc245200682-submission-api-1     edusubmit-dtc245200682/submission-api:bai8     "dotnet Submission.A…"   submission-api     5 minutes ago   Up 5 minutes (healthy)   0.0.0.0:5200->8080/tcp, [::]:5200->8080/tcp
+[dtc245200682] PASS pt3a

@@ -1,0 +1,173 @@
+[
+  {
+    "method": "GET",
+    "url": "http://localhost:5000/health",
+    "status": 200,
+    "elapsedMs": 122,
+    "body": "Healthy"
+  },
+  {
+    "method": "GET",
+    "url": "http://localhost:5000/health/ready",
+    "status": 200,
+    "elapsedMs": 98,
+    "body": "Healthy"
+  },
+  {
+    "method": "GET",
+    "url": "http://localhost:5000/api/config",
+    "status": 200,
+    "elapsedMs": 30,
+    "body": {
+      "student": "dtc245200682",
+      "runMode": "docker-compose",
+      "backendUrl": "http://backendworker:8080",
+      "machine": "8bb28fbc0c9c"
+    }
+  },
+  {
+    "method": "GET",
+    "url": "http://localhost:5000/api/status",
+    "status": 200,
+    "elapsedMs": 119,
+    "body": {
+      "student": "dtc245200682",
+      "webapi": "8bb28fbc0c9c",
+      "elapsedMs": 107,
+      "backend": {
+        "student": "dtc245200682",
+        "backend": "859b66be744f",
+        "processId": 1,
+        "calls": 1,
+        "tasksReceived": 0,
+        "tasksProcessed": 0
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "url": "http://localhost:5100/admin/fault",
+    "status": 200,
+    "elapsedMs": 19,
+    "body": {
+      "student": "dtc245200682",
+      "fault": {
+        "mode": "fail",
+        "count": 2,
+        "delayMs": 3000
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "url": "http://localhost:5000/api/status",
+    "status": 200,
+    "elapsedMs": 1623,
+    "body": {
+      "student": "dtc245200682",
+      "webapi": "8bb28fbc0c9c",
+      "elapsedMs": 1616,
+      "backend": {
+        "student": "dtc245200682",
+        "backend": "859b66be744f",
+        "processId": 1,
+        "calls": 4,
+        "tasksReceived": 0,
+        "tasksProcessed": 0
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "url": "http://localhost:5100/admin/fault",
+    "status": 200,
+    "elapsedMs": 9,
+    "body": {
+      "student": "dtc245200682",
+      "fault": {
+        "mode": "slow",
+        "count": 1,
+        "delayMs": 3000
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "url": "http://localhost:5000/api/status",
+    "status": 200,
+    "elapsedMs": 2639,
+    "body": {
+      "student": "dtc245200682",
+      "webapi": "8bb28fbc0c9c",
+      "elapsedMs": 2614,
+      "backend": {
+        "student": "dtc245200682",
+        "backend": "859b66be744f",
+        "processId": 1,
+        "calls": 6,
+        "tasksReceived": 0,
+        "tasksProcessed": 0
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "url": "http://localhost:5100/admin/fault",
+    "status": 200,
+    "elapsedMs": 5,
+    "body": {
+      "student": "dtc245200682",
+      "fault": {
+        "mode": "fail",
+        "count": 10,
+        "delayMs": 3000
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "url": "http://localhost:5000/api/status",
+    "status": 503,
+    "elapsedMs": 3909,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.6.4",
+      "title": "Backend khong tra loi",
+      "status": 503,
+      "detail": "Da thu toi da 4 lan trong 3881 ms. Loi: HttpRequestException"
+    }
+  },
+  {
+    "method": "DELETE",
+    "url": "http://localhost:5100/admin/fault",
+    "status": 204,
+    "elapsedMs": 8,
+    "body": ""
+  },
+  {
+    "method": "POST",
+    "url": "http://localhost:5000/api/jobs",
+    "status": 400,
+    "elapsedMs": 23,
+    "body": {
+      "student": "dtc245200682",
+      "error": "Title bat buoc"
+    }
+  },
+  {
+    "method": "POST",
+    "url": "http://localhost:5000/api/jobs",
+    "status": 400,
+    "elapsedMs": 6,
+    "body": ""
+  },
+  {
+    "method": "POST",
+    "url": "http://localhost:5100/admin/fault",
+    "status": 400,
+    "elapsedMs": 7,
+    "body": {
+      "student": "dtc245200682",
+      "error": "Mode/count/delayMs khong hop le"
+    }
+  }
+]

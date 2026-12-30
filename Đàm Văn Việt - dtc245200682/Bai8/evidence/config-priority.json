@@ -1,0 +1,34 @@
+[
+  {
+    "environment": null,
+    "arguments": [],
+    "response": {
+      "student": "dtc245200682",
+      "runMode": "appsettings.json",
+      "backendUrl": "http://localhost:5100",
+      "machine": "LAPTOP-JMIK4SIO"
+    }
+  },
+  {
+    "environment": "bien-moi-truong",
+    "arguments": [],
+    "response": {
+      "student": "dtc245200682",
+      "runMode": "bien-moi-truong",
+      "backendUrl": "http://localhost:5100",
+      "machine": "LAPTOP-JMIK4SIO"
+    }
+  },
+  {
+    "environment": "bien-moi-truong",
+    "arguments": [
+      "--RunMode=dong-lenh"
+    ],
+    "response": {
+      "student": "dtc245200682",
+      "runMode": "dong-lenh",
+      "backendUrl": "http://localhost:5100",
+      "machine": "LAPTOP-JMIK4SIO"
+    }
+  }
+]

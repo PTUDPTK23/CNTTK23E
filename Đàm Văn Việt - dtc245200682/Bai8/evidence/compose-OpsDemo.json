@@ -1,0 +1,64 @@
+PS D:\ptudpt\bai8\OpsDemo> docker compose config --format json
+{
+  "name": "opsdemo-dtc245200682",
+  "networks": {
+    "default": {
+      "name": "opsdemo-dtc245200682_default",
+      "ipam": {}
+    }
+  },
+  "services": {
+    "backendworker": {
+      "command": null,
+      "entrypoint": null,
+      "environment": {
+        "TaskIntervalSeconds": "5"
+      },
+      "networks": {
+        "default": null
+      },
+      "stop_grace_period": "10s",
+      "build": {
+        "context": "D:\\ptudpt\\bai8\\OpsDemo",
+        "dockerfile": "src/BackendWorker/Dockerfile"
+      },
+      "ports": [
+        {
+          "mode": "ingress",
+          "target": 8080,
+          "published": "5100",
+          "protocol": "tcp"
+        }
+      ]
+    },
+    "webapi": {
+      "command": null,
+      "entrypoint": null,
+      "environment": {
+        "BackendUrl": "http://backendworker:8080",
+        "DEMO_RunMode": "docker-compose"
+      },
+      "networks": {
+        "default": null
+      },
+      "build": {
+        "context": "D:\\ptudpt\\bai8\\OpsDemo",
+        "dockerfile": "src/WebApi/Dockerfile"
+      },
+      "depends_on": {
+        "backendworker": {
+          "condition": "service_healthy",
+          "required": true
+        }
+      },
+      "ports": [
+        {
+          "mode": "ingress",
+          "target": 8080,
+          "published": "5000",
+          "protocol": "tcp"
+        }
+      ]
+    }
+  }
+}
