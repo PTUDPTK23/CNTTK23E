@@ -16,7 +16,7 @@ Bài thực hành gồm hai hệ thống:
 - **OpsDemo:** WebApi gọi BackendWorker qua HTTP; thực hiện cấu hình phân lớp, health check, đóng gói Docker, retry, timeout, Idempotency-Key và dừng tiến trình.
 - **EduSubmitCompose:** đưa hệ thống nộp bài ở Bài 7 vào Docker Compose, gồm Submission.Api, Grading.Worker, Notification.Api, máy khách SignalR và RabbitMQ.
 
-Đã thực hiện bốn ca phá thử PT1–PT4 và bài tập mở rộng BT4 với Analytics.Worker. Mã nguồn, kết quả kiểm thử và ảnh được lưu tại đây. **Bài hiện ở trạng thái cục bộ, chưa push hoặc tạo Pull Request.**
+Đã thực hiện bốn ca phá thử PT1–PT4 và bài tập mở rộng BT4 với Analytics.Worker. Bản nộp gồm mã nguồn, kết quả kiểm thử, báo cáo và bộ ảnh đã kiểm tra; sử dụng nhánh `bai8-dtc245200682` trên fork `Viet0810/CNTTK23E` để mở Pull Request vào repo lớp.
 
 Tài liệu sử dụng: `Bai8_Van-hanh-Docker-Compose_Bai-giang.pdf` và `Bai8_Huong-dan-lam-bai_SV.pdf`.
 
@@ -322,9 +322,9 @@ PT4 có `finally` khôi phục cấu hình. Nếu ngắt cưỡng bức script t
 | Phá thử có ảnh | 2 | PT1–PT4 có dự đoán, kết quả, giải thích và ảnh tương ứng. |
 | Giải thích | 2 | Ba câu mục 8 có số liệu, mã bài/job/task và minh chứng. |
 | requests.http | 1 | 20 ca OpsDemo và 11 ca EduSubmit, có đầu vào và mong đợi cho ca thành công/lỗi. |
-| Git & PR | 1 | Đủ ít nhất 8 commit cục bộ theo bước; chưa push hoặc tạo PR. |
+| Git & PR | 1 | Giữ các commit theo bước; nhánh `bai8-dtc245200682`, Pull Request vào `PTUDPTK23/CNTTK23E:main`. |
 | BT4 | Cộng tối đa 0,5 | Analytics có Dockerfile, service, binding và ảnh B7; tổng điểm theo quy định của đề. |
 
-Xem lịch sử hiện tại bằng `git log --oneline` trong thư mục bài. Khi được phép nộp, thư mục đích là `Đàm Văn Việt - dtc245200682/Bai8/`, PR theo tên `Bai8 - dtc245200682 - Đàm Văn Việt`.
+Xem lịch sử hiện tại bằng `git log --oneline` trong repository. Thư mục nộp là `Đàm Văn Việt - dtc245200682/Bai8/`, PR theo tên `Bai8 - dtc245200682 - Đàm Văn Việt`.
 
 Giới hạn còn lại: store ứng dụng và key còn trong RAM; health EduSubmit chỉ là liveness; chưa triển khai BT3 đầy đủ hoặc bảo đảm xử lý đúng một lần qua restart. Sau thực hành đã tắt các container riêng của Bài 8, giữ volume broker: [log dọn phiên](evidence/cleanup.log), [log dừng sau chụp B3](evidence/cleanup-image-fix.log).
