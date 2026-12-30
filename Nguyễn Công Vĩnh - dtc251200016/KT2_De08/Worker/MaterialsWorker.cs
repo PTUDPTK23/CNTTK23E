@@ -18,28 +18,16 @@ public class MaterialsWorker : BackgroundService
         await channel.QueueDeclareAsync(queue: QueueName, durable: true, exclusive: false, autoDelete: false);
 
         var consumer = new AsyncEventingBasicConsumer(channel);
-        consumer.ReceivedAsync += async (sender, ea) =>
+        consumer.ReceivedAsync += (sender, ea) =>
         {
+            // Câu 8: giải mã JSON, ghi một dòng
             var json = Encoding.UTF8.GetString(ea.Body.ToArray());
-            try
-            {
-                // Câu 8: giải mã JSON, ghi một dòng
-                var message = JsonSerializer.Deserialize<MaterialMessage>(json)
-                    ?? throw new JsonException("Thông điệp rỗng");
-                Console.WriteLine($"Phiếu {message.TicketId} | Mã hàng: {message.ItemCode} | Số lượng: {message.Quantity}");
-
-                // Câu 10: ghi xong mới xác nhận
-                await channel.BasicAckAsync(ea.DeliveryTag, multiple: false);
-            }
-            catch (JsonException)
-            {
-                // Câu 10: phiếu hỏng thì từ chối, không trả lại hàng đợi
-                Console.WriteLine($"Bỏ phiếu hỏng: {json}");
-                await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: false);
-            }
+            var message = JsonSerializer.Deserialize<MaterialMessage>(json)!;
+            Console.WriteLine($"Phiếu {message.TicketId} | Mã hàng: {message.ItemCode} | Số lượng: {message.Quantity}");
+            return Task.CompletedTask;
         };
 
-        await channel.BasicConsumeAsync(queue: QueueName, autoAck: false, consumer: consumer);
+        await channel.BasicConsumeAsync(queue: QueueName, autoAck: true, consumer: consumer);
         await Task.Delay(Timeout.Infinite, stoppingToken);
     }
 }
