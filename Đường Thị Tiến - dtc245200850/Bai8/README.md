@@ -74,12 +74,60 @@ Chạy `docker compose run --rm realtime-client` (truyền địa chỉ qua tên
 
 ---
 
-## 3. Phần 5 – Bài tập cộng điểm (BT3, BT4)
+## 3. Giải thích (3 câu – trả lời bằng số liệu và mã bài nộp thực tế)
+
+### Câu 1: Image và container khác nhau thế nào?
+- **Image** là gói chỉ đọc (tĩnh) chứa mã đã biên dịch, .NET runtime và cấu hình — giống như **lớp (`class`)** trong C#. Image được tạo bằng `docker build` / `docker compose build`. Nhờ Dockerfile hai giai đoạn, image chạy thật (`edusubmit/submission-api:bai8` = `342MB`, `edusubmit/grading-worker:bai8` = `302MB`, `opsdemo-dtc245200850-webapi` = `343MB`) nhỏ hơn khoảng 4 lần so với `mcr.microsoft.com/dotnet/sdk:10.0` (`1.3GB`).
+- **Container** là một bản thể **đang chạy** (hoặc đã dừng) được tạo ra từ image — giống như **đối tượng (`new`)** trong C#. Mỗi container có tiến trình riêng (`PID=1`), tên máy riêng (mã 12 ký tự), địa chỉ IP riêng và trạng thái (`Up`, `Up (healthy)`, `Exited`). Một image có thể sinh ra nhiều container chạy song song.
+
+Kết quả thực tế lệnh `docker images` trên máy:
+```text
+REPOSITORY                           TAG                 IMAGE ID       SIZE
+edusubmit/analytics-worker           bai8                207e60054fb6   302MB
+edusubmit/submission-api             bai8                7de00f4d9343   342MB
+edusubmit/grading-worker             bai8                e057efc25892   302MB
+edusubmit/realtime-client            bai8                5bc9f3b0adcc   303MB
+edusubmit/notification-api           bai8                d105e512f489   342MB
+opsdemo-dtc245200850-webapi          latest              765ce291b5b5   343MB
+opsdemo-dtc245200850-backendworker   latest              6f5760134ac9   342MB
+mcr.microsoft.com/dotnet/sdk         10.0                20ea3ff66cb4   1.3GB
+mcr.microsoft.com/dotnet/aspnet      10.0                482bca7e7729   342MB
+mcr.microsoft.com/dotnet/runtime     10.0                5248d1fe87c7   301MB
+rabbitmq                             3-management        e582c0bc7766   392MB
+```
+
+Kết quả thực tế lệnh `docker compose ps` trong `EduSubmitCompose` (cũng minh họa trong ảnh `B4.png`):
+```text
+NAME                                        IMAGE                             COMMAND                  SERVICE            CREATED         STATUS                   PORTS
+edusubmit-dtc245200850-grading-worker-1     edusubmit/grading-worker:bai8     "dotnet Grading.Work…"   grading-worker     4 seconds ago   Up 3 seconds
+edusubmit-dtc245200850-notification-api-1   edusubmit/notification-api:bai8   "dotnet Notification…"   notification-api   7 minutes ago   Up 7 minutes (healthy)   0.0.0.0:5300->8080/tcp, [::]:5300->8080/tcp
+edusubmit-dtc245200850-rabbitmq-1           rabbitmq:3-management             "docker-entrypoint.s…"   rabbitmq           7 minutes ago   Up 2 minutes (healthy)   0.0.0.0:5672->5672/tcp, [::]:5672->5672/tcp, 0.0.0.0:15672->15672/tcp, [::]:15672->15672/tcp
+edusubmit-dtc245200850-submission-api-1     edusubmit/submission-api:bai8     "dotnet Submission.A…"   submission-api     7 minutes ago   Up 7 minutes (healthy)   0.0.0.0:5200->8080/tcp, [::]:5200->8080/tcp
+```
+
+### Câu 2: Vì sao trong `compose.yaml` phải viết `RabbitMq__HostName: rabbitmq` mà không phải `localhost`?
+- Trong Docker Compose, mỗi container có không gian mạng (network namespace) riêng biệt như một máy độc lập, nên `localhost` (`127.0.0.1`) bên trong container `grading-worker` trỏ vào **chính container `grading-worker`** chứ không phải máy thật hay container RabbitMQ (ở đó không có dịch vụ nào lắng nghe cổng `5672`).
+- Ở Bài 7 dùng `localhost` chạy được vì cả các tiến trình `.NET` và cổng map `5672:5672` của RabbitMQ đều dùng chung loopback trên cùng một máy thật.
+- Khi đặt sai `RabbitMq__HostName: localhost` ở **PT4** (xem ảnh `anh/PT4.png`), container `edusubmit-dtc245200850-grading-worker-1` lập tức văng lỗi kết nối (`SocketFactory.OpenAsync` tại `Program.cs:line 20`) và thoát với trạng thái `Exited (139)`. Khi sửa lại thành **tên service** `rabbitmq`, DNS nội bộ của mạng `edusubmit-dtc245200850_default` tự phân giải `rabbitmq` ra đúng IP của container `edusubmit-dtc245200850-rabbitmq-1` nên worker kết nối thành công.
+
+### Câu 3: Ở PT1, một job thành hai task là dạng lỗi gì? `Idempotency-Key` sửa thế nào?
+- Đây là dạng lỗi **bỏ sót khi gửi (send-omission)** thuộc nhóm **Omission failure** trong 5 dạng lỗi theo Tanenbaum: `BackendWorker` đã xử lý xong yêu cầu và tạo task mới, nhưng phản hồi bị mất trên đường về (giả lập bằng `lose-reply` trả `HTTP 500`).
+- Vì `StandardResilienceHandler` của `WebApi` mặc định thử lại cả yêu cầu `POST` khi gặp `500`, nó đã gửi lại `POST /api/tasks` thêm một lần nữa (`Thu lai lan 1 sau 1274 ms. Ly do: HTTP 500`).
+- **Trên máy của em ở PT1a (không có `Idempotency-Key`):** `jobId = 85002` (`"Nop bai khong co khoa"`) bị tạo thành **2 task trùng nhau** là `taskNo: 2` và `taskNo: 3` (tổng `count` nhảy từ 1 lên 3 trong ảnh `anh/PT1a.png`).
+- **Cách `Idempotency-Key` sửa lỗi ở PT1b:** Client gửi kèm header `Idempotency-Key: dtc245200850-bai-01` cho `jobId = 85003` (`"Nop bai co khoa"`), `WebApi` chuyển tiếp header này sang `BackendWorker`. Lần đầu Backend tạo `taskNo: 4` và lưu cặp `(key -> BackendTaskResult)` vào `TaskStore._byKey` rồi giả lập trả `500`; lần retry sau `1323 ms`, Backend thấy khóa `dtc245200850-bai-01` đã tồn tại nên **không tạo task mới** mà trả lại kết quả cũ (`200 OK`, `"replay": true`). Kết quả ở `GET /api/tasks` (ảnh `anh/PT1b.png`) chỉ có đúng **1 task** (`taskNo: 4`) cho `jobId = 85003` (tổng `count = 4`) — đảm bảo **tính lũy đẳng (idempotency)**.
+
+---
+
+## 4. Phần 5 – Bài tập cộng điểm (BT3, BT4)
 
 ### BT3 – Chịu lỗi khi RabbitMQ chưa sẵn sàng hoặc bị tắt
 1. **`Grading.Worker/Program.cs`:** Bổ sung hàm `CreateConnectionWithRetryAsync` thử kết nối lại RabbitMQ khi khởi động với exponential backoff (`1s, 2s, 4s, 8s`) + jitter ngẫu nhiên (`0–500 ms`). Khi khởi động `grading-worker` trước `rabbitmq`, log ghi nhận rõ quá trình thử lại (`Thu lai lan 1/4 sau 1400 ms...`, `lan 2/4 sau 2282 ms...`, `lan 3/4 sau 4289 ms...`) rồi tự kết nối thành công ngay khi `rabbitmq` lên.
 2. **`compose.yaml`:** Thêm `restart: on-failure` cho `submission-api`, `notification-api`, `grading-worker`, `analytics-worker`.
 3. **`Submission.Api/Program.cs`:** Bắt ngoại lệ khi publish job thất bại, gọi `store.MarkFailed(submissionId)` đánh dấu bài `Failed` và trả về `503 Service Unavailable` kèm lý do rõ ràng (`Bai nop 85002 da duoc danh dau Failed. Ly do: BrokerUnreachableException...`).
+4. **Vì sao trả `503` tốt hơn `500` cho máy khách có retry?**
+   - Mã **`503 Service Unavailable`** mang ngữ nghĩa rõ ràng rằng dịch vụ/hạ tầng phụ thuộc (RabbitMQ) chỉ đang **tạm thời chưa sẵn sàng** và máy khách (hoặc bộ retry như Polly) **nên thử lại sau** một khoảng thời gian (backoff).
+   - Ngược lại, mã **`500 Internal Server Error`** thường biểu thị **lỗi chương trình hoặc lỗi logic nội bộ không mong muốn** (bug trong code); nếu máy khách cố retry một lỗi bug cố định sẽ chỉ lãng phí tài nguyên mà vẫn thất bại.
+   - Ngoài ra, việc chủ động bắt lỗi, cập nhật trạng thái bài nộp sang `Failed` rồi trả `503` kèm thông điệp chi tiết giúp tránh tình trạng bài nộp bị kẹt im lặng ở `Processing` mãi mãi (như đã thấy ở PT3) và giúp hệ thống giám sát phân biệt ngay lỗi hạ tầng tạm thời với lỗi sập ứng dụng.
 
 ### BT4 – Đưa `Analytics.Worker` vào Docker Compose
 - Tạo `docker/Analytics.Worker.Dockerfile` (dựa trên `Grading.Worker.Dockerfile`, đổi sang project `Analytics.Worker`) và thêm service `analytics-worker` vào `EduSubmitCompose/compose.yaml` (không sửa `Grading.Worker`).
