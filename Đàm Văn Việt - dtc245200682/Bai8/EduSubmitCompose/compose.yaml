@@ -1,0 +1,51 @@
+name: edusubmit-${MSSV}
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    hostname: rmq-${MSSV}
+    ports: ["${AMQP_PORT:-5672}:5672", "${MANAGEMENT_PORT:-15672}:15672"]
+    volumes: ["rabbitmq-data:/var/lib/rabbitmq"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+  submission-api:
+    build: { context: ., dockerfile: docker/Submission.Api.Dockerfile }
+    image: edusubmit-dtc245200682/submission-api:bai8
+    ports: ["5200:8080"]
+    environment:
+      RabbitMq__HostName: rabbitmq
+    depends_on:
+      rabbitmq: { condition: service_healthy }
+  notification-api:
+    build: { context: ., dockerfile: docker/Notification.Api.Dockerfile }
+    image: edusubmit-dtc245200682/notification-api:bai8
+    ports: ["5300:8080"]
+    environment:
+      RabbitMq__HostName: rabbitmq
+    depends_on:
+      rabbitmq: { condition: service_healthy }
+  grading-worker:
+    build: { context: ., dockerfile: docker/Grading.Worker.Dockerfile }
+    image: edusubmit-dtc245200682/grading-worker:bai8
+    environment:
+      RabbitMq__HostName: rabbitmq
+    depends_on:
+      rabbitmq: { condition: service_healthy }
+  realtime-client:
+    build: { context: ., dockerfile: docker/Submission.RealtimeClient.Dockerfile }
+    image: edusubmit-dtc245200682/realtime-client:bai8
+    profiles: ["client"]
+    command: ["http://submission-api:8080", "http://notification-api:8080"]
+    depends_on: [submission-api, notification-api, grading-worker]
+  analytics-worker:
+    build: { context: ., dockerfile: docker/Analytics.Worker.Dockerfile }
+    image: edusubmit-dtc245200682/analytics-worker:bai8
+    profiles: ["analytics"]
+    environment:
+      RabbitMq__HostName: rabbitmq
+    depends_on:
+      rabbitmq: { condition: service_healthy }
+volumes:
+  rabbitmq-data:
