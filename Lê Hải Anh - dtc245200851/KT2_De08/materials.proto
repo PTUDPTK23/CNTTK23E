@@ -1,0 +1,15 @@
+﻿syntax = "proto3";
+option csharp_namespace = "Workshop";
+
+service MaterialService {
+  rpc IssueMaterials (IssueRequest) returns (IssueReply);
+}
+
+message IssueRequest {
+  string item_code = 1;
+  int32 quantity = 2;
+}
+
+message IssueReply {
+  string ticket_id = 1;
+}
