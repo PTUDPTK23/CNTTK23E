@@ -14,14 +14,19 @@ var factory = new ConnectionFactory
 };
 await using var connection = await ConnectWithRetryAsync(factory);
 await using var channel = await connection.CreateChannelAsync();
+await using var publishChannel = await connection.CreateChannelAsync();
 await channel.QueueDeclareAsync(MessagingNames.GradingQueue, durable: true,
     exclusive: false, autoDelete: false, arguments: null);
 await channel.ExchangeDeclareAsync(MessagingNames.SubmissionEventsExchange,
     ExchangeType.Topic, durable: true, autoDelete: false);
 
 var consumer = new AsyncEventingBasicConsumer(channel);
+var processingGate = new SemaphoreSlim(1, 1);
 consumer.ReceivedAsync += async (_, eventArgs) =>
 {
+    await processingGate.WaitAsync();
+    try
+    {
     GradingJobMessage? job;
     try
     {
@@ -41,9 +46,14 @@ consumer.ReceivedAsync += async (_, eventArgs) =>
     await Task.Delay(TimeSpan.FromSeconds(2));
     var gradedEvent = new SubmissionGradedEvent(job.SubmissionId, job.AssignmentId,
         job.StudentId, score, "Graded", DateTimeOffset.UtcNow);
-    await PublishGradedEventAsync(channel, gradedEvent);
+    await PublishGradedEventAsync(publishChannel, gradedEvent);
     Console.WriteLine($"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Da cham submission {job.SubmissionId}: score={score}. Da phat event submission.graded.");
     await channel.BasicAckAsync(eventArgs.DeliveryTag, multiple: false);
+    }
+    finally
+    {
+        processingGate.Release();
+    }
 };
 await channel.BasicConsumeAsync(MessagingNames.GradingQueue, autoAck: false, consumer: consumer);
 Console.WriteLine($"{StudentInfo.Tag} Grading.Worker dang nghe job va se phat event submission.graded.");
