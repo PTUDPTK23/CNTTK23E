@@ -1,0 +1,73 @@
+# OpsDemo - Bai 8 (MSSV: dtc245200124, ma job bat dau tu 12401)
+@api = http://localhost:5000
+@backend = http://localhost:5100
+
+### 1. Mong đợi: 200 Healthy – WebApi con song
+GET {{api}}/health
+
+### 2. Mong đợi: 200 Healthy – WebApi goi duoc BackendWorker (/health/ready)
+GET {{api}}/health/ready
+
+### 3. Mong đợi: 200 – cau hinh phan lop (runMode = appsettings.json | bien-moi-truong | dong-lenh | docker-compose)
+GET {{api}}/api/config
+
+### 4. Mong đợi: 200 – WebApi goi BackendWorker /api/work (co "student": "dtc245200124")
+GET {{api}}/api/status
+
+### 5. Mong đợi: 200 – bat loi gia lap fail x 2 o BackendWorker (de thu retry)
+POST {{backend}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 2 }
+
+### 6. Mong đợi: 200 sau > 1000 ms – retry cuu duoc loi tam thoi fail x 2 (xem log Thu lai lan 1, 2)
+GET {{api}}/api/status
+
+### 7. Mong đợi: 200 – bat loi gia lap slow 3000 ms x 1 (vuot AttemptTimeout 2 s)
+POST {{backend}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "slow", "count": 1, "delayMs": 3000 }
+
+### 8. Mong đợi: 200 sau > 2000 ms – lan 1 timeout (TimeoutRejectedException), thu lai thanh cong
+GET {{api}}/api/status
+
+### 9. Mong đợi: 200 – bat loi gia lap fail x 10 (loi keo dai)
+POST {{backend}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 10 }
+
+### 10. Mong đợi: 503 – da thu toi da 4 lan van that bai
+GET {{api}}/api/status
+
+### 11. Mong đợi: 200 – xoa trang thai loi + danh sach task truoc khi chay PT1
+DELETE {{backend}}/api/tasks
+
+### 12. Mong đợi: 200 – PT1a: bat loi lose-reply x 1 (xu ly xong nhung tra 500)
+POST {{backend}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 13. Mong đợi: 201 – PT1a: POST KHONG co Idempotency-Key -> thu lai tao TRUNG task #1 va #2 cung job 12401
+POST {{api}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai khong khoa" }
+
+### 14. Mong đợi: 200 – PT1b: bat loi lose-reply x 1
+POST {{backend}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 15. Mong đợi: 200 (replay: true) – PT1b: POST CO Idempotency-Key -> thu lai tra ket qua cu, chi 1 task #3
+POST {{api}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: dtc245200124-bai-01
+
+{ "title": "Nop bai co khoa" }
+
+### 16. Mong đợi: 200 – kiem tra danh sach task (count = 3: task #1, #2 trung job; task #3 khong trung)
+GET {{backend}}/api/tasks

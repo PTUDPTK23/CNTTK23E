@@ -1,0 +1,16 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.log
+notifications.jsonl
+
+# OS / IDE
+Thumbs.db
+.DS_Store
+.vscode/
+
+# Temp screenshot helpers
+_tmp/
