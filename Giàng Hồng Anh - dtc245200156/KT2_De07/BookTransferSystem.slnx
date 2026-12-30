@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="BookTransfer.Client/BookTransfer.Client.csproj" />
+  <Project Path="BookTransfer.GrpcService/BookTransfer.GrpcService.csproj" />
+  <Project Path="BookTransfer.Worker/BookTransfer.Worker.csproj" />
+</Solution>
