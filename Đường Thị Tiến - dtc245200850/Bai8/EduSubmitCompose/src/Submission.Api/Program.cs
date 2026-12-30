@@ -43,7 +43,20 @@ app.MapPost("/api/submissions", async (
         request.AnswerText,
         DateTimeOffset.UtcNow);
 
-    await publisher.PublishAsync(job, cancellationToken);
+    try
+    {
+        await publisher.PublishAsync(job, cancellationToken);
+    }
+    catch (Exception ex)
+    {
+        store.MarkFailed(submissionId);
+        app.Logger.LogError(ex, "{Tag} Khong gui duoc job {SubmissionId} len RabbitMQ -> Failed",
+            StudentInfo.Tag, submissionId);
+        return Results.Problem(
+            title: "Khong the gui bai nop sang hang doi RabbitMQ",
+            detail: $"Bai nop {submissionId} da duoc danh dau Failed. Ly do: {ex.GetType().Name} - {ex.Message}",
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
     app.Logger.LogInformation("{Tag} Nhan bai {SubmissionId}, da day job vao hang doi",
         StudentInfo.Tag, submissionId);
 
@@ -86,6 +99,9 @@ public sealed class SubmissionStore
 
     public string? GetStatus(int submissionId) =>
         _statuses.GetValueOrDefault(submissionId);
+
+    public void MarkFailed(int submissionId) =>
+        _statuses[submissionId] = "Failed";
 }
 
 // Gửi thông điệp vào RabbitMQ. Bản học tập: mỗi lần gửi mở connection + channel mới cho dễ đọc

@@ -71,3 +71,18 @@ Chạy `docker compose run --rm realtime-client` (truyền địa chỉ qua tên
 - **PT3a:** ![PT3a](anh/PT3a.png)
 - **PT3b:** ![PT3b](anh/PT3b.png)
 - **PT4:** ![PT4](anh/PT4.png)
+
+---
+
+## 3. Phần 5 – Bài tập cộng điểm (BT3, BT4)
+
+### BT3 – Chịu lỗi khi RabbitMQ chưa sẵn sàng hoặc bị tắt
+1. **`Grading.Worker/Program.cs`:** Bổ sung hàm `CreateConnectionWithRetryAsync` thử kết nối lại RabbitMQ khi khởi động với exponential backoff (`1s, 2s, 4s, 8s`) + jitter ngẫu nhiên (`0–500 ms`). Khi khởi động `grading-worker` trước `rabbitmq`, log ghi nhận rõ quá trình thử lại (`Thu lai lan 1/4 sau 1400 ms...`, `lan 2/4 sau 2282 ms...`, `lan 3/4 sau 4289 ms...`) rồi tự kết nối thành công ngay khi `rabbitmq` lên.
+2. **`compose.yaml`:** Thêm `restart: on-failure` cho `submission-api`, `notification-api`, `grading-worker`, `analytics-worker`.
+3. **`Submission.Api/Program.cs`:** Bắt ngoại lệ khi publish job thất bại, gọi `store.MarkFailed(submissionId)` đánh dấu bài `Failed` và trả về `503 Service Unavailable` kèm lý do rõ ràng (`Bai nop 85002 da duoc danh dau Failed. Ly do: BrokerUnreachableException...`).
+
+### BT4 – Đưa `Analytics.Worker` vào Docker Compose
+- Tạo `docker/Analytics.Worker.Dockerfile` (dựa trên `Grading.Worker.Dockerfile`, đổi sang project `Analytics.Worker`) và thêm service `analytics-worker` vào `EduSubmitCompose/compose.yaml` (không sửa `Grading.Worker`).
+- Khi nộp bài qua `realtime-client`, `analytics-worker-1` nhận cả 2 sự kiện `submission.received` và `submission.graded` trên exchange `edusubmit.submission.events` và in thống kê `Thong ke: da nhan 1 bai, da cham 1 bai`.
+
+![B7](anh/B7.png)
