@@ -56,3 +56,20 @@ services:
       rabbitmq:
         condition: service_healthy
 
+  realtime-client:
+    build:
+      context: .
+      dockerfile: docker/Submission.RealtimeClient.Dockerfile
+    image: edusubmit/realtime-client:bai8
+
+    profiles: ["client"]
+    command:
+      - "http://submission-api:8080"
+      - "http://notification-api:8080"
+    depends_on:
+      submission-api:
+        condition: service_healthy
+      notification-api:
+        condition: service_healthy
+      grading-worker:
+        condition: service_started
