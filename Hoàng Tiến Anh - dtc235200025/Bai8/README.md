@@ -86,6 +86,6 @@ Chụp B7 có binding queue Analytics trong exchange `edusubmit.submission.event
 
 ## Git và hoàn thiện bài nộp
 
-Đã khởi tạo Git trong thư mục Bài 8 và lưu thay đổi theo các nhóm mã nguồn, Docker, kiểm thử, tài liệu. Có thể xem bằng `git log --oneline`; tiếp tục commit khi bổ sung ảnh và kết quả tự quan sát. Không đổi ngày commit. Giữ `.env` trong bài nộp; loại `bin/`, `obj/`, `.tools/`. Repository chỉ ở máy, chưa đẩy lên GitHub.
+Đã khởi tạo Git trong thư mục Bài 8 và lưu thay đổi theo các nhóm mã nguồn, Docker, kiểm thử, tài liệu và ảnh chụp. Có thể xem bằng `git log --oneline`. Giữ `.env` trong bài nộp; loại `bin/`, `obj/`, `.tools/`. Nhánh nộp bài là `bai8-dtc235200025` trong fork `dtc235200025-tech/CNTTK23E`, thư mục `Hoàng Tiến Anh - dtc235200025/Bai8`; Pull Request gửi về `PTUDPTK23/CNTTK23E:main`.
 
 Đã có ảnh màn hình và quan sát tương ứng trong bảng trên. B7 ghi nhận Analytics nhận cả submission.received và submission.graded của bài 2511. Bạn có thể xem lại ảnh trước khi đóng gói nộp; không cần đổi tên các ảnh.
