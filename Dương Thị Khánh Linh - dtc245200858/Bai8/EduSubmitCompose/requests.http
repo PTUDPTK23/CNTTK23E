@@ -1,0 +1,35 @@
+### 1. Submission API is alive
+GET http://localhost:5200/health
+
+### 2. Notification API is alive
+GET http://localhost:5300/health
+
+### 3. Service details
+GET http://localhost:5300/
+
+### 4. Submit a grading job (202)
+POST http://localhost:5200/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 7, "studentId": "dtc245200858", "answerText": "Bai lam mau co du do dai de kiem tra luong event grading va SignalR.", "priority": 2 }
+
+### 5. Notification after grading (replace id with returned submissionId)
+GET http://localhost:5300/api/submissions/85801/notifications
+
+### 6. Submission state
+GET http://localhost:5200/api/submissions/85801
+
+### 7. Missing submission
+GET http://localhost:5200/api/submissions/99999
+
+### 8. Invalid JSON
+POST http://localhost:5200/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 7, "studentId": "dtc245200858", "answerText": 
+
+### 9. When RabbitMQ is stopped, submission returns 500; /health still returns 200
+POST http://localhost:5200/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 7, "studentId": "dtc245200858", "answerText": "Expected broker outage test", "priority": 1 }
