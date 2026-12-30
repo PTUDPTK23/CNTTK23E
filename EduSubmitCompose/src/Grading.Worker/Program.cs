@@ -59,7 +59,7 @@ public sealed class GradingConsumerService(
             if (job is not null)
             {
                 await Task.Delay(2000, stoppingToken);
-                var score = job.SubmissionId % 3 switch
+                var score = (job.SubmissionId % 3) switch
                 {
                     0 => 6,
                     1 => 8,
