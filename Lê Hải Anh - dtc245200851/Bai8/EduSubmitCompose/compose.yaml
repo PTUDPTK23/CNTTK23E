@@ -74,3 +74,16 @@ services:
       grading-worker:
         condition: service_started
 
+  analytics-worker:
+    profiles: ["analytics"]
+    restart: on-failure
+    build:
+      context: .
+      dockerfile: docker/Analytics.Worker.Dockerfile
+    image: edusubmit/analytics-worker:bai8
+    environment:
+      RabbitMq__HostName: rabbitmq
+      RabbitMq__Port: "5672"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
