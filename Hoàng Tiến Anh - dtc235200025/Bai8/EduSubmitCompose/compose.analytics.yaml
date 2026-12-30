@@ -1,0 +1,11 @@
+services:
+  analytics-worker:
+    build:
+      context: .
+      dockerfile: docker/Analytics.Worker.Dockerfile
+    image: edusubmit/analytics-worker:bai8
+    environment:
+      RabbitMq__HostName: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
