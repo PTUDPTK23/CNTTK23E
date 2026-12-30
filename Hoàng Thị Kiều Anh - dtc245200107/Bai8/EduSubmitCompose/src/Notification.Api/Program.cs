@@ -5,7 +5,19 @@ using EduSubmit.Contracts;
 using Microsoft.AspNetCore.SignalR;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
-if (args.Contains("--health")) { Console.WriteLine("Healthy dtc245200107 " + Environment.MachineName); return; }
+if (args.Contains("--health"))
+{
+    using var probe = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+    try
+    {
+        using var response = await probe.GetAsync("http://localhost:8080/health");
+        return response.IsSuccessStatusCode ? 0 : 1;
+    }
+    catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
+    {
+        return 1;
+    }
+}
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSignalR();
@@ -17,6 +29,7 @@ app.MapGet("/health", () => Results.Ok(new { status = "Healthy", student = Stude
 app.MapGet("/api/submissions/{id:int}/notifications", (int id, NotificationStore store) => store.Get(id) is { } n ? Results.Ok(n) : Results.NotFound());
 app.MapHub<SubmissionHub>("/hubs/submissions");
 app.Run();
+return 0;
 
 public sealed class SubmissionHub : Hub
 {

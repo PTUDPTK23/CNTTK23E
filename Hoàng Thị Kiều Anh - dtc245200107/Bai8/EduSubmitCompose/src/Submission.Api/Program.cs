@@ -4,7 +4,20 @@ using System.Text;
 using System.Text.Json;
 using EduSubmit.Contracts;
 using RabbitMQ.Client;
-if (args.Contains("--health")) { Console.WriteLine("Healthy dtc245200107 " + Environment.MachineName); return; }
+using RabbitMQ.Client.Exceptions;
+if (args.Contains("--health"))
+{
+    using var probe = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+    try
+    {
+        using var response = await probe.GetAsync("http://localhost:8080/health");
+        return response.IsSuccessStatusCode ? 0 : 1;
+    }
+    catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
+    {
+        return 1;
+    }
+}
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<SubmissionStore>();
@@ -26,12 +39,23 @@ app.MapPost("/api/submissions", async (SubmitAssignmentRequest request, Submissi
 {
     if (request.AssignmentId <= 0 || string.IsNullOrWhiteSpace(request.StudentId) || string.IsNullOrWhiteSpace(request.AnswerText)) return Results.BadRequest(new { error = "assignmentId, studentId va answerText la bat buoc." });
     var id = store.Create();
-    await publisher.PublishAsync(new GradingJobMessage(id, request.AssignmentId, request.StudentId, request.AnswerText, DateTimeOffset.UtcNow), ct);
+    try
+    {
+        await publisher.PublishAsync(new GradingJobMessage(id, request.AssignmentId, request.StudentId, request.AnswerText, DateTimeOffset.UtcNow), ct);
+    }
+    catch (Exception ex) when (ex is BrokerUnreachableException or AlreadyClosedException or IOException or TimeoutException)
+    {
+        store.MarkFailed(id);
+        app.Logger.LogWarning(ex, "{Tag} Khong gui duoc job cho submission {Id}", StudentInfo.Tag, id);
+        return Results.Json(new { submissionId = id, status = "Failed", error = "RabbitMQ khong san sang de nhan job." },
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
     app.Logger.LogInformation("{Tag} Nhan bai {Id}, da day job vao hang doi", StudentInfo.Tag, id);
     return Results.Accepted($"/api/submissions/{id}", new SubmissionAcceptedResponse(id, "Processing", $"/api/submissions/{id}"));
 });
 app.MapGet("/api/submissions/{id:int}", (int id, SubmissionStore store) => store.Get(id) is { } status ? Results.Ok(new SubmissionStatusResponse(id, status)) : Results.NotFound());
 app.Run();
+return 0;
 
 public sealed class SubmissionStore
 {
@@ -39,6 +63,7 @@ public sealed class SubmissionStore
     private readonly ConcurrentDictionary<int, string> _items = new();
     public int Create() { var id = Interlocked.Increment(ref _next); _items[id] = "Processing"; return id; }
     public string? Get(int id) => _items.GetValueOrDefault(id);
+    public void MarkFailed(int id) => _items[id] = "Failed";
 }
 
 public sealed class RabbitMqPublisher(IConfiguration configuration)

@@ -17,6 +17,7 @@ services:
     ports: ["5200:8080"]
     environment: { ASPNETCORE_URLS: http://+:8080, RabbitMq__HostName: rabbitmq }
     depends_on: { rabbitmq: { condition: service_healthy } }
+    restart: on-failure
   notification-api:
     build: { context: ., dockerfile: docker/Notification.Api.Dockerfile }
     container_name: notification-api-dtc245200107
@@ -36,7 +37,11 @@ services:
     environment:
       SubmissionApi__Url: http://submission-api:8080
       NotificationApi__Url: http://notification-api:8080
-    depends_on: { rabbitmq: { condition: service_healthy }, submission-api: { condition: service_started }, notification-api: { condition: service_started } }
+    depends_on:
+      rabbitmq: { condition: service_healthy }
+      submission-api: { condition: service_healthy }
+      notification-api: { condition: service_healthy }
+      grading-worker: { condition: service_started }
 
 
 

@@ -4,9 +4,10 @@ using System.Text.Json;
 using EduSubmit.Contracts;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
+using RabbitMQ.Client.Exceptions;
 
 var factory = new ConnectionFactory { HostName = Environment.GetEnvironmentVariable("RabbitMq__HostName") ?? "localhost", ClientProvidedName = $"Grading.Worker-{StudentInfo.Mssv}" };
-await using var connection = await factory.CreateConnectionAsync();
+await using var connection = await ConnectWithRetryAsync(factory);
 await using var channel = await connection.CreateChannelAsync();
 await channel.QueueDeclareAsync(MessagingNames.GradingQueue, true, false, false);
 await channel.ExchangeDeclareAsync(MessagingNames.SubmissionEventsExchange, ExchangeType.Topic, true, false);
@@ -33,3 +34,21 @@ Console.WriteLine($"{StudentInfo.Tag} Grading.Worker dang nghe job va se phat ev
 await Task.Delay(Timeout.InfiniteTimeSpan);
 
 static int Grade(string text) => text.Trim().Length switch { >= 80 => 10, >= 40 => 8, >= 12 => 6, _ => 3 };
+
+static async Task<IConnection> ConnectWithRetryAsync(ConnectionFactory factory)
+{
+    const int maxRetries = 4;
+    for (var attempt = 0; ; attempt++)
+    {
+        try
+        {
+            return await factory.CreateConnectionAsync();
+        }
+        catch (BrokerUnreachableException ex) when (attempt < maxRetries)
+        {
+            var delay = TimeSpan.FromSeconds(1 << attempt) + TimeSpan.FromMilliseconds(Random.Shared.Next(50, 251));
+            Console.Error.WriteLine($"{StudentInfo.Tag} RabbitMQ {factory.HostName} unavailable ({ex.GetType().Name}); retry {attempt + 1}/{maxRetries} in {delay.TotalMilliseconds:F0} ms.");
+            await Task.Delay(delay);
+        }
+    }
+}
