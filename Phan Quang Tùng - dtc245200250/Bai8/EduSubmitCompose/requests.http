@@ -1,0 +1,50 @@
+# Bài 8 – PI 8.3 – EduSubmit chạy bằng Docker Compose.
+# Trước khi gửi: docker compose up -d rồi docker compose ps (5 container Up gồm cả analytics-worker BT4, 3 container healthy).
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = 25002
+
+### 1. Kiểm tra Submission.Api còn sống
+# Mong đợi: 200 "Healthy" – Submission.Api (container) còn sống
+GET {{api}}/health
+
+### 2. Kiểm tra Notification.Api còn sống
+# Mong đợi: 200 "Healthy" – Notification.Api còn sống
+GET {{noti}}/health
+
+### 3. Xem thông tin Notification.Api và mã container
+# Mong đợi: 200 – thấy MSSV dtc245200250 và "machine" là MÃ CONTAINER (không phải tên máy thật)
+GET {{noti}}/
+
+### 4. Nộp bài qua Submission.Api
+# Mong đợi: 202 Processing – nộp bài thành công, trả về submissionId (25002)
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200250", "answerText": "Docker Compose khoi dong ca he thong bang mot lenh." }
+
+### 5. Đọc kết quả thông báo từ Notification.Api
+# Mong đợi: 200 Graded + score – sau khoảng 2 giây
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Kiểm tra trạng thái bài nộp tại Submission.Api
+# Mong đợi: 200 Processing – API không nhận lại kết quả (giữ nguyên thiết kế Bài 7)
+GET {{api}}/api/submissions/{{id}}
+
+### 7. Kiểm tra bài nộp không tồn tại
+# Mong đợi: 404 Not Found – bài không tồn tại
+GET {{api}}/api/submissions/99999
+
+### 8. Gửi JSON hỏng
+# Mong đợi: 400 Bad Request – JSON hỏng
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId":
+
+### 9. (PT3) Gửi bài khi RabbitMQ đang dừng (sau "docker compose stop rabbitmq")
+# Mong đợi: 503 Service Unavailable – không gửi được job lên RabbitMQ, trạng thái bài nộp chuyển sang Failed (BT3); GET /health vẫn 200 Healthy
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200250", "answerText": "Nop luc RabbitMQ tat" }
