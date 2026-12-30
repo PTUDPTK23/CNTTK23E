@@ -81,4 +81,3 @@ edusubmit-dtc245200349-submission-api-1     Up 29 seconds (healthy)   0.0.0.0:52
 ### 3. Vì sao một job tạo hai task và khóa sửa được gì?
 
 PT1a mô phỏng lỗi bỏ sót khi gửi phản hồi (send omission) bằng HTTP 500 sau khi xử lý. Phía gọi không biết task 1 của job 34901 đã được ghi nên thử lại, sinh task 2. PT1b giữ cùng khóa trong hai lần gửi của job 34902. Backend trả lại task 3 thay vì tạo task 4. Tác dụng phụ chỉ xảy ra một lần dù có nhiều lần gọi. Nếu cần duy trì tính lũy đẳng qua nhiều bản sao dịch vụ, cần kho khóa bền dùng chung.
-
