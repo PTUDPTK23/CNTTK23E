@@ -1,0 +1,17 @@
+# OpsDemo - Kiem thu cac ky thuat van hanh .NET va Docker (Bai 8)
+# Sinh vien: Nguyen Duy Truong - MSSV: dtc245200120
+
+@web = http://localhost:5000
+@backend = http://localhost:5100
+
+### 1. Mong doi: 200 Healthy - WebApi con song
+GET {{web}}/health
+
+### 2. Mong doi: 200 Healthy - BackendWorker con song
+GET {{backend}}/health
+
+### 3. Mong doi: 200 - Xem cau hinh dang ap dung (se bo sung o Buoc 2)
+GET {{web}}/api/config
+
+### 4. Mong doi: 200 - WebApi goi BackendWorker thanh cong, JSON co student la dtc245200120
+GET {{web}}/api/status
