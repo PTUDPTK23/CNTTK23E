@@ -1,0 +1,36 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Materials.Contracts", "Materials.Contracts\Materials.Contracts.csproj", "{A1011111-1111-4111-8111-111111111111}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Materials.Server", "Materials.Server\Materials.Server.csproj", "{A2022222-2222-4222-8222-222222222222}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Materials.Client", "Materials.Client\Materials.Client.csproj", "{A3033333-3333-4333-8333-333333333333}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Materials.Worker", "Materials.Worker\Materials.Worker.csproj", "{A4044444-4444-4444-8444-444444444444}"
+EndProject
+Global
+    GlobalSection(SolutionConfigurationPlatforms) = preSolution
+        Debug|Any CPU = Debug|Any CPU
+        Release|Any CPU = Release|Any CPU
+    EndGlobalSection
+    GlobalSection(ProjectConfigurationPlatforms) = postSolution
+        {A1011111-1111-4111-8111-111111111111}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {A1011111-1111-4111-8111-111111111111}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {A1011111-1111-4111-8111-111111111111}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {A1011111-1111-4111-8111-111111111111}.Release|Any CPU.Build.0 = Release|Any CPU
+        {A2022222-2222-4222-8222-222222222222}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {A2022222-2222-4222-8222-222222222222}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {A2022222-2222-4222-8222-222222222222}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {A2022222-2222-4222-8222-222222222222}.Release|Any CPU.Build.0 = Release|Any CPU
+        {A3033333-3333-4333-8333-333333333333}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {A3033333-3333-4333-8333-333333333333}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {A3033333-3333-4333-8333-333333333333}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {A3033333-3333-4333-8333-333333333333}.Release|Any CPU.Build.0 = Release|Any CPU
+        {A4044444-4444-4444-8444-444444444444}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {A4044444-4444-4444-8444-444444444444}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {A4044444-4444-4444-8444-444444444444}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {A4044444-4444-4444-8444-444444444444}.Release|Any CPU.Build.0 = Release|Any CPU
+    EndGlobalSection
+EndGlobal

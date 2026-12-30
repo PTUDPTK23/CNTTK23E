@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+option csharp_namespace = "Materials.Contracts";
+package materials;
+
+service MaterialsService {
+  rpc IssueMaterials (IssueMaterialsRequest) returns (IssueMaterialsReply);
+}
+
+message IssueMaterialsRequest {
+  string item_code = 1;
+  int32 quantity = 2;
+}
+
+message IssueMaterialsReply {
+  string ticket_id = 1;
+}
