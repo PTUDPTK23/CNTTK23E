@@ -1,0 +1,58 @@
+name: edusubmit-${MSSV}
+
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    hostname: rmq-${MSSV}
+    ports:
+      - "127.0.0.1:5678:5672"
+      - "127.0.0.1:15678:15672"
+    healthcheck:
+
+
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  submission-api:
+    build:
+      context: .
+      dockerfile: docker/Submission.Api.Dockerfile
+    image: edusubmit/submission-api:bai8
+    ports:
+      - "127.0.0.1:5200:8080"
+    environment:
+      RabbitMq__HostName: rabbitmq
+      RabbitMq__Port: "5672"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  notification-api:
+    build:
+      context: .
+      dockerfile: docker/Notification.Api.Dockerfile
+    image: edusubmit/notification-api:bai8
+    ports:
+      - "127.0.0.1:5300:8080"
+    environment:
+      RabbitMq__HostName: rabbitmq
+      RabbitMq__Port: "5672"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  grading-worker:
+    build:
+      context: .
+      dockerfile: docker/Grading.Worker.Dockerfile
+    image: edusubmit/grading-worker:bai8
+    environment:
+      RabbitMq__HostName: rabbitmq
+      RabbitMq__Port: "5672"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
