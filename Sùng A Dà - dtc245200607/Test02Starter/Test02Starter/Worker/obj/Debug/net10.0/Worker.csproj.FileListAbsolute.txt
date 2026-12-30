@@ -1,0 +1,16 @@
+C:\Users\Admin\Downloads\Test02Starter\Test02Starter\Worker\obj\Debug\net10.0\Worker.csproj.AssemblyReference.cache
+C:\Users\Admin\Downloads\Test02Starter\Test02Starter\Worker\obj\Debug\net10.0\Worker.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Admin\Downloads\Test02Starter\Test02Starter\Worker\obj\Debug\net10.0\Worker.AssemblyInfoInputs.cache
+C:\Users\Admin\Downloads\Test02Starter\Test02Starter\Worker\obj\Debug\net10.0\Worker.AssemblyInfo.cs
+C:\Users\Admin\Downloads\Test02Starter\Test02Starter\Worker\obj\Debug\net10.0\Worker.csproj.CoreCompileInputs.cache
+C:\Users\Admin\Downloads\Test02Starter\Test02Starter\Worker\bin\Debug\net10.0\Worker.deps.json
+C:\Users\Admin\Downloads\Test02Starter\Test02Starter\Worker\bin\Debug\net10.0\Worker.runtimeconfig.json
+C:\Users\Admin\Downloads\Test02Starter\Test02Starter\Worker\bin\Debug\net10.0\Worker.dll
+C:\Users\Admin\Downloads\Test02Starter\Test02Starter\Worker\bin\Debug\net10.0\Worker.pdb
+C:\Users\Admin\Downloads\Test02Starter\Test02Starter\Worker\bin\Debug\net10.0\RabbitMQ.Client.dll
+C:\Users\Admin\Downloads\Test02Starter\Test02Starter\Worker\obj\Debug\net10.0\Worker.csproj.Up2Date
+C:\Users\Admin\Downloads\Test02Starter\Test02Starter\Worker\obj\Debug\net10.0\Worker.dll
+C:\Users\Admin\Downloads\Test02Starter\Test02Starter\Worker\obj\Debug\net10.0\refint\Worker.dll
+C:\Users\Admin\Downloads\Test02Starter\Test02Starter\Worker\obj\Debug\net10.0\Worker.pdb
+C:\Users\Admin\Downloads\Test02Starter\Test02Starter\Worker\obj\Debug\net10.0\Worker.genruntimeconfig.cache
+C:\Users\Admin\Downloads\Test02Starter\Test02Starter\Worker\obj\Debug\net10.0\ref\Worker.dll

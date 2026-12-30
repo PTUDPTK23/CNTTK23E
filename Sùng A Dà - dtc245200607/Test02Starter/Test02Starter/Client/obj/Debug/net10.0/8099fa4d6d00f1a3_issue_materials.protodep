@@ -1,0 +1,2 @@
+obj\Debug\net10.0/IssueMaterials.cs \
+obj\Debug\net10.0/IssueMaterialsGrpc.cs: ../Shared/issue_materials.proto
