@@ -1,0 +1,88 @@
+# Bài 8 – PI 8.2 – OpsDemo
+@web = http://localhost:5000
+@be = http://localhost:5100
+
+### 1. WebApi còn sống: 200 Healthy
+GET {{web}}/health
+
+### 2. WebApi gọi được Backend: 200 Healthy; tắt Backend thì Unhealthy
+GET {{web}}/health/ready
+
+### 3. Cấu hình đang có hiệu lực
+GET {{web}}/api/config
+
+### 4. Gọi Backend bình thường
+GET {{web}}/api/status
+
+### 5. Hai lượt Backend trả 503
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 2 }
+
+### 6. Retry che hai lỗi tạm thời; xem log WebApi
+GET {{web}}/api/status
+
+### 7. Backend chậm 3 giây một lần (vượt AttemptTimeout 2 giây)
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "slow", "count": 1, "delayMs": 3000 }
+
+### 8. Retry sau timeout
+GET {{web}}/api/status
+
+### 9. Mười lượt 503, nhiều hơn giới hạn retry
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 10 }
+
+### 10. Sau bốn lần thử, WebApi trả 503
+GET {{web}}/api/status
+
+### 11. Tắt lỗi giả lập
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "none", "count": 0 }
+
+### 12. Backend lưu task rồi giả lập mất phản hồi
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 13. PT1a: POST không có Idempotency-Key (dự đoán kết quả trước khi gửi)
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai khong co khoa" }
+
+### 14. Bật lại mất phản hồi một lần
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 15. PT1b: POST có Idempotency-Key (dự đoán kết quả trước khi gửi)
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: dtc245200361-bai-01
+
+{ "title": "Nop bai co khoa" }
+
+### 16. Đếm task của ca 13 và 15
+GET {{be}}/api/tasks
+
+### 17. JSON sai phải trả 400
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title":
+
+### 18. Tạo job bình thường; jobId = int(4 số cuối MSSV) * 100 + 1
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai binh thuong" }

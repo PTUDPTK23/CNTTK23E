@@ -1,0 +1,88 @@
+name: edusubmit-${MSSV}
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    hostname: rmq-${MSSV}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    restart: on-failure
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 5s
+      start_period: 10s
+      retries: 12
+
+  submission-api:
+    image: edusubmit/submission-api:bai8
+    build:
+      context: .
+      dockerfile: src/Submission.Api/Dockerfile
+    environment:
+      ASPNETCORE_HTTP_PORTS: 8080
+      RabbitMq__HostName: rabbitmq
+    ports:
+      - "5200:8080"
+    restart: on-failure
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  notification-api:
+    image: edusubmit/notification-api:bai8
+    build:
+      context: .
+      dockerfile: src/Notification.Api/Dockerfile
+    environment:
+      ASPNETCORE_HTTP_PORTS: 8080
+      RabbitMq__HostName: rabbitmq
+      Notifications__LogPath: /app/notifications.jsonl
+    ports:
+      - "5300:8080"
+    restart: on-failure
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  grading-worker:
+    image: edusubmit/grading-worker:bai8
+    build:
+      context: .
+      dockerfile: src/Grading.Worker/Dockerfile
+    environment:
+      RabbitMq__HostName: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    stop_grace_period: 10s
+    restart: on-failure
+
+  analytics-worker:
+    image: edusubmit/analytics-worker:bai8
+    build:
+      context: .
+      dockerfile: src/Analytics.Worker/Dockerfile
+    environment:
+      RabbitMq__HostName: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: on-failure
+
+  realtime-client:
+    image: edusubmit/realtime-client:bai8
+    build:
+      context: .
+      dockerfile: src/Submission.RealtimeClient/Dockerfile
+    profiles: ["client"]
+    command:
+      - "http://submission-api:8080"
+      - "http://notification-api:8080"
+    depends_on:
+      - submission-api
+      - notification-api
+      - grading-worker
+      - analytics-worker
+    restart: on-failure
