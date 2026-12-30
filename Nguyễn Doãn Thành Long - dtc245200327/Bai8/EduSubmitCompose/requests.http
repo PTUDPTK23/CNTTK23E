@@ -1,0 +1,30 @@
+# Bài 8 – EduSubmit chạy bằng Docker Compose.
+# Trước khi gửi: docker compose up -d rồi docker compose ps
+# Đổi @id thành submissionId nhận được ở ca 4.
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = 32701
+
+### 1. Mong đợi: 200 "Healthy" – Submission.Api còn sống
+GET {{api}}/health
+
+### 3. Mong đợi: 200 – thấy MSSV và "machine" là mã container
+GET {{noti}}/
+
+### 4. Mong đợi: 202 Processing – nộp bài
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200327", "answerText": "Docker Compose khoi dong ca he thong bang mot lenh." }
+
+### 5. Mong đợi: 200 Graded + score – sau khoảng 2 giây
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Lấy trạng thái bài nộp ở API
+GET {{api}}/api/submissions/{{id}}
+
+### 9. (PT3) Gửi sau "docker compose stop rabbitmq". Mong đợi: ghi dự đoán vào README TRƯỚC khi gửi
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200327", "answerText": "Nop luc RabbitMQ tat" }
